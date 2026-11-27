@@ -1,6 +1,6 @@
 ---
 name: sarthi-feature
-description: Feature factory for the Sarthi / MOJUD ride-hailing monorepo (Go server + user_app + driver_app). Use when asked to build, add or ship a feature, route, screen or admin tool in ~/Work/Sarthi. Flow - spec in docs/features/<slug>.md → owner approves → tests first → parallel implementation → verification gates → release checklist → rollout script the owner runs. Never commits, pushes, deploys or ssh-es on its own.
+description: Feature factory for the Sarthi / Mātali ride-hailing monorepo (Go server + user_app + driver_app). Use when asked to build, add or ship a feature, route, screen or admin tool in ~/Work/Sarthi. Flow - spec in docs/features/<slug>.md → owner approves → tests first → parallel implementation → verification gates → release checklist → rollout script the owner runs. Never commits, pushes, deploys or ssh-es on its own.
 ---
 
 # sarthi-feature
@@ -10,7 +10,7 @@ Human writes/approves spec + tests → agents implement → human reviews and re
 ## Hard rules
 
 - No `git commit` / `push`, no `ssh vultr`, no `scripts/publish-apps.sh` (it rsyncs to prod), no prod psql. Leave the diff uncommitted unless the owner says "commit".
-- Prod (api.mojud.life, ssh alias `vultr`, repo `/root/mojud/Sarthi`) is changed only by the rollout script the **owner** runs.
+- Prod (api.matali.in, also api.mojud.life; ssh alias `vultr`, repo `/root/mojud/Sarthi`) is changed only by the rollout script the **owner** runs.
 - **PAYMENTS** (PhonePe, `payment_*`, `payout_*`, commission, webhook) or **KYC** (Surepass, DigiLocker, `driver_kyc_*`, `storage/`, R2, `secret/`, bank numbers) code touched → spec flag + Gate B + "HUMAN REVIEW REQUIRED" at the top of the handoff. Read-only SQL reads of those tables are not "touched"; say so in Risk.
 - Other sessions may be editing the repo: `git status` first; never revert or stage files you didn't change.
 - Server: layering `domain ← repository/memstore ← service ← api`; money = integer paise; consumer-side interfaces + fakes; stdlib `testing`; IST = the fixed `ist` zone in `service/trip_plan.go`.

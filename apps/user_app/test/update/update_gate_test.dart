@@ -24,10 +24,10 @@ import 'package:user_app/l10n/l10n.dart';
 
 const _updateRequired = {
   'error':
-      'This version of MOJUD is out of date. Please install the latest '
-      'version from apps.mojud.life to continue.',
+      'This version of Mātali is out of date. Please install the latest '
+      'version from matali.in to continue.',
   'code': 'update_required',
-  'downloadUrl': 'https://apps.mojud.life/user',
+  'downloadUrl': 'https://matali.in/user',
 };
 
 String _config({int minBuild = 0, int latestBuild = 0}) => jsonEncode({
@@ -35,12 +35,12 @@ String _config({int minBuild = 0, int latestBuild = 0}) => jsonEncode({
     'user_app': {
       'minBuild': minBuild,
       'latestBuild': latestBuild,
-      'downloadUrl': 'https://apps.mojud.life',
+      'downloadUrl': 'https://matali.in',
     },
     'driver_app': {
       'minBuild': 99,
       'latestBuild': 99,
-      'downloadUrl': 'https://apps.mojud.life',
+      'downloadUrl': 'https://matali.in',
     },
   },
 });
@@ -81,18 +81,22 @@ void main() {
       final urls = <String?>[];
       final client = AppHttpClient(
         inner: MockClient(
-          (_) async => http.Response(jsonEncode(_updateRequired), 426),
+          (_) async => http.Response(
+            jsonEncode(_updateRequired),
+            426,
+            headers: {'content-type': 'application/json'},
+          ),
         ),
         onUpdateRequired: urls.add,
       );
 
       final response = await client.get(Uri.parse('http://api/me/bookings'));
 
-      check(urls).deepEquals(['https://apps.mojud.life/user']);
+      check(urls).deepEquals(['https://matali.in/user']);
       check(response.statusCode).equals(426);
       check(
         (jsonDecode(response.body) as Map)['error'] as String,
-      ).startsWith('This version of MOJUD');
+      ).startsWith('This version of Mātali');
     });
 
     test('other replies and other 426s leave the gate alone', () async {
@@ -123,7 +127,7 @@ void main() {
       const release = AppRelease(
         minBuild: 9,
         latestBuild: 10,
-        downloadUrl: 'https://apps.mojud.life',
+        downloadUrl: 'https://matali.in',
       );
       check(release.requiresUpdate(0)).isFalse();
       check(release.requiresUpdate(8)).isTrue();
@@ -152,7 +156,7 @@ void main() {
       await vm.check();
 
       check(vm.updateRequired).isTrue();
-      check(vm.downloadUrl).equals('https://apps.mojud.life');
+      check(vm.downloadUrl).equals('https://matali.in');
     });
 
     test('stays open at or above the minimum, and for build 0', () async {
@@ -215,7 +219,11 @@ void main() {
           httpClientProvider.overrideWithValue(
             MockClient((r) async {
               seen.add(r);
-              return http.Response(jsonEncode(_updateRequired), 426);
+              return http.Response(
+                jsonEncode(_updateRequired),
+                426,
+                headers: {'content-type': 'application/json'},
+              );
             }),
           ),
         ],
@@ -232,7 +240,7 @@ void main() {
       check(seen.single.headers['X-Build']).equals('${AppBuild.number}');
       final gate = container.read(updateGateProvider);
       check(gate.updateRequired).isTrue();
-      check(gate.downloadUrl).equals('https://apps.mojud.life/user');
+      check(gate.downloadUrl).equals('https://matali.in/user');
     });
   });
 
@@ -270,9 +278,9 @@ void main() {
       await pumpApp(tester, gate);
 
       check(find.text('Home').evaluate()).isEmpty();
-      check(find.text('Update MOJUD').evaluate()).length.equals(1);
+      check(find.text('Update Mātali').evaluate()).length.equals(1);
       check(
-        find.text('Download it from apps.mojud.life').evaluate(),
+        find.text('Download it from matali.in').evaluate(),
       ).length.equals(1);
     });
 
@@ -294,9 +302,9 @@ void main() {
       check(find.text('Home').evaluate()).length.equals(1);
 
       // A 426 later, from any screen, still closes it.
-      gate.require('https://apps.mojud.life');
+      gate.require('https://matali.in');
       await tester.pumpAndSettle();
-      check(find.text('Update MOJUD').evaluate()).length.equals(1);
+      check(find.text('Update Mātali').evaluate()).length.equals(1);
     });
   });
 
@@ -309,7 +317,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: SkylineTheme.light(),
           home: UpdateRequiredScreen(
-            downloadUrl: 'https://apps.mojud.life',
+            downloadUrl: 'https://matali.in',
             openUrl: open,
           ),
         ),
@@ -326,7 +334,7 @@ void main() {
       await tester.tap(find.text('Get the latest version'));
       await tester.pump();
 
-      check(opened).deepEquals([Uri.parse('https://apps.mojud.life')]);
+      check(opened).deepEquals([Uri.parse('https://matali.in')]);
     });
 
     testWidgets('says so when no browser opens, and copies the link', (
@@ -358,7 +366,7 @@ void main() {
 
       await tester.tap(find.text('Copy link'));
       await tester.pump();
-      check(copied).equals('https://apps.mojud.life');
+      check(copied).equals('https://matali.in');
       check(find.text('Link copied').evaluate()).length.equals(1);
     });
   });

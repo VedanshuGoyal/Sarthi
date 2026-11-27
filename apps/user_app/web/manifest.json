@@ -1,11 +1,11 @@
 {
-    "name": "MOJUD",
-    "short_name": "MOJUD",
+    "name": "Mātali",
+    "short_name": "Mātali",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#E7F0F8",
     "theme_color": "#0B2239",
-    "description": "MOJUD — book a ride across Delhi-NCR.",
+    "description": "Mātali — book a ride across Delhi-NCR.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

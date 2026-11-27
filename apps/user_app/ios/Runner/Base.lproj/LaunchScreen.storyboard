@@ -32,7 +32,7 @@
         </scene>
     </scenes>
     <!-- Both resources are asset-catalog entries with light and dark
-         appearances, so this single storyboard brands the MOJUD launch screen
+         appearances, so this single storyboard brands the Mātali launch screen
          in either mode: `LaunchBackground.colorset` carries the Deep Signal
          canvas, and `LaunchImage.imageset` the stacked lockup drawn in the
          matching foreground. Regenerate the images with

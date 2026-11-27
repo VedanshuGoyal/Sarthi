@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'MOJUD';
+  String get appTitle => 'Mātali';
 
   @override
   String get commonCancel => 'Cancel';
@@ -338,7 +338,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentModeCash => 'Cash';
 
   @override
-  String get paymentModeWaived => 'Waived by MOJUD';
+  String get paymentModeWaived => 'Waived by Mātali';
 
   @override
   String get paymentLineRide => 'Ride';
@@ -578,7 +578,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get updateTitle => 'Update MOJUD';
+  String get updateTitle => 'Update Mātali';
 
   @override
   String get updateBody =>
@@ -1717,7 +1717,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpWhatsAppFailed => 'Couldn\'t open WhatsApp.';
 
   @override
-  String get helpShareIntro => 'My MOJUD trip';
+  String get helpShareIntro => 'My Mātali trip';
 
   @override
   String helpShareWhen(String when) {

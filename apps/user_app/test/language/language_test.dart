@@ -178,7 +178,7 @@ void main() {
             sessionStorageProvider.overrideWithValue(_NoSession()),
             languageRepositoryProvider.overrideWithValue(languages),
           ],
-          child: const MojudUserApp(),
+          child: const MataliUserApp(),
         ),
       );
       await tester.pumpAndSettle();

@@ -29,8 +29,8 @@ set -euo pipefail
 
 SLUG="<slug>"
 MIGRATIONS=()      # e.g. (0015_example.up.sql) — file names in server/migrations
-PUBLISH_APPS=0     # 1 = publish scripts/*-release.apk to apps.mojud.life afterwards
-API="https://api.mojud.life"
+PUBLISH_APPS=0     # 1 = publish scripts/*-release.apk to matali.in afterwards
+API="https://api.matali.in"
 ADMIN_TOKEN_FILE="$HOME/Documents/MOJUD_Keys/sarthi-admin-token.txt"
 
 REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"

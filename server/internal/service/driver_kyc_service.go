@@ -38,7 +38,7 @@ var ErrUnknownDocumentKind = errors.New("unknown document kind")
 
 // ErrDocumentRetired is returned for an upload of an Aadhaar or licence
 // photo. Both are checked at source now, and an Aadhaar photo carries the
-// full number, which MOJUD doesn't keep. Photos already on file can still be
+// full number, which Mātali doesn't keep. Photos already on file can still be
 // read.
 var ErrDocumentRetired = errors.New("this document is checked online now and its photo isn't needed; update the app")
 

@@ -155,8 +155,8 @@ void main() {
       await tester.tap(find.text('Privacy Policy'));
 
       check(opened).deepEquals([
-        Uri.parse('https://apps.mojud.life/terms'),
-        Uri.parse('https://apps.mojud.life/privacy'),
+        Uri.parse('https://matali.in/terms'),
+        Uri.parse('https://matali.in/privacy'),
       ]);
     });
   });

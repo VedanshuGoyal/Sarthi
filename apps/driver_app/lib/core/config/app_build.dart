@@ -10,12 +10,12 @@ abstract final class AppBuild {
   /// debug run or any build made without it, which is never turned away.
   static const int number = int.fromEnvironment('APP_BUILD', defaultValue: 0);
 
-  /// The headers every request to the MOJUD backend carries.
+  /// The headers every request to the Mātali backend carries.
   static const Map<String, String> headers = {
     'X-App': app,
     'X-Build': '$number',
   };
 
   /// Where the APKs are published, until `GET /app/config` says otherwise.
-  static const String defaultDownloadUrl = 'https://apps.mojud.life';
+  static const String defaultDownloadUrl = 'https://matali.in';
 }

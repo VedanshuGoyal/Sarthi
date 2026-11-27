@@ -1,8 +1,8 @@
-"""Parse the MOJUD wordmark outlines out of the brand SVG.
+"""Parse the Mātali wordmark outlines out of the brand SVG.
 
 Shared by `gen_wordmark_path.py` (which emits Dart) and `brand_render.py`
 (which rasterises launcher icons), so both read the identity from the same
-source of truth: `logo/mojud-logo-mono.svg`.
+source of truth: `logo/matali-logo-mono.svg`.
 
 Only the `M/L/H/V/Q/Z` commands the brand file actually uses are supported. If
 the logo is ever redrawn with cubics or arcs, extend `_Walker.run` rather than

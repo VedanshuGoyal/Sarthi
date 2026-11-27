@@ -4,6 +4,7 @@ package service
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
 	"fmt"
 	"regexp"
@@ -150,6 +151,9 @@ type AuthService struct {
 	// limiter caps OTP resends/failed verifications. When nil the caps are not
 	// enforced (dev/tests).
 	limiter OTPLimiter
+	// reviewPhone signs in with reviewCode and gets no SMS ([WithReviewLogin]).
+	// Empty means off.
+	reviewPhone, reviewCode string
 }
 
 // AuthResult is the outcome of an authentication step (OTP verify or register).
@@ -186,6 +190,23 @@ func WithOTPLimiter(l OTPLimiter) Option {
 	return func(s *AuthService) { s.limiter = l }
 }
 
+// WithReviewLogin lets phoneE164 sign in with code instead of an SMS code, so
+// a payment gateway's reviewer can use the live app. The number gets no SMS;
+// the resend, wrong-code and hourly caps still apply to it. Empty values
+// leave it off.
+func WithReviewLogin(phoneE164, code string) Option {
+	return func(s *AuthService) {
+		if phoneE164 != "" && code != "" {
+			s.reviewPhone, s.reviewCode = phoneE164, code
+		}
+	}
+}
+
+// isReview reports whether phoneE164 is the review number.
+func (s *AuthService) isReview(phoneE164 string) bool {
+	return s.reviewPhone != "" && phoneE164 == s.reviewPhone
+}
+
 // NewAuthService constructs the service over a user store. Pass
 // [WithOTPSender] to enable real SMS delivery.
 func NewAuthService(users UserStore, opts ...Option) *AuthService {
@@ -209,7 +230,7 @@ func (s *AuthService) RequestOTP(ctx context.Context, phoneE164 string) error {
 			return &OTPLockedError{RetryAfter: retryAfter}
 		}
 	}
-	if s.otp == nil {
+	if s.otp == nil || s.isReview(phoneE164) {
 		return nil
 	}
 	return s.otp.SendOTP(ctx, nationalMobile(phoneE164))
@@ -226,7 +247,7 @@ func (s *AuthService) ResendOTP(ctx context.Context, phoneE164 string) error {
 			return &OTPLockedError{RetryAfter: retryAfter}
 		}
 	}
-	if s.otp == nil {
+	if s.otp == nil || s.isReview(phoneE164) {
 		return nil
 	}
 	return s.otp.ResendOTP(ctx, nationalMobile(phoneE164))
@@ -277,9 +298,15 @@ func (s *AuthService) VerifyOTP(ctx context.Context, phoneE164, code string, tic
 	return s.login(ctx, user)
 }
 
-// checkOTP validates the code against the SMS provider, or the fixed [DevOTP] in
-// dev mode (no provider).
+// checkOTP validates the code against the review code for the review number,
+// else the SMS provider, or the fixed [DevOTP] in dev mode (no provider).
 func (s *AuthService) checkOTP(ctx context.Context, phoneE164, code string) error {
+	if s.isReview(phoneE164) {
+		if subtle.ConstantTimeCompare([]byte(code), []byte(s.reviewCode)) != 1 {
+			return ErrInvalidOTP
+		}
+		return nil
+	}
 	if s.otp == nil {
 		if code != DevOTP {
 			return ErrInvalidOTP

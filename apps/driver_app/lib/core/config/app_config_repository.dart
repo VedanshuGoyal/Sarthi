@@ -41,7 +41,7 @@ class AppConfigRepository {
   /// The backend's config, once read successfully.
   Map<String, dynamic>? _config;
 
-  /// MOJUD support's WhatsApp number (E.164), or null when neither the
+  /// Mātali support's WhatsApp number (E.164), or null when neither the
   /// backend nor the build provides one.
   Future<String?> supportPhone() async {
     final config = await _load();

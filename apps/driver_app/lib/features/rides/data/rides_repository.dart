@@ -99,7 +99,7 @@ class RidesRepository {
     );
   }
 
-  /// The bank transfers MOJUD has recorded to the driver, newest first. An
+  /// The bank transfers Mātali has recorded to the driver, newest first. An
   /// older server without the list answers 404, read as "none yet".
   Future<List<Payout>> payouts() async {
     final String body;

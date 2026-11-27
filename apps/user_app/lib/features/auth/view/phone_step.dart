@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sarthi_shared/sarthi_shared.dart';
 
-import '../../../core/brand/mojud_logo.dart';
+import '../../../core/brand/matali_logo.dart';
 import '../../../l10n/l10n.dart';
 import '../../language/view/language_switch.dart';
 import '../auth_providers.dart';
@@ -65,7 +65,7 @@ class _PhoneStepState extends ConsumerState<PhoneStep> {
   }
 }
 
-/// The welcome band above the sign-in form: the MOJUD mark and what the app
+/// The welcome band above the sign-in form: the Mātali mark and what the app
 /// does, so the first screen says what it is.
 class _BrandHeader extends StatelessWidget {
   const _BrandHeader();
@@ -88,7 +88,7 @@ class _BrandHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const MojudLockup(markHeight: 28),
+          const MataliLockup(markHeight: 28),
           const SizedBox(height: Skyline.s16),
           Text(l10n.authBrandTagline, style: t.heading(22)),
           const SizedBox(height: Skyline.s4),

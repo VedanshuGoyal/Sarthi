@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// App name in the OS task switcher. Brand name: never translated.
   ///
   /// In en, this message translates to:
-  /// **'MOJUD Driver'**
+  /// **'Mātali Saathi'**
   String get appTitle;
 
   /// Button that dismisses a dialog without doing anything.
@@ -266,7 +266,7 @@ abstract class AppLocalizations {
   /// **'Awaiting payment'**
   String get ridePaymentDue;
 
-  /// The customer paid MOJUD; the driver's share comes in the next payout.
+  /// The customer paid Mātali; the driver's share comes in the next payout.
   ///
   /// In en, this message translates to:
   /// **'Paid'**
@@ -536,7 +536,7 @@ abstract class AppLocalizations {
   /// **'Help'**
   String get accountSectionHelp;
 
-  /// Account tab row that opens an email to MOJUD support.
+  /// Account tab row that opens an email to Mātali support.
   ///
   /// In en, this message translates to:
   /// **'Contact support'**
@@ -587,7 +587,7 @@ abstract class AppLocalizations {
   /// Body of the delete-account confirmation dialog: what is deleted, what is kept and why.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll delete your selfie, identity and licence checks, bank details and phone number, and sign you out on every device.\n\nRecords of rides you drove and payments are kept, without your details, because the law requires us to keep them.\n\nEarnings not yet paid out are still owed to you: MOJUD pays them out, so contact support before you delete if any are due.\n\nThis can\'t be undone.'**
+  /// **'We\'ll delete your selfie, identity and licence checks, bank details and phone number, and sign you out on every device.\n\nRecords of rides you drove and payments are kept, without your details, because the law requires us to keep them.\n\nEarnings not yet paid out are still owed to you: Mātali pays them out, so contact support before you delete if any are due.\n\nThis can\'t be undone.'**
   String get accountDeleteExplanation;
 
   /// Snackbar when deleting the account failed for an unexpected reason.
@@ -986,10 +986,10 @@ abstract class AppLocalizations {
   /// **'Enter start code'**
   String get rideDetailStartCodeTitle;
 
-  /// Start-code dialog body. MOJUD is the brand name.
+  /// Start-code dialog body. Mātali is the brand name.
   ///
   /// In en, this message translates to:
-  /// **'Ask the customer for the 4-digit code shown in their MOJUD app.'**
+  /// **'Ask the customer for the 4-digit code shown in their Mātali app.'**
   String get rideDetailStartCodeBody;
 
   /// Section header of the help card on a ride.
@@ -1010,7 +1010,7 @@ abstract class AppLocalizations {
   /// **'Share trip'**
   String get helpShareTrip;
 
-  /// Button: message MOJUD support on WhatsApp.
+  /// Button: message Mātali support on WhatsApp.
   ///
   /// In en, this message translates to:
   /// **'Contact support'**
@@ -1037,7 +1037,7 @@ abstract class AppLocalizations {
   /// First line of the trip text the driver shares (e.g. with family) on WhatsApp.
   ///
   /// In en, this message translates to:
-  /// **'I\'m driving a MOJUD trip.'**
+  /// **'I\'m driving a Mātali trip.'**
   String get helpShareIntro;
 
   /// Line of the shared trip text.
@@ -1274,7 +1274,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 stop} other{{count} stops}} · {duration}'**
   String fmtSpanStops(int count, String duration);
 
-  /// The customer paid; the driver's share after MOJUD's commission.
+  /// The customer paid; the driver's share after Mātali's commission.
   ///
   /// In en, this message translates to:
   /// **'Paid · your share {share} after commission'**
@@ -1412,7 +1412,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 trip completed} other{{count} trips completed}}'**
   String earningsTripsCompleted(int count);
 
-  /// Earnings tab: the driver's share of today's fares after MOJUD's commission.
+  /// Earnings tab: the driver's share of today's fares after Mātali's commission.
   ///
   /// In en, this message translates to:
   /// **'{amount} yours after commission'**
@@ -1454,7 +1454,7 @@ abstract class AppLocalizations {
   /// **'Waiting for customers to pay'**
   String get earningsAwaitingCustomers;
 
-  /// Money card row: customers paid MOJUD; the driver's share isn't in their bank yet.
+  /// Money card row: customers paid Mātali; the driver's share isn't in their bank yet.
   ///
   /// In en, this message translates to:
   /// **'Due to you'**
@@ -1466,7 +1466,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 trip} other{{count} trips}} · paid to your bank weekly'**
   String earningsDueDetail(int count);
 
-  /// Money card row: what MOJUD has transferred to the driver's bank.
+  /// Money card row: what Mātali has transferred to the driver's bank.
   ///
   /// In en, this message translates to:
   /// **'Paid to your bank'**
@@ -1484,7 +1484,7 @@ abstract class AppLocalizations {
   /// **'Last on {when}'**
   String earningsLastPayout(String when);
 
-  /// Section heading: bank transfers MOJUD made to the driver.
+  /// Section heading: bank transfers Mātali made to the driver.
   ///
   /// In en, this message translates to:
   /// **'Payouts'**
@@ -1493,7 +1493,7 @@ abstract class AppLocalizations {
   /// Empty payouts list.
   ///
   /// In en, this message translates to:
-  /// **'Each transfer MOJUD makes to your bank is listed here with its reference.'**
+  /// **'Each transfer Mātali makes to your bank is listed here with its reference.'**
   String get earningsNoPayoutsBody;
 
   /// A payout row: how many trips it covers and when it was made.
@@ -1919,7 +1919,7 @@ abstract class AppLocalizations {
   /// Permissions KYC step: why the three permissions are needed.
   ///
   /// In en, this message translates to:
-  /// **'Turn these on so ride offers reach you even when MOJUD Driver isn\'t the app on screen.'**
+  /// **'Turn these on so ride offers reach you even when Mātali Saathi isn\'t the app on screen.'**
   String get permissionsSubtitle;
 
   /// Permissions step: Android 'display over other apps' permission.
@@ -2606,10 +2606,10 @@ abstract class AppLocalizations {
   /// **'Code must be digits only'**
   String get otpDigitsOnly;
 
-  /// Full-screen block when this app build is too old. MOJUD Driver is the brand: keep it.
+  /// Full-screen block when this app build is too old. Mātali Saathi is the brand: keep it.
   ///
   /// In en, this message translates to:
-  /// **'Update MOJUD Driver'**
+  /// **'Update Mātali Saathi'**
   String get updateTitle;
 
   /// Update screen explanation.

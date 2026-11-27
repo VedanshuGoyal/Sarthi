@@ -25,7 +25,7 @@ func newTestUser(t *testing.T, ctx context.Context, db DB) string {
 }
 
 // paidRide inserts a completed ride of driverID's that the customer paid
-// fare for at paidAt, with MOJUD's cut; it returns the booking id.
+// fare for at paidAt, with Mātali's cut; it returns the booking id.
 func paidRide(t *testing.T, ctx context.Context, db DB, userID, driverID string, paidAt time.Time, fare, cut int64) string {
 	t.Helper()
 	var id string

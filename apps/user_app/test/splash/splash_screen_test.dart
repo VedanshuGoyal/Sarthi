@@ -2,7 +2,7 @@ import 'package:checks/checks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sarthi_shared/sarthi_shared.dart';
-import 'package:user_app/core/brand/mojud_logo.dart';
+import 'package:user_app/core/brand/matali_logo.dart';
 import 'package:user_app/features/splash/view/splash_screen.dart';
 import 'package:user_app/l10n/l10n.dart';
 
@@ -36,13 +36,13 @@ void main() {
     if (settle) await tester.pump(DeepSignalTokens.motion);
   }
 
-  testWidgets('shows the stacked MOJUD lockup on the Deep Signal canvas', (
+  testWidgets('shows the stacked Mātali lockup on the Deep Signal canvas', (
     tester,
   ) async {
     await pumpSplash(tester);
 
-    final lockup = tester.widget<MojudLockup>(find.byType(MojudLockup));
-    check(lockup.orientation).equals(MojudLockupOrientation.stacked);
+    final lockup = tester.widget<MataliLockup>(find.byType(MataliLockup));
+    check(lockup.orientation).equals(MataliLockupOrientation.stacked);
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     check(scaffold.backgroundColor).equals(DeepSignalTokens.light.canvas);
@@ -54,12 +54,12 @@ void main() {
     tester,
   ) async {
     await pumpSplash(tester, size: const Size(390, 844));
-    final phone = tester.widget<MojudLockup>(find.byType(MojudLockup));
+    final phone = tester.widget<MataliLockup>(find.byType(MataliLockup));
     // 17% of the 390pt shortest edge.
     check(phone.markHeight).isCloseTo(66.3, 0.1);
 
     await pumpSplash(tester, size: const Size(1024, 1366));
-    final tablet = tester.widget<MojudLockup>(find.byType(MojudLockup));
+    final tablet = tester.widget<MataliLockup>(find.byType(MataliLockup));
     // 17% of 1024 would be 174 — the clamp holds it at 104.
     check(tablet.markHeight).equals(104);
   });
@@ -74,10 +74,10 @@ void main() {
 
   testWidgets('lifts the lockup into place on entry', (tester) async {
     await pumpSplash(tester, settle: false);
-    final start = tester.getCenter(find.byType(MojudLockup));
+    final start = tester.getCenter(find.byType(MataliLockup));
 
     await tester.pump(DeepSignalTokens.motion);
-    final end = tester.getCenter(find.byType(MojudLockup));
+    final end = tester.getCenter(find.byType(MataliLockup));
 
     // It starts below its resting place and rises to it.
     check(start.dy).isGreaterThan(end.dy);
@@ -87,13 +87,13 @@ void main() {
     tester,
   ) async {
     await pumpSplash(tester, reduceMotion: true, settle: false);
-    final start = tester.getCenter(find.byType(MojudLockup));
+    final start = tester.getCenter(find.byType(MataliLockup));
 
     await tester.pump(DeepSignalTokens.motion);
-    final end = tester.getCenter(find.byType(MojudLockup));
+    final end = tester.getCenter(find.byType(MataliLockup));
 
     // The lockup still appears — it just never travels.
-    expect(find.byType(MojudLockup), findsOneWidget);
+    expect(find.byType(MataliLockup), findsOneWidget);
     check(start).equals(end);
     expect(tester.takeException(), isNull);
   });

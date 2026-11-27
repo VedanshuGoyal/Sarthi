@@ -1,6 +1,6 @@
 # Personal data map
 
-What MOJUD stores about people, where it is kept, how long it is kept, and
+What Mātali stores about people, where it is kept, how long it is kept, and
 what happens when someone asks for erasure. This is an engineering summary,
 not legal advice. Confirm the retention periods and DPDP commencement dates
 with counsel.
@@ -48,8 +48,8 @@ with counsel.
 ## Consent
 
 - Both apps show a required "I agree to the Terms and Privacy Policy" checkbox at sign-up.
-  - Terms: `https://apps.mojud.life/terms`
-  - Privacy Policy: `https://apps.mojud.life/privacy`
+  - Terms: `https://matali.in/terms`
+  - Privacy Policy: `https://matali.in/privacy`
 - Both apps send `consentVersion` (currently `2026-11`) to `POST /auth/register` and `POST /driver/auth/register`.
 - The server stores `consent_version` and `consented_at`. Accounts made before this, or from builds that don't send a version, read NULL, meaning no consent was recorded.
 - When the policy text changes, bump the version in both apps' `lib/core/config/legal.dart`.

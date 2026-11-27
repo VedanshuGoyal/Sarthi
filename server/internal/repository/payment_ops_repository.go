@@ -16,10 +16,10 @@ import (
 // operator's note:
 //
 //   - cash: the customer paid the driver directly. paid_paise and
-//     commission_paise are zero: MOJUD received nothing and owes the driver
+//     commission_paise are zero: Mātali received nothing and owes the driver
 //     nothing.
-//   - waived: the customer pays nothing, and MOJUD pays the driver their
-//     usual share itself. paid_paise is what was owed (the amount MOJUD
+//   - waived: the customer pays nothing, and Mātali pays the driver their
+//     usual share itself. paid_paise is what was owed (the amount Mātali
 //     covers) and commission_paise its usual cut at commissionBP basis
 //     points, rounded as PaymentService.commission rounds, so the payout
 //     owes the driver the same as if the customer had paid.

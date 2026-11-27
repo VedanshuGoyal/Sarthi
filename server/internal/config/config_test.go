@@ -11,7 +11,7 @@ func TestLoadCommission(t *testing.T) {
 		want    int64
 		wantErr bool
 	}{
-		{"", 1300, false}, // MOJUD's 13% when unset
+		{"", 1300, false}, // Mātali's 13% when unset
 		{"13", 1300, false},
 		{"12.5", 1250, false},
 		{"0", 0, false},
@@ -121,6 +121,9 @@ func TestLoadApps(t *testing.T) {
 		if got != want {
 			t.Fatalf("got %+v, want %+v", got, want)
 		}
+		if DefaultAppDownloadURL != "https://matali.in" {
+			t.Fatalf("the APKs are on matali.in, not %q", DefaultAppDownloadURL)
+		}
 	})
 	t.Run("reads every build", func(t *testing.T) {
 		set(t, map[string]string{
@@ -146,12 +149,57 @@ func TestLoadApps(t *testing.T) {
 	for name, kv := range map[string]map[string]string{
 		"a version, not a build": {"MIN_BUILD_USER_APP": "1.5.1"},
 		"a negative build":       {"LATEST_BUILD_DRIVER_APP": "-1"},
-		"a download host only":   {"APP_DOWNLOAD_URL": "apps.mojud.life"},
-		"a non-web download URL": {"APP_DOWNLOAD_URL": "ftp://apps.mojud.life"},
+		"a download host only":   {"APP_DOWNLOAD_URL": "matali.in"},
+		"a non-web download URL": {"APP_DOWNLOAD_URL": "ftp://matali.in"},
 	} {
 		t.Run(name+" fails the boot", func(t *testing.T) {
 			set(t, kv)
 			if _, err := loadApps(); err == nil {
+				t.Fatal("want an error")
+			}
+		})
+	}
+}
+
+func TestLoadReviewLogin(t *testing.T) {
+	set := func(t *testing.T, phone, code string) {
+		t.Setenv("REVIEW_LOGIN_PHONE", phone)
+		t.Setenv("REVIEW_LOGIN_OTP", code)
+	}
+
+	t.Run("unset is off", func(t *testing.T) {
+		set(t, "", "")
+		got, err := loadReviewLogin()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Enabled() {
+			t.Fatalf("want off, got %+v", got)
+		}
+	})
+	t.Run("both set is on", func(t *testing.T) {
+		set(t, " +916000000001 ", "482915")
+		got, err := loadReviewLogin()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := ReviewLoginConfig{Phone: "+916000000001", Code: "482915"}
+		if got != want || !got.Enabled() {
+			t.Fatalf("got %+v, want %+v", got, want)
+		}
+	})
+	for name, kv := range map[string][2]string{
+		"only the number":  {"+916000000001", ""},
+		"only the code":    {"", "482915"},
+		"no country code":  {"6000000001", "482915"},
+		"a landline":       {"+911123456789", "482915"},
+		"a short code":     {"+916000000001", "4829"},
+		"a non-digit code": {"+916000000001", "48291a"},
+		"the dev code":     {"+916000000001", "123456"},
+	} {
+		t.Run(name+" fails the boot", func(t *testing.T) {
+			set(t, kv[0], kv[1])
+			if _, err := loadReviewLogin(); err == nil {
 				t.Fatal("want an error")
 			}
 		})

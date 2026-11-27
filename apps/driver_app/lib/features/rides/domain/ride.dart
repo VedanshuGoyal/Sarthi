@@ -177,7 +177,7 @@ enum RidePaymentStatus {
   /// Completed (or cancelled with a fee); the customer hasn't paid yet.
   due('due'),
 
-  /// The customer paid MOJUD; the driver's share comes in the next payout.
+  /// The customer paid Mātali; the driver's share comes in the next payout.
   paid('paid'),
 
   /// The driver's share has gone to their bank.
@@ -311,12 +311,12 @@ class Ride {
   final RidePaymentStatus paymentStatus;
   final DateTime? paidAt;
 
-  /// The driver's part of a paid ride: the payment less MOJUD's commission.
+  /// The driver's part of a paid ride: the payment less Mātali's commission.
   final int? sharePaise;
 
   /// On a ride the customer cancelled after the driver reached the pickup:
   /// the fee they're charged, which the driver gets like a fare (less
-  /// MOJUD's commission). The backend omits it when there's none.
+  /// Mātali's commission). The backend omits it when there's none.
   final int? cancellationFeePaise;
 
   /// On a completed ride whose charge isn't the booked fare: the fare as
@@ -516,7 +516,7 @@ class EarningsPeriod {
   final int farePaise;
   final int rides;
 
-  /// The driver's share of [farePaise]: what customers paid less MOJUD's
+  /// The driver's share of [farePaise]: what customers paid less Mātali's
   /// commission (for rides still unpaid, at today's rate). Null from older
   /// servers, which only send the gross.
   final int? netPaise;
@@ -561,7 +561,7 @@ class EarningsRating {
 }
 
 /// Where the driver's money stands: what customers still owe on their
-/// completed rides, what MOJUD owes them (paid by customers, less
+/// completed rides, what Mātali owes them (paid by customers, less
 /// commission, not yet transferred), and what has reached their bank.
 class DriverPayments {
   const DriverPayments({

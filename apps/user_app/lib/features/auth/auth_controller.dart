@@ -60,7 +60,7 @@ final authControllerProvider =
 /// [thirdPartyClientProvider]. Overridden in tests with a mock.
 final httpClientProvider = Provider<http.Client>((ref) => http.Client());
 
-/// The client for every call to the MOJUD backend: time-limited, says which
+/// The client for every call to the Mātali backend: time-limited, says which
 /// app and build is calling ([AppBuild.headers]), and a 401 to the current
 /// session signs the customer out (it expired or was revoked). A 401 for an
 /// older session's token — a request still in flight across a sign-out — is

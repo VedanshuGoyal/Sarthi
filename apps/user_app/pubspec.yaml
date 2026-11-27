@@ -1,5 +1,5 @@
 name: user_app
-description: "MOJUD — the customer-facing ride-hailing app."
+description: "Mātali — the customer-facing ride-hailing app."
 publish_to: 'none'
 version: 1.7.0+10
 
@@ -62,7 +62,7 @@ dependencies:
 
   # --- Payments ---
   # PhonePe's checkout SDK for paying completed rides by UPI. Vendored with
-  # an AGP 9 build file; see third_party/phonepe_payment_sdk/MOJUD.md.
+  # an AGP 9 build file; see third_party/phonepe_payment_sdk/MATALI.md.
   phonepe_payment_sdk:
     path: third_party/phonepe_payment_sdk
 

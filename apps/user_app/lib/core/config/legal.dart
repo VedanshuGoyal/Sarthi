@@ -5,6 +5,6 @@ abstract final class Legal {
   /// or the Privacy Policy change, so the server knows who agreed to which.
   static const String consentVersion = '2026-11';
 
-  static final Uri termsUrl = Uri.parse('https://apps.mojud.life/terms');
-  static final Uri privacyUrl = Uri.parse('https://apps.mojud.life/privacy');
+  static final Uri termsUrl = Uri.parse('https://matali.in/terms');
+  static final Uri privacyUrl = Uri.parse('https://matali.in/privacy');
 }

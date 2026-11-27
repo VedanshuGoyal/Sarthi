@@ -2,16 +2,16 @@ package domain
 
 import "time"
 
-// SettleMode is how MOJUD closed a completed ride's bill by hand, without
+// SettleMode is how Mātali closed a completed ride's bill by hand, without
 // the payment gateway.
 type SettleMode string
 
 const (
-	// SettledCash: the customer paid the driver directly. MOJUD received
+	// SettledCash: the customer paid the driver directly. Mātali received
 	// nothing, takes no commission on it, and owes the driver nothing.
 	SettledCash SettleMode = "cash"
 	// SettledWaived: the customer pays nothing — a goodwill or disputed ride.
-	// MOJUD still pays the driver their usual share (fare less commission).
+	// Mātali still pays the driver their usual share (fare less commission).
 	SettledWaived SettleMode = "waived"
 )
 
@@ -20,7 +20,7 @@ func (m SettleMode) Valid() bool { return m == SettledCash || m == SettledWaived
 
 // BookingPayment is how a paid ride was paid, for the customer's receipt.
 // Mode is the gateway's payment mode verbatim (UPI_INTENT, UPI_QR, …), or
-// CASH / WAIVED for a ride MOJUD settled by hand; UTR, TransactionID and
+// CASH / WAIVED for a ride Mātali settled by hand; UTR, TransactionID and
 // MerchantOrderID are the references a dispute needs, when there are any.
 type BookingPayment struct {
 	Mode            string    `json:"mode"`
@@ -89,7 +89,7 @@ const (
 	ActionAccountErase  = "account.erase"
 )
 
-// CancelledByOps is the cancelled_by of a ride MOJUD cancelled from the back
+// CancelledByOps is the cancelled_by of a ride Mātali cancelled from the back
 // office.
 const CancelledByOps = "ops"
 
@@ -145,7 +145,7 @@ type AdminBooking struct {
 	BookedFarePaise      int64 `json:"bookedFarePaise,omitempty"`
 }
 
-// AttentionOrder is a payment order someone at MOJUD has to look at.
+// AttentionOrder is a payment order someone at Mātali has to look at.
 type AttentionOrder struct {
 	MerchantOrderID string       `json:"merchantOrderId"`
 	BookingID       string       `json:"bookingId"`

@@ -142,7 +142,7 @@ void main() {
       check(label('UPI_QR')).equals('UPI');
       check(label('')).equals('UPI');
       check(label('CASH')).equals('Cash');
-      check(label('WAIVED')).equals('Waived by MOJUD');
+      check(label('WAIVED')).equals('Waived by Mātali');
       check(label('NET_BANKING')).equals('Net Banking');
       check(label('CARD')).equals('Card');
     });

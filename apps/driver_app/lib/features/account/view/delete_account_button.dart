@@ -54,7 +54,7 @@ class DeleteAccountDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = SkylineTokens.of(context);
     final l10n = context.l10n;
-    // What deleting the account removes and what MOJUD has to keep.
+    // What deleting the account removes and what Mātali has to keep.
     return AlertDialog(
       title: Text(l10n.accountDeleteConfirmTitle),
       content: SingleChildScrollView(

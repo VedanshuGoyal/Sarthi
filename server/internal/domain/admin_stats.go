@@ -8,7 +8,7 @@ import "time"
 type AdminStats struct {
 	// AsOf is when the numbers were read, in IST.
 	AsOf time.Time `json:"asOf"`
-	// CommissionPercent is MOJUD's cut (COMMISSION_PERCENT), e.g. 13 or 12.5.
+	// CommissionPercent is Mātali's cut (COMMISSION_PERCENT), e.g. 13 or 12.5.
 	CommissionPercent float64 `json:"commissionPercent"`
 
 	Users        StatsUsers `json:"users"`
@@ -58,8 +58,8 @@ type StatsCompletedRides struct {
 }
 
 // StatsRideWindow is the rides completed since From, their summed fares, and
-// MOJUD's commission on those fares at the current rate — leaving out rides
-// settled by hand (cash or waived), on which MOJUD receives nothing.
+// Mātali's commission on those fares at the current rate — leaving out rides
+// settled by hand (cash or waived), on which Mātali receives nothing.
 type StatsRideWindow struct {
 	From            time.Time `json:"from"`
 	Rides           int       `json:"rides"`
@@ -71,7 +71,7 @@ type StatsRideWindow struct {
 	SettledByHandPaise int64 `json:"-"`
 }
 
-// StatsPayoutsDue is what MOJUD owes drivers now — the total of the payouts
+// StatsPayoutsDue is what Mātali owes drivers now — the total of the payouts
 // list: drivers owed, rides behind it, and the amount after commission.
 type StatsPayoutsDue struct {
 	Drivers     int   `json:"drivers"`

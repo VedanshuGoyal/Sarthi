@@ -109,7 +109,7 @@ class _DriverHomeShellState extends ConsumerState<DriverHomeShell> {
 
   /// Back in the app (often from Maps, mid-trip): pushes that arrived
   /// meanwhile only showed in the tray. A held ride may have moved on (the
-  /// customer cancelled it or ended the trip) or MOJUD assigned a new one;
+  /// customer cancelled it or ended the trip) or Mātali assigned a new one;
   /// on duty, the feed and the driver's presence may be stale (a sleeping
   /// phone pauses the poll); a reviewer may have revoked the clearance,
   /// which main.dart's gate then acts on; and on Earnings, a customer may

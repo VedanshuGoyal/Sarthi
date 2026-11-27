@@ -19,8 +19,8 @@ void main() {
   test('a release build without API_BASE_URL refuses to start', () {
     check(() => resolve(release: true)).throws<StateError>();
     check(
-      resolve(release: true, override: 'https://api.mojud.life'),
-    ).equals('https://api.mojud.life');
+      resolve(release: true, override: 'https://api.matali.in'),
+    ).equals('https://api.matali.in');
   });
 
   test('debug runs fall back to the local backend', () {

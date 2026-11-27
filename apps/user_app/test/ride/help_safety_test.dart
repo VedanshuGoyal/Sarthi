@@ -92,7 +92,7 @@ void main() {
   group('HelpSafety text and links', () {
     test('the shared trip says when, where from, who and which ride', () {
       check(HelpSafety.shareText(_booking())).equals(
-        'My MOJUD trip\n'
+        'My Mātali trip\n'
         'When: Wed 18 Nov, 9:30 AM\n'
         'Pickup: Indiranagar, Bengaluru\n'
         'Driver: Ravi\n'

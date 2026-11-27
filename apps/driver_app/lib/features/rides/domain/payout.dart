@@ -1,4 +1,4 @@
-/// One bank transfer MOJUD made to the driver: their share of [rides] paid
+/// One bank transfer Mātali made to the driver: their share of [rides] paid
 /// trips, with the bank's reference (UTR) to match it on a statement.
 ///
 /// A pure domain type; [Payout.tryParse] reads one entry of the backend's
@@ -19,7 +19,7 @@ class Payout {
   /// The bank's transfer reference (UTR).
   final String reference;
 
-  /// When MOJUD recorded the transfer.
+  /// When Mātali recorded the transfer.
   final DateTime createdAt;
 
   int get rupees => (amountPaise / 100).round();

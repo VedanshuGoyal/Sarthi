@@ -250,7 +250,7 @@ func (r *PaymentRepository) FailOrder(ctx context.Context, merchantOrderID strin
 
 // CompleteOrder marks a pending order completed and each booking it pays
 // that isn't paid yet as paid by it — its own part of the amount, and
-// MOJUD's cut of that part at commissionBP basis points (rounded as
+// Mātali's cut of that part at commissionBP basis points (rounded as
 // PaymentService.commission rounds) — in one transaction. An order without
 // items (opened by an older server) pays its own booking in full. The
 // result says whether this call paid them, found the order already
@@ -324,7 +324,7 @@ func (r *PaymentRepository) DuePayouts(ctx context.Context, asOf time.Time) ([]d
 		JOIN drivers d ON d.id = b.driver_id
 		LEFT JOIN driver_bank_accounts a ON a.driver_id = d.id
 		WHERE b.paid_at IS NOT NULL AND b.payout_id IS NULL AND b.paid_at <= $1
-		  AND b.paid_mode IS DISTINCT FROM 'cash' -- the customer paid the driver: MOJUD owes nothing
+		  AND b.paid_mode IS DISTINCT FROM 'cash' -- the customer paid the driver: Mātali owes nothing
 		GROUP BY d.id, d.name, d.phone_e164, d.kyc_status, a.driver_id
 		ORDER BY 5 DESC`, asOf)
 	if err != nil {
@@ -396,7 +396,7 @@ func (r *PaymentRepository) RecordPayout(
 // lockDueRides locks driverID's rides paid by asOf and not yet paid out,
 // returning their ids and the driver's total share of them. A ride settled
 // in cash is never part of a payout (the customer paid the driver); a
-// waived one is — MOJUD pays the driver's share itself.
+// waived one is — Mātali pays the driver's share itself.
 func lockDueRides(ctx context.Context, tx pgx.Tx, driverID string, asOf time.Time) ([]string, int64, error) {
 	rows, err := tx.Query(ctx, `
 		SELECT id::text, paid_paise - coalesce(commission_paise, 0)

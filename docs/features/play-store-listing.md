@@ -1,15 +1,15 @@
-# Play Store readiness — MOJUD and MOJUD Driver
+# Play Store readiness — Mātali and Mātali Saathi
 
-Draft, 21 Nov 2026. Distribution today is APK sideload from apps.mojud.life.
+Draft, 21 Nov 2026. Distribution today is APK sideload from matali.in.
 Sources are linked; "my reading" marks anything that isn't from them.
 
 ## What decides the timeline
 
-| Item | What it means for MOJUD |
+| Item | What it means for Mātali |
 |---|---|
 | Account type | A **personal** account created after 13 Nov 2023 must run a closed test with **12+ testers opted in for 14 days in a row** before it can publish ([Google](https://support.google.com/googleplay/android-developer/answer/14151465)). An **organization** account skips that but needs a D-U-N-S number (third-party guides say up to 30 days). |
 | Fee | US$25, one time ([Google](https://support.google.com/googleplay/android-developer/answer/6112435)). |
-| Developer verification | From 2027 Google plans to require, worldwide, that apps on certified Android phones come from a verified developer, **sideloaded APKs included**. No India date has been announced ([Google, Mar 2026](https://android-developers.googleblog.com/2026/03/android-developer-verification-rolling-out-to-all-developers.html)). So the APKs on apps.mojud.life will need a registered developer either way. |
+| Developer verification | From 2027 Google plans to require, worldwide, that apps on certified Android phones come from a verified developer, **sideloaded APKs included**. No India date has been announced ([Google, Mar 2026](https://android-developers.googleblog.com/2026/03/android-developer-verification-rolling-out-to-all-developers.html)). So the APKs on matali.in will need a registered developer either way. |
 | Signing | Enrol in Play App Signing with **your existing key** (`sarthi-release.jks`). Then people who sideloaded the app can update from Play without uninstalling (my reading: Android only accepts an update signed by the same key). |
 | Legal pages | Play needs a live privacy policy URL. Terms and Privacy still have blanks (see the checklist). |
 | Account deletion | Play wants a way to ask for deletion from the web, not only in the app (my reading of Play's account-deletion rule). Already covered: the privacy page's "Deleting your account" section offers email, so the listing can link to `…/privacy#deletion`. |
@@ -23,12 +23,12 @@ Sources are linked; "my reading" marks anything that isn't from them.
 
 ## Listing text (drafts)
 
-**MOJUD** (customer). Category: Travel & Local.
+**Mātali** (customer). Category: Travel & Local.
 
-- Title (max 30): `MOJUD: A driver for your car`
+- Title (max 30): `Mātali: A driver for your car`
 - Short (max 80): `Book a trained, verified driver for your own car. By the hour or one way.`
 - Full:
-  > MOJUD sends a trained driver to drive your car. Use it for a night out, a long day of errands, an airport run or a trip out of town.
+  > Mātali sends a trained driver to drive your car. Use it for a night out, a long day of errands, an airport run or a trip out of town.
   > • Round trip by the hour, one way, or several stops
   > • Every driver's Aadhaar, licence and bank account are verified
   > • See your driver's photo, track them as they come, and share your trip
@@ -36,12 +36,12 @@ Sources are linked; "my reading" marks anything that isn't from them.
   > • Call 112 or contact support from any ride
   > Serving Delhi NCR (Delhi, Gurugram, Faridabad, Noida).
 
-**MOJUD Driver**. Category: Business (my pick; Maps & Navigation also fits).
+**Mātali Saathi**. Category: Business (my pick; Maps & Navigation also fits).
 
-- Title: `MOJUD Driver`
-- Short: `Drive for MOJUD: get ride requests near you and get paid to your bank.`
+- Title: `Mātali Saathi`
+- Short: `Drive for Mātali: get ride requests near you and get paid to your bank.`
 - Full:
-  > Drive customers' own cars with MOJUD. Verify once with DigiLocker, your licence and your bank, then go on duty to get trips near you.
+  > Drive customers' own cars with Mātali. Verify once with DigiLocker, your licence and your bank, then go on duty to get trips near you.
   > • See the area first; the full address after you accept
   > • Start each trip with the customer's code
   > • Earnings and payouts in one place

@@ -251,7 +251,7 @@ void main() {
         await pumpHindi(
           tester,
           UpdateRequiredScreen(
-            downloadUrl: 'https://apps.mojud.life/user',
+            downloadUrl: 'https://matali.in/user',
             openUrl: (_) async => false,
           ),
           width: width,

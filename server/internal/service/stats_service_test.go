@@ -119,7 +119,7 @@ func TestStats_commissionAtRate(t *testing.T) {
 }
 
 // HUMAN REVIEW REQUIRED: payments. A ride settled by hand (cash or waived)
-// counts in the gross fare but earns MOJUD no commission.
+// counts in the gross fare but earns Mātali no commission.
 func TestStats_noCommissionOnRidesSettledByHand(t *testing.T) {
 	store := &statsSpy{st: domain.AdminStats{CompletedRides: domain.StatsCompletedRides{
 		Today: domain.StatsRideWindow{Rides: 2, GrossFarePaise: 110000, SettledByHandPaise: 100000},

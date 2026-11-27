@@ -1,4 +1,4 @@
-# MOJUD Driver in Hindi
+# Mātali Saathi in Hindi
 
 | | |
 |---|---|
@@ -37,14 +37,14 @@
 
 - Simple spoken Delhi-NCR Hindi, `आप` + `…करें`; Devanagari; nukta forms (फ़ोन, फ़ीस).
 - Loanwords kept: OTP, UPI, KYC, DigiLocker, IFSC, SUV (Latin); राइड, ट्रिप, कस्टमर, पिकअप, ड्रॉप, ड्यूटी, ऑनलाइन, पेमेंट, पेआउट, कमीशन, डॉक्यूमेंट, वेरिफ़ाई, लोकेशन, परमिशन.
-- Brand stays MOJUD / MOJUD Driver.
+- Brand stays Mātali / Mātali Saathi.
 
 ## Left in English (on purpose)
 
 - Server text: backend error messages, KYC review notes, addresses, names, cancel reasons, push titles/bodies, an unknown status word (`On hold`).
 - Times `9:05 AM`, `₹` amounts, Latin digits, masks (`XXXX XXXX 1234`, `••••`), example numbers in hints (`MP0920190012345`, `HDFC0001234`), `5/6` step count.
-- Brand / proper names: MOJUD, MOJUD Driver, DigiLocker, WhatsApp; abbreviations OTP, UPI, KYC, IFSC, GPS, SUV.
-- Support prefill `Booking {id}` (read by the MOJUD team) and the support email address.
+- Brand / proper names: Mātali, Mātali Saathi, DigiLocker, WhatsApp; abbreviations OTP, UPI, KYC, IFSC, GPS, SUV.
+- Support prefill `Booking {id}` (read by the Mātali team) and the support email address.
 - The Terms / Privacy pages themselves (only the link labels are translated).
 - Developer-only text: debug logs, `API_BASE_URL` error, push-token errors (never shown).
 - Android channel names switch language on the next app start after a change.

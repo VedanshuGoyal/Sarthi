@@ -284,9 +284,7 @@ void main() {
         for (final screen in [
           const StartDrivingScreen(),
           const RegistrationScreen(),
-          const UpdateRequiredScreen(
-            downloadUrl: 'https://apps.mojud.life/driver',
-          ),
+          const UpdateRequiredScreen(downloadUrl: 'https://matali.in/driver'),
         ]) {
           await pumpHindi(tester, screen, width: width, height: 640);
           checkHindiFits(tester);

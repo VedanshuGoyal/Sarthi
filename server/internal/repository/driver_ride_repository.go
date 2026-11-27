@@ -297,7 +297,7 @@ func (r *DriverRideRepository) SetCommissionBasisPoints(bp int64) { r.commission
 // completed rides) and where their money stands: unpaid by the customer,
 // owed to the driver, or paid out. Cancellation fees count in where the
 // money stands, not in the rides or fares. A ride settled in cash is never
-// owed by MOJUD; a waived one is, like a paid one.
+// owed by Mātali; a waived one is, like a paid one.
 func (r *DriverRideRepository) Earnings(ctx context.Context, driverID string, today, week, month time.Time) (domain.DriverEarnings, error) {
 	const q = `
 		SELECT

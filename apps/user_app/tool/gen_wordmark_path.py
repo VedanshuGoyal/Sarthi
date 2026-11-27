@@ -1,9 +1,9 @@
-"""Transcode the MOJUD wordmark into Dart `Path` calls.
+"""Transcode the Mātali wordmark into Dart `Path` calls.
 
-    python3 tool/gen_wordmark_path.py ../../logo/mojud-logo-mono.svg
+    python3 tool/gen_wordmark_path.py ../../logo/matali-logo-mono.svg
 
 Prints the aspect constant and the `Path` builder to stdout; paste both into
-`lib/core/brand/mojud_wordmark_path.dart` beneath its generated-file header.
+`lib/core/brand/matali_wordmark_path.dart` beneath its generated-file header.
 Only needed when the brand SVG itself changes.
 """
 
@@ -32,7 +32,7 @@ def main(svg_path):
     print('/// Width ÷ height of the normalised wordmark outline.')
     print(f'const double kWordmarkAspect = {aspect:.5f};')
     print()
-    print('/// The "MOJUD" wordmark as a fillable path in a 1.0-height box.')
+    print('/// The "MĀTALI" wordmark as a fillable path in a 1.0-height box.')
     print('Path buildWordmarkPath() => Path()')
     print('\n'.join(lines) + ';')
 

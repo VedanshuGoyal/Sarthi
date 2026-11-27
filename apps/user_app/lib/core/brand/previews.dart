@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:sarthi_shared/sarthi_shared.dart';
 
-import 'mojud_brand.dart';
-import 'mojud_logo.dart';
+import 'matali_brand.dart';
+import 'matali_logo.dart';
 
 /// Registers both Deep Signal modes so the brand previews render either.
 PreviewThemeData brandPreviewTheme() => PreviewThemeData(
@@ -34,13 +34,13 @@ Widget _dual(Widget Function() build) => Row(
 
 @Preview(name: 'Lockup — horizontal', group: 'Brand', theme: brandPreviewTheme)
 Widget lockupHorizontalPreview() =>
-    _dual(() => const MojudLockup(markHeight: 64));
+    _dual(() => const MataliLockup(markHeight: 64));
 
 @Preview(name: 'Lockup — stacked', group: 'Brand', theme: brandPreviewTheme)
 Widget lockupStackedPreview() => _dual(
-  () => const MojudLockup(
+  () => const MataliLockup(
     markHeight: 64,
-    orientation: MojudLockupOrientation.stacked,
+    orientation: MataliLockupOrientation.stacked,
   ),
 );
 
@@ -51,13 +51,13 @@ Widget markSizeRampPreview() => _dual(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.end,
     children: [
-      MojudMark(height: 16),
+      MataliMark(height: 16),
       SizedBox(width: DeepSignalTokens.s14),
-      MojudMark(height: 24),
+      MataliMark(height: 24),
       SizedBox(width: DeepSignalTokens.s14),
-      MojudMark(height: 40),
+      MataliMark(height: 40),
       SizedBox(width: DeepSignalTokens.s14),
-      MojudMark(height: 72),
+      MataliMark(height: 72),
     ],
   ),
 );
@@ -67,13 +67,13 @@ Widget markSizeRampPreview() => _dual(
 @Preview(name: 'Reversed (icon tile)', group: 'Brand', theme: brandPreviewTheme)
 Widget reversedPreview() => _dual(
   () => ColoredBox(
-    color: MojudBrand.ink,
+    color: MataliBrand.ink,
     child: const Padding(
       padding: EdgeInsets.all(DeepSignalTokens.s22),
-      child: MojudLockup(
+      child: MataliLockup(
         markHeight: 56,
-        orientation: MojudLockupOrientation.stacked,
-        inkColor: MojudBrand.cream,
+        orientation: MataliLockupOrientation.stacked,
+        inkColor: MataliBrand.cream,
       ),
     ),
   ),
@@ -81,4 +81,4 @@ Widget reversedPreview() => _dual(
 
 /// The wordmark alone, at the width it is typically set.
 @Preview(name: 'Wordmark', group: 'Brand', theme: brandPreviewTheme)
-Widget wordmarkPreview() => _dual(() => const MojudWordmark(height: 30));
+Widget wordmarkPreview() => _dual(() => const MataliWordmark(height: 30));

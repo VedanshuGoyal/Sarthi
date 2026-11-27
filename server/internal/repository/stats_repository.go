@@ -62,7 +62,7 @@ const statsSQL = `
 	           coalesce(sum(fare_paise) FILTER (WHERE status = 'completed' AND completed_at >= $3), 0)::bigint AS week_fare,
 	           count(*) FILTER (WHERE status = 'completed' AND completed_at >= $4)  AS month_rides,
 	           coalesce(sum(fare_paise) FILTER (WHERE status = 'completed' AND completed_at >= $4), 0)::bigint AS month_fare,
-	           -- Settled by hand (cash or waived): MOJUD received nothing, so no
+	           -- Settled by hand (cash or waived): Mātali received nothing, so no
 	           -- commission (and on a waived ride it pays the driver's share).
 	           coalesce(sum(fare_paise) FILTER (WHERE status = 'completed' AND completed_at >= $2
 	                                               AND paid_mode IS NOT NULL), 0)::bigint AS today_by_hand,

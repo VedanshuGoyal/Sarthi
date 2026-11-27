@@ -31,7 +31,7 @@ type SealOpener interface {
 	Open(sealed []byte) ([]byte, error)
 }
 
-// PayoutService is MOJUD's side of paying drivers: what each is owed — their
+// PayoutService is Mātali's side of paying drivers: what each is owed — their
 // share of every ride customers have paid for, less commission — and a
 // record of each bank transfer once it's made. The transfer itself is done
 // at the bank; this only keeps the books.

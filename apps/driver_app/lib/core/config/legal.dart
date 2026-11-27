@@ -8,9 +8,9 @@ abstract final class Legal {
   /// The version of the Terms and Privacy Policy shown at registration.
   static const String consentVersion = '2026-11';
 
-  /// MOJUD's Terms of Service.
-  static final Uri termsUrl = Uri.parse('https://apps.mojud.life/terms');
+  /// Mātali's Terms of Service.
+  static final Uri termsUrl = Uri.parse('https://matali.in/terms');
 
-  /// MOJUD's Privacy Policy.
-  static final Uri privacyUrl = Uri.parse('https://apps.mojud.life/privacy');
+  /// Mātali's Privacy Policy.
+  static final Uri privacyUrl = Uri.parse('https://matali.in/privacy');
 }

@@ -10,7 +10,7 @@ import (
 )
 
 var testPolicy = AppPolicy{
-	DownloadURL: "https://apps.mojud.life",
+	DownloadURL: "https://matali.in",
 	UserApp:     AppBuilds{MinBuild: 9, LatestBuild: 10},
 	DriverApp:   AppBuilds{MinBuild: 8, LatestBuild: 8},
 }
@@ -76,7 +76,7 @@ func TestMinBuildGateExemptions(t *testing.T) {
 }
 
 func TestMinBuildGateObservesOnlyByDefault(t *testing.T) {
-	gate := requireMinBuild(okHandler(), AppPolicy{DownloadURL: "https://apps.mojud.life"})
+	gate := requireMinBuild(okHandler(), AppPolicy{DownloadURL: "https://matali.in"})
 	for _, app := range []string{AppUser, AppDriver} {
 		if got := send(gate, http.MethodGet, "/me/bookings", app, "1").Code; got != http.StatusOK {
 			t.Errorf("%s with no minimum set: got %d, want 200", app, got)
@@ -87,8 +87,8 @@ func TestMinBuildGateObservesOnlyByDefault(t *testing.T) {
 func TestUpdateRequiredBody(t *testing.T) {
 	h := policyRouter(testPolicy)
 	for _, tc := range []struct{ app, path, name string }{
-		{AppUser, "/me/bookings", "This version of MOJUD is"},
-		{AppDriver, "/driver/rides", "This version of MOJUD Driver is"},
+		{AppUser, "/me/bookings", "This version of Mātali is"},
+		{AppDriver, "/driver/rides", "This version of Mātali Saathi is"},
 	} {
 		rec := send(h, http.MethodGet, tc.path, tc.app, "1")
 		if rec.Code != http.StatusUpgradeRequired {
@@ -102,11 +102,11 @@ func TestUpdateRequiredBody(t *testing.T) {
 		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 			t.Fatalf("%s: body %q: %v", tc.app, rec.Body, err)
 		}
-		if body.Code != "update_required" || body.DownloadURL != "https://apps.mojud.life" {
+		if body.Code != "update_required" || body.DownloadURL != "https://matali.in" {
 			t.Errorf("%s: got %+v", tc.app, body)
 		}
 		// Builds that predate the update screen show this text as it is.
-		if !strings.HasPrefix(body.Error, tc.name) || !strings.Contains(body.Error, "apps.mojud.life") ||
+		if !strings.HasPrefix(body.Error, tc.name) || !strings.Contains(body.Error, "matali.in") ||
 			!strings.HasSuffix(body.Error, ".") {
 			t.Errorf("%s: error %q should be a sentence naming the app and the site", tc.app, body.Error)
 		}
@@ -124,7 +124,7 @@ func TestUpdateRequiredBody(t *testing.T) {
 func TestAppConfigShape(t *testing.T) {
 	// An old build can always read the contract, even below the minimum.
 	rec := send(policyRouter(AppPolicy{
-		DownloadURL: "https://apps.mojud.life",
+		DownloadURL: "https://matali.in",
 		UserApp:     AppBuilds{MinBuild: 9, LatestBuild: 10},
 		DriverApp:   AppBuilds{MinBuild: 8, LatestBuild: 0},
 	}), http.MethodGet, "/app/config", AppUser, "1")
@@ -136,8 +136,8 @@ func TestAppConfigShape(t *testing.T) {
 		t.Fatalf("body %q: %v", rec.Body, err)
 	}
 	want := map[string]map[string]any{
-		"user_app":   {"minBuild": 9.0, "latestBuild": 10.0, "downloadUrl": "https://apps.mojud.life"},
-		"driver_app": {"minBuild": 8.0, "latestBuild": 8.0, "downloadUrl": "https://apps.mojud.life"},
+		"user_app":   {"minBuild": 9.0, "latestBuild": 10.0, "downloadUrl": "https://matali.in"},
+		"driver_app": {"minBuild": 8.0, "latestBuild": 8.0, "downloadUrl": "https://matali.in"},
 	}
 	for app, fields := range want {
 		for k, v := range fields {
@@ -238,7 +238,7 @@ func TestLegacyCounterTalliesWithoutALinePerRequest(t *testing.T) {
 
 func TestAppConfigCarriesTheSupportPhone(t *testing.T) {
 	for _, phone := range []string{"", "919876543210"} {
-		h := appConfig(AppPolicy{DownloadURL: "https://apps.mojud.life", SupportPhone: phone})
+		h := appConfig(AppPolicy{DownloadURL: "https://matali.in", SupportPhone: phone})
 		rec := httptest.NewRecorder()
 		h(rec, httptest.NewRequest(http.MethodGet, "/app/config", nil))
 		var body map[string]any

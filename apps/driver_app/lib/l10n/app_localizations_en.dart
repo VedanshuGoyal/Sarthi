@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'MOJUD Driver';
+  String get appTitle => 'Mātali Saathi';
 
   @override
   String get commonCancel => 'Cancel';
@@ -266,7 +266,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteExplanation =>
-      'We\'ll delete your selfie, identity and licence checks, bank details and phone number, and sign you out on every device.\n\nRecords of rides you drove and payments are kept, without your details, because the law requires us to keep them.\n\nEarnings not yet paid out are still owed to you: MOJUD pays them out, so contact support before you delete if any are due.\n\nThis can\'t be undone.';
+      'We\'ll delete your selfie, identity and licence checks, bank details and phone number, and sign you out on every device.\n\nRecords of rides you drove and payments are kept, without your details, because the law requires us to keep them.\n\nEarnings not yet paid out are still owed to you: Mātali pays them out, so contact support before you delete if any are due.\n\nThis can\'t be undone.';
 
   @override
   String get accountDeleteFailed =>
@@ -505,7 +505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideDetailStartCodeBody =>
-      'Ask the customer for the 4-digit code shown in their MOJUD app.';
+      'Ask the customer for the 4-digit code shown in their Mātali app.';
 
   @override
   String get helpTitle => 'Help & safety';
@@ -529,7 +529,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpWhatsAppFailed => 'Couldn\'t open WhatsApp on this phone.';
 
   @override
-  String get helpShareIntro => 'I\'m driving a MOJUD trip.';
+  String get helpShareIntro => 'I\'m driving a Mātali trip.';
 
   @override
   String helpShareWhen(String when) {
@@ -929,7 +929,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get earningsNoPayoutsBody =>
-      'Each transfer MOJUD makes to your bank is listed here with its reference.';
+      'Each transfer Mātali makes to your bank is listed here with its reference.';
 
   @override
   String earningsPayoutTitle(int count, String when) {
@@ -1191,7 +1191,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionsSubtitle =>
-      'Turn these on so ride offers reach you even when MOJUD Driver isn\'t the app on screen.';
+      'Turn these on so ride offers reach you even when Mātali Saathi isn\'t the app on screen.';
 
   @override
   String get permissionsOverlayTitle => 'Display over other apps';
@@ -1577,7 +1577,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpDigitsOnly => 'Code must be digits only';
 
   @override
-  String get updateTitle => 'Update MOJUD Driver';
+  String get updateTitle => 'Update Mātali Saathi';
 
   @override
   String get updateBody =>

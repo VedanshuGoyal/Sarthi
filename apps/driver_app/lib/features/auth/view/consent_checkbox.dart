@@ -17,7 +17,7 @@ Future<bool> _openInBrowser(Uri uri) async {
 }
 
 /// "I agree to the Terms and Privacy Policy", with both names linking to
-/// the documents on apps.mojud.life. Renders [value] and reports taps
+/// the documents on matali.in. Renders [value] and reports taps
 /// through [onChanged]; the view model owns whether the box is ticked.
 class ConsentCheckbox extends StatelessWidget {
   const ConsentCheckbox({

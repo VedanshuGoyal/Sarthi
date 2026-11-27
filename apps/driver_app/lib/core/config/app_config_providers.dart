@@ -9,7 +9,7 @@ final appConfigRepositoryProvider = Provider<AppConfigRepository>((ref) {
   return AppConfigRepository(client: ref.watch(backendClientProvider));
 });
 
-/// MOJUD support's WhatsApp number, or null to hide "Contact support".
+/// Mātali support's WhatsApp number, or null to hide "Contact support".
 /// `autoDispose`, so a screen opened after a failed read asks again (the
 /// repository caches a successful one).
 final supportPhoneProvider = FutureProvider.autoDispose<String?>((ref) {

@@ -1,4 +1,4 @@
-"""Generate every MOJUD launcher icon and native launch image from the brand.
+"""Generate every Mātali launcher icon and native launch image from the brand.
 
     python3 tool/gen_launcher_icons.py
 
@@ -37,7 +37,7 @@ from PIL import Image
 import brand_render as br
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOGO_SVG = os.path.join(ROOT, '..', '..', 'logo', 'mojud-logo-mono.svg')
+LOGO_SVG = os.path.join(ROOT, '..', '..', 'logo', 'matali-logo-mono.svg')
 RES = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res')
 XCASSETS = os.path.join(ROOT, 'ios', 'Runner', 'Assets.xcassets')
 WEB = os.path.join(ROOT, 'web')
@@ -116,7 +116,7 @@ def android_icons():
 
     write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<!-- The MOJUD adaptive launcher icon. Regenerate with\n'
+        '<!-- The Mātali adaptive launcher icon. Regenerate with\n'
         '     `python3 tool/gen_launcher_icons.py`. -->\n'
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '    <background android:drawable="@color/ic_launcher_background" />\n'

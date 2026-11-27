@@ -85,7 +85,7 @@ type OpsCheckouts interface {
 
 // OpsDeps is what [NewOpsService] wires together. Alerts nil sends no
 // pushes; Checkouts nil skips the gateway check before a settle.
-// CommissionBP is COMMISSION_PERCENT in basis points: MOJUD's cut of a
+// CommissionBP is COMMISSION_PERCENT in basis points: Mātali's cut of a
 // waived ride, whose driver it pays itself.
 type OpsDeps struct {
 	CommissionBP int64
@@ -226,7 +226,7 @@ func (s *OpsService) Assign(ctx context.Context, op Operator, bookingID, driverI
 	return s.booking(ctx, bookingID)
 }
 
-// Cancel cancels bookingID for MOJUD at any step before it's completed,
+// Cancel cancels bookingID for Mātali at any step before it's completed,
 // with the reason the operator must give; the customer and the driver who
 // had it are told.
 func (s *OpsService) Cancel(ctx context.Context, op Operator, bookingID, reason string) (domain.AdminBooking, error) {
@@ -251,7 +251,7 @@ func (s *OpsService) Cancel(ctx context.Context, op Operator, bookingID, reason 
 // Settle closes the bill of unpaid bookingID — a completed ride or a
 // cancellation fee — without the gateway (see [domain.SettleMode]), with
 // the reason the operator must give. The customer can book again. Cash: the
-// driver is owed nothing by MOJUD. Waived: MOJUD owes the driver their
+// driver is owed nothing by Mātali. Waived: Mātali owes the driver their
 // usual share, in the next payout.
 //
 // The ride's UPI checkouts are re-checked with the gateway first, as

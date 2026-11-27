@@ -24,7 +24,7 @@ const _driver = Driver(
 );
 
 const _emptyPayoutsBody =
-    'Each transfer MOJUD makes to your bank is listed here with its '
+    'Each transfer Mātali makes to your bank is listed here with its '
     'reference.';
 
 void main() {

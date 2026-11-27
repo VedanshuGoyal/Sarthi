@@ -1,4 +1,4 @@
-// MOJUD: rewritten for AGP 9 / built-in Kotlin. The published 3.0.2 build
+// Mātali: rewritten for AGP 9 / built-in Kotlin. The published 3.0.2 build
 // file (Groovy, AGP 7.3) calls getDefaultProguardFile("proguard-android.txt"),
 // which AGP 9 rejects, and minifies the library itself. Everything else —
 // the Kotlin sources and the IntentSDK dependency — is upstream's, unchanged.
