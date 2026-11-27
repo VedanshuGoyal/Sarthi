@@ -520,6 +520,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t delete your account. Please try again.';
 
   @override
+  String get policiesTitle => 'Policies';
+
+  @override
+  String get policiesTerms => 'Terms of service';
+
+  @override
+  String get policiesPrivacy => 'Privacy policy';
+
+  @override
+  String get policiesRefunds => 'Refunds and cancellation';
+
+  @override
+  String get policiesContact => 'Contact us';
+
+  @override
+  String get policiesRunBy => 'Mātali is run by MOJUD';
+
+  @override
+  String policiesVersion(String version, int build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
   String get carsMyCars => 'My cars';
 
   @override

@@ -282,6 +282,9 @@ void main() {
         check(find.text('लग्ज़री · ऑटोमैटिक').evaluate()).isNotEmpty();
         check(find.text('28 सितंबर 1988').evaluate()).isNotEmpty();
         check(find.text('लॉग आउट').evaluate()).isNotEmpty();
+        check(find.text('नीतियाँ').evaluate()).isNotEmpty();
+        check(find.text('रिफ़ंड और कैंसिलेशन').evaluate()).isNotEmpty();
+        check(find.text('Mātali को MOJUD चलाता है').evaluate()).isNotEmpty();
 
         // The delete confirmation, with its long explanation.
         await tester.ensureVisible(find.text('अकाउंट डिलीट करें'));

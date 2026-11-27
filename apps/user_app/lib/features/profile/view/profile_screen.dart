@@ -5,11 +5,12 @@ import '../../../l10n/l10n.dart';
 import '../../auth/domain/auth_user.dart';
 import '../../language/view/language_switch.dart';
 import 'widgets/delete_account_button.dart';
+import 'widgets/policies_section.dart';
 import 'widgets/saved_cars_section.dart';
 import 'widgets/user_avatar.dart';
 
 /// The customer's account page: who Sarthi thinks they are, their saved cars,
-/// the app's language (English / हिंदी), plus the way out.
+/// the app's language (English / हिंदी), the policies, plus the way out.
 ///
 /// It displays the [AuthUser] it is given and emits [onLogout] — the owner
 /// handles session teardown and navigation. The saved-cars block manages
@@ -108,6 +109,9 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: Skyline.s16),
                 // English / हिंदी, saved on this phone.
                 const LanguageSwitch(),
+                const SizedBox(height: Skyline.s16),
+                // Terms, Privacy, Refunds, Contact; who runs Mātali; version.
+                const PoliciesSection(),
                 if (onLogout != null) ...[
                   const SizedBox(height: Skyline.s24),
                   OutlinedButton.icon(

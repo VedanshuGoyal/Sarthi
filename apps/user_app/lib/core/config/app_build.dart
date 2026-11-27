@@ -10,6 +10,11 @@ abstract final class AppBuild {
   /// debug run or any build made without it, which is never turned away.
   static const int number = int.fromEnvironment('APP_BUILD', defaultValue: 0);
 
+  /// The version name: the `x.y.z` of pubspec's version, passed in by
+  /// `scripts/build-user-app-apk.sh` as `--dart-define=APP_VERSION=x.y.z`.
+  /// Empty for a debug run.
+  static const String version = String.fromEnvironment('APP_VERSION');
+
   /// The headers every request to the Mātali backend carries.
   static const Map<String, String> headers = {
     'X-App': app,

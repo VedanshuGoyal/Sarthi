@@ -710,6 +710,44 @@
   "@accountDeleteFailed": {
     "description": "Deleting the account failed without a reason from the server."
   },
+  "policiesTitle": "Policies",
+  "@policiesTitle": {
+    "description": "Heading of the Account tab's policies card."
+  },
+  "policiesTerms": "Terms of service",
+  "@policiesTerms": {
+    "description": "Row that opens the Terms of service page."
+  },
+  "policiesPrivacy": "Privacy policy",
+  "@policiesPrivacy": {
+    "description": "Row that opens the Privacy policy page."
+  },
+  "policiesRefunds": "Refunds and cancellation",
+  "@policiesRefunds": {
+    "description": "Row that opens the Refunds and cancellation policy page."
+  },
+  "policiesContact": "Contact us",
+  "@policiesContact": {
+    "description": "Row that opens the Contact us page."
+  },
+  "policiesRunBy": "Mātali is run by MOJUD",
+  "@policiesRunBy": {
+    "description": "Line under the policies card naming the business behind the app. Keep Mātali and MOJUD as they are."
+  },
+  "policiesVersion": "Version {version} ({build})",
+  "@policiesVersion": {
+    "description": "This app's version under the policies card, e.g. Version 1.7.1 (11).",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.7.1"
+      },
+      "build": {
+        "type": "int",
+        "example": "11"
+      }
+    }
+  },
   "carsMyCars": "My cars",
   "@carsMyCars": {
     "description": "Heading of the saved-cars block on the Account tab."

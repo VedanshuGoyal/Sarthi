@@ -526,6 +526,29 @@ class AppLocalizationsHi extends AppLocalizations {
       'अकाउंट डिलीट नहीं हो पाया। फिर से कोशिश करें।';
 
   @override
+  String get policiesTitle => 'नीतियाँ';
+
+  @override
+  String get policiesTerms => 'सेवा की शर्तें';
+
+  @override
+  String get policiesPrivacy => 'प्राइवेसी पॉलिसी';
+
+  @override
+  String get policiesRefunds => 'रिफ़ंड और कैंसिलेशन';
+
+  @override
+  String get policiesContact => 'संपर्क करें';
+
+  @override
+  String get policiesRunBy => 'Mātali को MOJUD चलाता है';
+
+  @override
+  String policiesVersion(String version, int build) {
+    return 'वर्ज़न $version ($build)';
+  }
+
+  @override
   String get carsMyCars => 'मेरी कारें';
 
   @override

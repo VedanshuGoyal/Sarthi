@@ -860,6 +860,48 @@ abstract class AppLocalizations {
   /// **'Couldn\'t delete your account. Please try again.'**
   String get accountDeleteFailed;
 
+  /// Heading of the Account tab's policies card.
+  ///
+  /// In en, this message translates to:
+  /// **'Policies'**
+  String get policiesTitle;
+
+  /// Row that opens the Terms of service page.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get policiesTerms;
+
+  /// Row that opens the Privacy policy page.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get policiesPrivacy;
+
+  /// Row that opens the Refunds and cancellation policy page.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds and cancellation'**
+  String get policiesRefunds;
+
+  /// Row that opens the Contact us page.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get policiesContact;
+
+  /// Line under the policies card naming the business behind the app. Keep Mātali and MOJUD as they are.
+  ///
+  /// In en, this message translates to:
+  /// **'Mātali is run by MOJUD'**
+  String get policiesRunBy;
+
+  /// This app's version under the policies card, e.g. Version 1.7.1 (11).
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String policiesVersion(String version, int build);
+
   /// Heading of the saved-cars block on the Account tab.
   ///
   /// In en, this message translates to:

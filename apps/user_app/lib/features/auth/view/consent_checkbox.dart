@@ -1,15 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/legal.dart';
 import '../../../l10n/l10n.dart';
-
-/// Opens a legal document; returns whether it could.
-typedef LinkOpener = Future<bool> Function(Uri url);
-
-Future<bool> _openExternally(Uri url) =>
-    launchUrl(url, mode: LaunchMode.externalApplication);
 
 /// "I agree to the Terms and Privacy Policy": a checkbox the customer must
 /// tick to create an account, with both documents as tappable links.
@@ -22,7 +15,7 @@ class ConsentCheckbox extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.errorText,
-    this.openLink = _openExternally,
+    this.openLink = openLegalLink,
   });
 
   final bool value;

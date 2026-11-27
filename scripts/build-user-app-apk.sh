@@ -68,9 +68,12 @@ if [ -z "$APP_BUILD" ]; then
   exit 1
 fi
 
+# The version name (x.y.z), shown on the Account tab under the policies.
+APP_VERSION="$(sed -nE 's/^version:[[:space:]]*([^+[:space:]]+)\+[0-9]+[[:space:]]*$/\1/p' pubspec.yaml)"
+
 # Feed .env (Google Maps SDK key etc.) into the build's compile-time defines when
 # present, same as run-user-app.sh — independent of which backend it talks to.
-DART_DEFINES=(--dart-define="API_BASE_URL=${API_BASE_URL}" --dart-define="APP_BUILD=${APP_BUILD}")
+DART_DEFINES=(--dart-define="API_BASE_URL=${API_BASE_URL}" --dart-define="APP_BUILD=${APP_BUILD}" --dart-define="APP_VERSION=${APP_VERSION}")
 if [ -f .env ]; then
   DART_DEFINES+=(--dart-define-from-file=.env)
   echo "🔑 Loading build settings from apps/user_app/.env"
@@ -91,7 +94,7 @@ if [ "${ALLOW_DEBUG_SIGNING:-}" = "1" ]; then
   DART_DEFINES+=(--android-project-arg=allowDebugSigning=true)
 fi
 
-echo "🌐 Pointing APK at ${API_BASE_URL} (build ${APP_BUILD})"
+echo "🌐 Pointing APK at ${API_BASE_URL} (version ${APP_VERSION}, build ${APP_BUILD})"
 
 echo "📦 Resolving dependencies..."
 flutter pub get

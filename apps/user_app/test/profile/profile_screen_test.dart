@@ -139,6 +139,14 @@ void main() {
     expect(loggedOut, isTrue);
   });
 
+  testWidgets('the Account tab shows the policies', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('Policies'), findsOneWidget);
+    expect(find.text('Refunds and cancellation'), findsOneWidget);
+    expect(find.text('Mātali is run by MOJUD'), findsOneWidget);
+  });
+
   testWidgets('without a logout handler the button is absent', (tester) async {
     await _pump(tester);
 
