@@ -20,7 +20,7 @@ type OnDutyCounter interface {
 }
 
 // StatsService is the ops dashboard's read: counts from PostgreSQL, who is
-// on duty from memory, and MOJUD's commission on the window fares.
+// on duty from memory, and Mātali's commission on the window fares.
 type StatsService struct {
 	store        StatsStore
 	onDuty       OnDutyCounter
@@ -62,7 +62,7 @@ func (s *StatsService) Stats(ctx context.Context) (domain.AdminStats, error) {
 		{&st.CompletedRides.Last30Days, q.Last30Days},
 	} {
 		w.win.From = w.from
-		// MOJUD takes nothing on a ride settled by hand.
+		// Mātali takes nothing on a ride settled by hand.
 		w.win.CommissionPaise = commissionOn(w.win.GrossFarePaise-w.win.SettledByHandPaise, s.commissionBP)
 	}
 	if s.onDuty != nil {

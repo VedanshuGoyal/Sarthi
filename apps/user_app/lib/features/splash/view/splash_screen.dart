@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sarthi_shared/sarthi_shared.dart';
 
-import '../../../core/brand/mojud_logo.dart';
+import '../../../core/brand/matali_logo.dart';
 
-/// The MOJUD launch screen, shown while the saved session is read back out of
+/// The Mātali launch screen, shown while the saved session is read back out of
 /// secure storage on cold start.
 ///
 /// It is deliberately the same composition as the native launch screens
@@ -37,9 +37,9 @@ class SplashScreen extends StatelessWidget {
               children: [
                 Center(
                   child: _EntranceFade(
-                    child: MojudLockup(
+                    child: MataliLockup(
                       markHeight: markHeight,
-                      orientation: MojudLockupOrientation.stacked,
+                      orientation: MataliLockupOrientation.stacked,
                     ),
                   ),
                 ),

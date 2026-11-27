@@ -91,7 +91,7 @@ type PaymentAlerter interface {
 }
 
 // PaymentService takes the customer's UPI payment for a completed ride.
-// MOJUD is paid the whole fare and keeps CommissionBasisPoints of it; the
+// Mātali is paid the whole fare and keeps CommissionBasisPoints of it; the
 // rest is owed to the driver until a payout (PayoutService).
 //
 // The gateway's order-status API is the only proof of payment: a webhook, the
@@ -102,7 +102,7 @@ type PaymentService struct {
 	store    PaymentStore
 	bookings CustomerBookingFinder
 	alerts   PaymentAlerter
-	// commissionBP is MOJUD's cut in basis points (1500 = 15%).
+	// commissionBP is Mātali's cut in basis points (1500 = 15%).
 	commissionBP int64
 	now          func() time.Time
 	// checkoutLocks serialise Checkout per customer (striped by user id), so
@@ -476,7 +476,7 @@ func (s *PaymentService) settle(ctx context.Context, o domain.PaymentOrder) (dom
 	return domain.PaymentCompleted, notOpen, nil
 }
 
-// commission is MOJUD's cut of amount, rounded to the nearest paisa.
+// commission is Mātali's cut of amount, rounded to the nearest paisa.
 func (s *PaymentService) commission(amount int64) int64 {
 	return (amount*s.commissionBP + 5000) / 10000
 }

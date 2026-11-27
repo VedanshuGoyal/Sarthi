@@ -60,7 +60,7 @@ func TestNotify_AssignedAndCancelledByOps(t *testing.T) {
 		if !ok {
 			t.Fatalf("no cancel push to %s: %+v", tok, sender.sent)
 		}
-		if m.Data["type"] != pushTypeRideCancelled || !strings.Contains(m.Body, "MOJUD cancelled") ||
+		if m.Data["type"] != pushTypeRideCancelled || !strings.Contains(m.Body, "Mātali cancelled") ||
 			!strings.Contains(m.Body, "Car broke down") {
 			t.Errorf("%s: push = %+v", tok, m)
 		}

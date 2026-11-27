@@ -17,7 +17,7 @@ const (
 	pushTypeRideAssigned = "ride_assigned"
 )
 
-// PayoutSent tells a driver that MOJUD recorded transfer p to their bank,
+// PayoutSent tells a driver that Mātali recorded transfer p to their bank,
 // with the reference to look for on their statement.
 func (s *NotifyService) PayoutSent(ctx context.Context, p domain.DriverPayout) {
 	rides := "rides"
@@ -37,10 +37,10 @@ func (s *NotifyService) PayoutSent(ctx context.Context, p domain.DriverPayout) {
 	})
 }
 
-// AssignedByOps tells driverID that MOJUD gave them ride — an ops assign,
+// AssignedByOps tells driverID that Mātali gave them ride — an ops assign,
 // rather than one they accepted themselves.
 func (s *NotifyService) AssignedByOps(ctx context.Context, driverID string, ride domain.DriverRide) {
-	body := fmt.Sprintf("MOJUD gave you a ride on %s from %s. Open the app for the details.",
+	body := fmt.Sprintf("Mātali gave you a ride on %s from %s. Open the app for the details.",
 		formatWhen(ride.ScheduledAt), ride.Pickup.Address)
 	s.background(ctx, func(ctx context.Context) {
 		s.sendToDriver(ctx, driverID, push.Message{
@@ -54,7 +54,7 @@ func (s *NotifyService) AssignedByOps(ctx context.Context, driverID string, ride
 }
 
 // CancelledByOps tells the customer of booking b, and the driver who had
-// it, that MOJUD cancelled it — and why, when the operator said.
+// it, that Mātali cancelled it — and why, when the operator said.
 func (s *NotifyService) CancelledByOps(ctx context.Context, b domain.Booking, plan tripPlan) {
 	when := formatWhen(plan.ScheduledAt)
 	reason := ""
@@ -64,11 +64,11 @@ func (s *NotifyService) CancelledByOps(ctx context.Context, b domain.Booking, pl
 	ttl := max(plan.ScheduledAt.Sub(s.now()), 10*time.Minute)
 	s.background(ctx, func(ctx context.Context) {
 		s.tellCustomer(ctx, b.UserID, b.ID, pushTypeRideCancelled, "Ride cancelled",
-			fmt.Sprintf("MOJUD cancelled your ride on %s.%s", when, reason), ttl)
+			fmt.Sprintf("Mātali cancelled your ride on %s.%s", when, reason), ttl)
 		if b.DriverID != "" {
 			s.sendToDriver(ctx, b.DriverID, push.Message{
 				Title: "Ride cancelled",
-				Body:  fmt.Sprintf("MOJUD cancelled the ride on %s (%s).%s", when, tripLabel(b.TripType, plan), reason),
+				Body:  fmt.Sprintf("Mātali cancelled the ride on %s (%s).%s", when, tripLabel(b.TripType, plan), reason),
 				Tag:   "ride-" + b.ID,
 				Data:  map[string]string{"type": pushTypeRideCancelled, "rideId": b.ID},
 				TTL:   ttl,

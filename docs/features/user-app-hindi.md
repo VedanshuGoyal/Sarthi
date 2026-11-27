@@ -1,4 +1,4 @@
-# MOJUD in Hindi
+# Mātali in Hindi
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@
 - Same approach, helper names and Hindi style as the driver app (`docs/features/driver-app-hindi.md`).
 - Server-sent text stays as sent (backend errors, addresses, place names, names, server receipt-line labels, typed cancel reasons).
 - Money stays `₹` as today (no grouping change); digits stay Latin; times stay `9:30 AM`.
-- Cancel reasons are shown in the app's language but still sent to the server in English (driver and MOJUD team read them).
+- Cancel reasons are shown in the app's language but still sent to the server in English (driver and Mātali team read them).
 
 ## Language switch
 
@@ -43,14 +43,14 @@
 - Loanwords kept: OTP, UPI, SUV, GPay/PhonePe/Paytm (Latin); राइड, ट्रिप, बुकिंग, ड्राइवर, पिकअप, ड्रॉप, स्टॉप, पेमेंट, लोकेशन, अकाउंट, कैंसल, सपोर्ट, मैप.
 - Same words as the driver app: वन-वे, मल्टी-स्टॉप, राउंड ट्रिप, कैंसल, कैंसल चार्ज, अंदाज़न किराया; sign-in, OTP, consent and update screens reuse the driver app's Hindi.
 - A named driver is honorific plural (`{name} आपके ड्राइवर हैं`); "a driver" in general is singular (`ड्राइवर आपकी ही कार चलाएगा`).
-- Brand stays MOJUD.
+- Brand stays Mātali.
 
 ## Left in English (on purpose)
 
 - Server text: backend error messages, addresses and place names (Ola/Google), names, server receipt-line labels ("One way · Fri 25 Oct"), unknown payment modes ("Net Banking"), UTR / order ids, typed cancel reasons, PhonePe SDK errors.
 - Times `9:30 AM`, `₹` amounts, Latin digits, `+91`, the example plate `KA 01 AB 1234`, OTP countdown `m:ss`.
-- Brand / proper names: MOJUD, GPay, PhonePe, Paytm, WhatsApp; OTP, UPI, SUV.
-- Support WhatsApp prefill `Booking {id}` (read by the MOJUD team), as in the driver app.
+- Brand / proper names: Mātali, GPay, PhonePe, Paytm, WhatsApp; OTP, UPI, SUV.
+- Support WhatsApp prefill `Booking {id}` (read by the Mātali team), as in the driver app.
 - Developer-only text: debug logs, `API_BASE_URL` error, push-token and recent-pickups API errors (never shown), Maps web-loader errors.
 - Design galleries and previews (`deep_signal/`, `vast_quiet/`, `*previews.dart`) — not shown in the app.
 - The Terms / Privacy pages themselves (only the link labels are translated).
@@ -67,7 +67,7 @@
 | `cancelReasonFoundAnotherOption` | Found another option | कोई दूसरा इंतज़ाम मिल गया | — |
 | `carOptionsTransmission` | Transmission | गियरबॉक्स | vs "गियर का टाइप" / "ट्रांसमिशन" |
 | `carsRegistrationLabel` | Registration number | कार नंबर | vs "रजिस्ट्रेशन नंबर" |
-| `paymentModeWaived` | Waived by MOJUD | MOJUD ने माफ़ किया | — |
+| `paymentModeWaived` | Waived by Mātali | Mātali ने माफ़ किया | — |
 | `fmtCarriedNote` | ₹50 unpaid from an earlier ride will be added when you pay for this trip. | पिछली राइड के बाकी ₹50 इस ट्रिप का पेमेंट करते समय जुड़ जाएँगे। | — |
 | `fmtPaidTogether` + `fmtOtherRides` | Paid ₹690 together with 1 other ride. | ₹690 का पेमेंट 1 दूसरी राइड के साथ हुआ। | — |
 | `tripStartStartingPoint`, `pickupStartField` | Starting point | पिकअप / पिकअप की जगह | "Starting point" and "Pickup" both read पिकअप |

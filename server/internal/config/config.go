@@ -52,7 +52,7 @@ type Config struct {
 	// them customers can't pay in the app (the payment routes answer 503).
 	PhonePe PhonePeConfig
 
-	// CommissionBasisPoints is MOJUD's cut of each ride payment, in basis
+	// CommissionBasisPoints is Mātali's cut of each ride payment, in basis
 	// points (1300 = 13%), from COMMISSION_PERCENT; defaultCommissionPercent
 	// when unset.
 	CommissionBasisPoints int64
@@ -81,6 +81,11 @@ type Config struct {
 	// are downloaded from (GET /app/config, and 426 below the minimum).
 	Apps AppsConfig
 
+	// ReviewLogin lets one customer number sign in with a fixed code and no
+	// SMS, for a payment gateway's app review. Off unless both
+	// REVIEW_LOGIN_PHONE and REVIEW_LOGIN_OTP are set.
+	ReviewLogin ReviewLoginConfig
+
 	// KYCAutoClear (KYC_AUTO_CLEAR=true) clears a driver at submission when
 	// every check names the same person. Default false: a person reviews
 	// every submission.
@@ -91,7 +96,43 @@ type Config struct {
 var supportPhoneRe = regexp.MustCompile(`^[1-9][0-9]{9,14}$`)
 
 // DefaultAppDownloadURL is where the APKs are published.
-const DefaultAppDownloadURL = "https://apps.mojud.life"
+const DefaultAppDownloadURL = "https://matali.in"
+
+// ReviewLoginConfig is the review login: Phone (E.164, +91) signs in to the
+// customer app with Code, and no SMS is sent to it.
+type ReviewLoginConfig struct {
+	Phone string
+	Code  string
+}
+
+// Enabled reports whether the review login is on.
+func (c ReviewLoginConfig) Enabled() bool { return c.Phone != "" && c.Code != "" }
+
+var (
+	reviewPhoneRe = regexp.MustCompile(`^\+91[6-9]\d{9}$`)
+	reviewCodeRe  = regexp.MustCompile(`^\d{6}$`)
+)
+
+// loadReviewLogin reads REVIEW_LOGIN_PHONE and REVIEW_LOGIN_OTP. Both or
+// neither: half a config, a bad number or a guessable code fails the boot.
+func loadReviewLogin() (ReviewLoginConfig, error) {
+	c := ReviewLoginConfig{
+		Phone: strings.TrimSpace(os.Getenv("REVIEW_LOGIN_PHONE")),
+		Code:  strings.TrimSpace(os.Getenv("REVIEW_LOGIN_OTP")),
+	}
+	switch {
+	case c.Phone == "" && c.Code == "":
+		return c, nil
+	case c.Phone == "" || c.Code == "":
+		return ReviewLoginConfig{}, fmt.Errorf("set both REVIEW_LOGIN_PHONE and REVIEW_LOGIN_OTP, or neither")
+	case !reviewPhoneRe.MatchString(c.Phone):
+		return ReviewLoginConfig{}, fmt.Errorf("REVIEW_LOGIN_PHONE must be a +91 mobile number, e.g. +91XXXXXXXXXX")
+	// 123456 is the dev code (service.DevOTP), the first one anyone tries.
+	case !reviewCodeRe.MatchString(c.Code) || c.Code == "123456":
+		return ReviewLoginConfig{}, fmt.Errorf("REVIEW_LOGIN_OTP must be 6 random digits")
+	}
+	return c, nil
+}
 
 // AppsConfig holds the minimum and latest build of each app. A build is the
 // +N of the app's pubspec version.
@@ -282,12 +323,17 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	reviewLogin, err := loadReviewLogin()
+	if err != nil {
+		return Config{}, err
+	}
 
 	return Config{
 		Apps:                  apps,
 		PhonePe:               phonePe,
 		CommissionBasisPoints: commission,
 		KYCAutoClear:          kycAutoClear,
+		ReviewLogin:           reviewLogin,
 		AllowDevDefaults:      allowDev,
 		CORSAllowedOrigins:    splitList(os.Getenv("CORS_ALLOWED_ORIGINS")),
 		AdminToken:            adminToken,
@@ -374,7 +420,7 @@ func loadApps() (AppsConfig, error) {
 	return c, nil
 }
 
-// defaultCommissionPercent is MOJUD's commission on each ride payment
+// defaultCommissionPercent is Mātali's commission on each ride payment
 // (decided 26 Oct 2026), used when COMMISSION_PERCENT is unset.
 const defaultCommissionPercent = "13"
 

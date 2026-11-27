@@ -1,7 +1,7 @@
-# MOJUD brand layer
+# Mātali brand layer
 
-The logo is **painted, not imported**. `MojudMark` redraws the monogram's six
-strokes and signal dot with `Canvas`, and `MojudWordmark` fills a normalised
+The logo is **painted, not imported**. `MataliMark` redraws the monogram's six
+strokes and signal dot with `Canvas`, and `MataliWordmark` fills a normalised
 outline transcoded from the brand SVG. That buys three things a PNG could not:
 
 - it is pin-sharp at any size on any density, with no `2.0x`/`3.0x` variants;
@@ -13,9 +13,9 @@ outline transcoded from the brand SVG. That buys three things a PNG could not:
 
 | File | What it is |
 | --- | --- |
-| `mojud_brand.dart` | Fixed identity constants — brand gold, ink, cream, the name. |
-| `mojud_logo.dart` | `MojudMark`, `MojudWordmark`, `MojudLockup`. Hand-maintained. |
-| `mojud_wordmark_path.dart` | **Generated.** The wordmark outline as a `Path`. |
+| `matali_brand.dart` | Fixed identity constants — brand gold, ink, cream, the name. |
+| `matali_logo.dart` | `MataliMark`, `MataliWordmark`, `MataliLockup`. Hand-maintained. |
+| `matali_wordmark_path.dart` | **Generated.** The wordmark outline as a `Path`. |
 
 The originals live in the repo-root `logo/` folder and are deliberately **not**
 copied into `assets/` or declared in `pubspec.yaml`: nothing in the running app
@@ -24,14 +24,14 @@ out of date. The generators below read `logo/` directly.
 
 ## Regenerating the wordmark path
 
-Only needed if `logo/mojud-logo-mono.svg` changes. From `apps/user_app/`:
+Only needed if `logo/matali-logo-mono.svg` changes. From `apps/user_app/`:
 
 ```sh
-python3 tool/gen_wordmark_path.py ../../logo/mojud-logo-mono.svg
+python3 tool/gen_wordmark_path.py ../../logo/matali-logo-mono.svg
 ```
 
 It prints the aspect constant and the `Path` builder to stdout; paste the two
-into `mojud_wordmark_path.dart` beneath its generated-file header. The script
+into `matali_wordmark_path.dart` beneath its generated-file header. The script
 parses only the `M/L/H/V/Q/Z` commands the brand file actually uses — if the
 logo is ever redrawn with cubics or arcs, the script needs extending rather
 than silently dropping segments.

@@ -1,7 +1,7 @@
-/// The MOJUD identity, drawn rather than imported.
+/// The Mātali identity, drawn rather than imported.
 ///
 /// The monogram is six strokes and a dot, and the wordmark is a normalised
-/// outline (see `mojud_wordmark_path.dart`), so both are painted at the exact
+/// outline (see `matali_wordmark_path.dart`), so both are painted at the exact
 /// device resolution they are laid out at — no raster asset, no density
 /// buckets, no blurry logo on a 3x screen. Painting also lets the ink follow
 /// the Deep Signal foreground while the gold signal dot stays constant, which a
@@ -14,12 +14,12 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:sarthi_shared/sarthi_shared.dart';
 
-import 'mojud_brand.dart';
-import 'mojud_wordmark_path.dart';
+import 'matali_brand.dart';
+import 'matali_wordmark_path.dart';
 
 // --- Monogram geometry, in the source SVG's own units -----------------------
 //
-// Straight from `logo/mojud-icon.svg`: two verticals at x = 16 / 76 crossed by
+// Straight from `logo/matali-icon.svg`: two verticals at x = 16 / 76 crossed by
 // four diagonals between y = 16 / 66 / 116, with the signal dot at the centre.
 // Keeping the raw numbers here (rather than pre-normalised decimals) means a
 // brand-file change can be checked against this file line by line.
@@ -39,35 +39,41 @@ const double _markWidth = (_right - _left) + _strokeWidth;
 const double _markHeight = (_bottom - _top) + _strokeWidth;
 
 /// Width ÷ height of the monogram including its stroke overhang.
-const double kMojudMarkAspect = _markWidth / _markHeight;
+const double kMataliMarkAspect = _markWidth / _markHeight;
 
 // --- Lockup metrics, expressed in monogram heights --------------------------
 //
-// Derived from `logo/mojud-logo-mono.svg`, where the mark and wordmark sit in
+// Derived from `logo/matali-logo-mono.svg`, where the mark and wordmark sit in
 // one coordinate space. Expressing them relative to the mark's height keeps the
 // lockup's proportions locked to the brand file at any size.
 
 /// Space between the monogram and the wordmark in the horizontal lockup,
-/// measured from `logo/mojud-logo-mono.svg`.
+/// measured from `logo/matali-logo-mono.svg`.
 const double _horizontalGap = 0.417850;
 
 /// The same gap in the stacked lockup, measured from
-/// `logo/mojud-logo-stacked.svg`. The two lockups do not share a gap — stacked
+/// `logo/matali-logo-stacked.svg`. The two lockups do not share a gap — stacked
 /// sets much tighter — so each carries its own measured value.
 const double _stackedGap = 0.231589;
 
-/// The wordmark's cap height as a fraction of the monogram's height. Identical
-/// in both lockups.
-const double _wordmarkScale = 0.601402;
+/// The wordmark outline's height — cap height plus the macron over the Ā — as
+/// a fraction of the monogram's height. Identical in both lockups.
+const double _wordmarkScale = 0.737664;
 
-/// The MOJUD monogram — six strokes around a gold signal dot.
+/// How far the wordmark's top (the macron) sits below the monogram's top in the
+/// horizontal lockup, measured from `logo/matali-logo-mono.svg`. Pinning the
+/// top, rather than centring the two, keeps the capitals centred on the mark
+/// with the macron rising above them, as in the brand file.
+const double _horizontalWordmarkTop = 0.052056;
+
+/// The Mātali monogram — six strokes around a gold signal dot.
 ///
 /// [inkColor] defaults to the Deep Signal foreground so the mark reads as part
 /// of the page in either mode; [accentColor] defaults to the constant brand
 /// gold. Pass [height] for an intrinsic size, or leave it null to fill the
 /// available width at the mark's aspect ratio.
-class MojudMark extends StatelessWidget {
-  const MojudMark({super.key, this.height, this.inkColor, this.accentColor});
+class MataliMark extends StatelessWidget {
+  const MataliMark({super.key, this.height, this.inkColor, this.accentColor});
 
   /// The mark's height. When null the mark expands to its constraints.
   final double? height;
@@ -75,32 +81,33 @@ class MojudMark extends StatelessWidget {
   /// The stroke colour. Defaults to [DeepSignalTokens.fg].
   final Color? inkColor;
 
-  /// The signal dot's colour. Defaults to [MojudBrand.gold].
+  /// The signal dot's colour. Defaults to [MataliBrand.gold].
   final Color? accentColor;
 
   @override
   Widget build(BuildContext context) {
     final painter = _MarkPainter(
       ink: inkColor ?? DeepSignalTokens.of(context).fg,
-      accent: accentColor ?? MojudBrand.gold,
+      accent: accentColor ?? MataliBrand.gold,
     );
     return _Art(
-      aspect: kMojudMarkAspect,
+      aspect: kMataliMarkAspect,
       height: height,
       painter: painter,
-      label: MojudBrand.name,
+      label: MataliBrand.name,
     );
   }
 }
 
-/// The MOJUD wordmark, filled in a single colour.
+/// The Mātali wordmark, filled in a single colour.
 ///
-/// [color] defaults to the Deep Signal foreground. Pass [height] to size by cap
-/// height, or leave it null to fill the available width.
-class MojudWordmark extends StatelessWidget {
-  const MojudWordmark({super.key, this.height, this.color});
+/// [color] defaults to the Deep Signal foreground. Pass [height] to size by the
+/// outline's height (cap height plus the macron), or leave it null to fill the
+/// available width.
+class MataliWordmark extends StatelessWidget {
+  const MataliWordmark({super.key, this.height, this.color});
 
-  /// The wordmark's cap height. When null it expands to its constraints.
+  /// The outline's height. When null it expands to its constraints.
   final double? height;
 
   /// The fill colour. Defaults to [DeepSignalTokens.fg].
@@ -114,13 +121,13 @@ class MojudWordmark extends StatelessWidget {
       painter: _WordmarkPainter(
         color: color ?? DeepSignalTokens.of(context).fg,
       ),
-      label: MojudBrand.name,
+      label: MataliBrand.name,
     );
   }
 }
 
-/// How a [MojudLockup] arranges the monogram against the wordmark.
-enum MojudLockupOrientation {
+/// How a [MataliLockup] arranges the monogram against the wordmark.
+enum MataliLockupOrientation {
   /// Mark to the left of the wordmark — the primary lockup.
   horizontal,
 
@@ -128,16 +135,16 @@ enum MojudLockupOrientation {
   stacked,
 }
 
-/// The full MOJUD lockup: monogram plus wordmark, in the brand file's
+/// The full Mātali lockup: monogram plus wordmark, in the brand file's
 /// proportions.
 ///
 /// [markHeight] drives the whole lockup — the wordmark and the gap between them
 /// are derived from it, so the two never drift out of proportion.
-class MojudLockup extends StatelessWidget {
-  const MojudLockup({
+class MataliLockup extends StatelessWidget {
+  const MataliLockup({
     super.key,
     this.markHeight = 56,
-    this.orientation = MojudLockupOrientation.horizontal,
+    this.orientation = MataliLockupOrientation.horizontal,
     this.inkColor,
     this.accentColor,
   });
@@ -146,41 +153,47 @@ class MojudLockup extends StatelessWidget {
   final double markHeight;
 
   /// Horizontal (default) or stacked.
-  final MojudLockupOrientation orientation;
+  final MataliLockupOrientation orientation;
 
   /// Ink for both the strokes and the wordmark. Defaults to the Deep Signal
   /// foreground.
   final Color? inkColor;
 
-  /// The signal dot's colour. Defaults to [MojudBrand.gold].
+  /// The signal dot's colour. Defaults to [MataliBrand.gold].
   final Color? accentColor;
 
   @override
   Widget build(BuildContext context) {
     final ink = inkColor ?? DeepSignalTokens.of(context).fg;
-    final mark = MojudMark(
+    final mark = MataliMark(
       height: markHeight,
       inkColor: ink,
       accentColor: accentColor,
     );
-    final wordmark = MojudWordmark(
+    final wordmark = MataliWordmark(
       height: markHeight * _wordmarkScale,
       color: ink,
     );
     return Semantics(
-      label: MojudBrand.name,
+      label: MataliBrand.name,
       image: true,
       child: ExcludeSemantics(
         child: switch (orientation) {
-          MojudLockupOrientation.horizontal => Row(
+          MataliLockupOrientation.horizontal => Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               mark,
               SizedBox(width: markHeight * _horizontalGap),
-              wordmark,
+              Padding(
+                padding: EdgeInsets.only(
+                  top: markHeight * _horizontalWordmarkTop,
+                ),
+                child: wordmark,
+              ),
             ],
           ),
-          MojudLockupOrientation.stacked => Column(
+          MataliLockupOrientation.stacked => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               mark,

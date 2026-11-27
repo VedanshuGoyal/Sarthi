@@ -226,7 +226,7 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
 font-family:system-ui,sans-serif;background:#E7F0F8;color:#0B2239;text-align:center;padding:16px}
 h1{font-size:20px;margin:0 0 8px}p{margin:0;color:#4a5d70}
 </style></head>
-<body><div><h1>All done</h1><p>Close this page to go back to the MOJUD Driver app.</p></div></body></html>`
+<body><div><h1>All done</h1><p>Close this page to go back to the Mātali Saathi app.</p></div></body></html>`
 
 // Submit handles POST /driver/kyc/submit.
 func (h *DriverKYCHandler) Submit(w http.ResponseWriter, r *http.Request) {

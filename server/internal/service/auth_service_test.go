@@ -436,3 +436,75 @@ func TestRequestOTPRefusedPastSendCap(t *testing.T) {
 		t.Fatal("no SMS may be sent past the cap")
 	}
 }
+
+// The review login: one configured number signs in with a fixed code, with
+// no SMS, so a payment-gateway reviewer can use the live app.
+const (
+	reviewPhone = "+916000000001"
+	reviewCode  = "482915"
+)
+
+func TestReviewLogin_NoSMSForReviewNumber(t *testing.T) {
+	sender := &fakeOTPSender{}
+	limiter := &fakeLimiter{resendOK: true, verifyOK: true}
+	s := NewAuthService(&fakeUserStore{}, WithOTPSender(sender), WithOTPLimiter(limiter),
+		WithReviewLogin(reviewPhone, reviewCode))
+
+	if err := s.RequestOTP(context.Background(), reviewPhone); err != nil {
+		t.Fatalf("RequestOTP: %v", err)
+	}
+	if err := s.ResendOTP(context.Background(), reviewPhone); err != nil {
+		t.Fatalf("ResendOTP: %v", err)
+	}
+	if len(sender.sent) != 0 || len(sender.resent) != 0 {
+		t.Fatalf("no SMS for the review number, got sent %v resent %v", sender.sent, sender.resent)
+	}
+	// The hourly cap still counts its codes.
+	if len(limiter.begun) != 1 || limiter.begun[0] != reviewPhone {
+		t.Fatalf("the send cap should still see the review number, got %v", limiter.begun)
+	}
+}
+
+func TestReviewLogin_AcceptsOnlyTheReviewCode(t *testing.T) {
+	existing := domain.User{ID: "u1", PhoneE164: reviewPhone, Name: "Review"}
+	sender := &fakeOTPSender{verifyOK: true}
+	limiter := &fakeLimiter{verifyOK: true}
+	s := NewAuthService(&fakeUserStore{byPhone: map[string]domain.User{reviewPhone: existing}},
+		WithOTPSender(sender), WithOTPLimiter(limiter), WithTokenIssuer(&fakeTokenIssuer{}),
+		WithReviewLogin(reviewPhone, reviewCode))
+
+	if _, err := s.VerifyOTP(context.Background(), reviewPhone, "111111", false); !errors.Is(err, ErrInvalidOTP) {
+		t.Fatalf("a wrong code should be ErrInvalidOTP, got %v", err)
+	}
+	if limiter.failures != 1 {
+		t.Fatalf("a wrong review code should count as a failure, got %d", limiter.failures)
+	}
+	res, err := s.VerifyOTP(context.Background(), reviewPhone, reviewCode, false)
+	if err != nil {
+		t.Fatalf("the review code should log in, got %v", err)
+	}
+	if !res.Registered || res.Token != "tok-u1" {
+		t.Fatalf("want a logged-in result, got %+v", res)
+	}
+	if len(sender.verified) != 0 {
+		t.Fatalf("the review number must never reach the provider, got %v", sender.verified)
+	}
+}
+
+func TestReviewLogin_OtherNumbersUnchanged(t *testing.T) {
+	sender := &fakeOTPSender{verifyOK: false}
+	s := NewAuthService(&fakeUserStore{}, WithOTPSender(sender), WithReviewLogin(reviewPhone, reviewCode))
+
+	if err := s.RequestOTP(context.Background(), "+919876543210"); err != nil {
+		t.Fatalf("RequestOTP: %v", err)
+	}
+	if len(sender.sent) != 1 {
+		t.Fatalf("another number should still get an SMS, got %v", sender.sent)
+	}
+	if _, err := s.VerifyOTP(context.Background(), "+919876543210", reviewCode, false); !errors.Is(err, ErrInvalidOTP) {
+		t.Fatalf("the review code must not open another number, got %v", err)
+	}
+	if want := "9876543210:" + reviewCode; len(sender.verified) != 1 || sender.verified[0] != want {
+		t.Fatalf("another number should be checked by the provider, got %v", sender.verified)
+	}
+}

@@ -314,7 +314,7 @@ type Booking struct {
 	StartOTP string `json:"-"`
 
 	// PaidAt is when the customer's payment for the completed ride landed,
-	// PaidPaise how much it was and CommissionPaise MOJUD's cut of it;
+	// PaidPaise how much it was and CommissionPaise Mātali's cut of it;
 	// PayoutID names the transfer that paid the driver the rest.
 	PaidAt          *time.Time `json:"paidAt,omitempty"`
 	PaidPaise       int64      `json:"paidPaise,omitempty"`
@@ -545,7 +545,7 @@ type DriverRide struct {
 	// PaymentStatus is "due" until the customer pays for the completed ride
 	// (or the fee of a cancellation at the pickup), "paid" once they have,
 	// and "paid_out" once the driver's share went out. SharePaise is the
-	// driver's part of a paid ride: the payment less MOJUD's commission.
+	// driver's part of a paid ride: the payment less Mātali's commission.
 	PaymentStatus RidePaymentStatus `json:"paymentStatus,omitempty"`
 	PaidAt        *time.Time        `json:"paidAt,omitempty"`
 	SharePaise    int64             `json:"sharePaise,omitempty"`
@@ -560,10 +560,10 @@ type DriverRide struct {
 
 // EarningsPeriod is what a driver earned over one window: the summed fares of
 // rides completed in it, and NetPaise, the driver's share of them — for a
-// ride the customer paid, the payment less MOJUD's commission; for one still
+// ride the customer paid, the payment less Mātali's commission; for one still
 // unpaid, the fare less commission at today's rate; the whole fare of a ride
-// the customer paid them in cash, and the usual share of one MOJUD waived
-// (MOJUD pays it).
+// the customer paid them in cash, and the usual share of one Mātali waived
+// (Mātali pays it).
 type EarningsPeriod struct {
 	FarePaise int64 `json:"farePaise"`
 	Rides     int   `json:"rides"`
@@ -581,7 +581,7 @@ type DriverEarnings struct {
 	Rating *RatingSummary `json:"rating,omitempty"`
 
 	// Payments is what customers still owe on this driver's rides, what
-	// MOJUD owes the driver, and what it has paid out.
+	// Mātali owes the driver, and what it has paid out.
 	Payments DriverPaymentSummary `json:"payments"`
 }
 

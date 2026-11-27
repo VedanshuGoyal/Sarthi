@@ -40,7 +40,7 @@ abstract final class HelpSafety {
   /// What "Share trip" sends a friend, in the app's language ([L10n.current]):
   /// when, where from, who's driving and the booking, e.g.
   ///
-  ///     My MOJUD trip
+  ///     My Mātali trip
   ///     When: Wed 18 Nov, 9:30 AM
   ///     Pickup: Indiranagar, Bengaluru
   ///     Driver: Ravi
@@ -61,7 +61,7 @@ abstract final class HelpSafety {
   static Uri shareUri(String text) =>
       Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
 
-  /// A WhatsApp chat with MOJUD support at [phone], opening on the booking.
+  /// A WhatsApp chat with Mātali support at [phone], opening on the booking.
   /// The prefilled text stays English: it's for the support team.
   static Uri supportUri(String phone, String bookingId) {
     final digits = phone.replaceAll(RegExp(r'\D'), '');
@@ -99,7 +99,7 @@ class RideHelpSafety extends ConsumerWidget {
 }
 
 /// "Help & safety" on a ride: call 112 and share the trip while the ride is
-/// still ahead or under way, and contact MOJUD support on WhatsApp when
+/// still ahead or under way, and contact Mātali support on WhatsApp when
 /// there's a [supportPhone]. Renders nothing when none of them applies.
 class HelpSafetyRow extends StatelessWidget {
   const HelpSafetyRow({

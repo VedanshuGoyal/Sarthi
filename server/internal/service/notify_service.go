@@ -383,7 +383,7 @@ func (s *NotifyService) DriverArrived(ctx context.Context, userID, driverID stri
 // RideCompleted tells customer userID their trip is over and what to pay.
 func (s *NotifyService) RideCompleted(ctx context.Context, userID string, ride domain.DriverRide) {
 	s.background(ctx, func(ctx context.Context) {
-		body := "Thanks for riding with MOJUD."
+		body := "Thanks for riding with Mātali."
 		if ride.FarePaise > 0 {
 			body = fmt.Sprintf("Pay %s by UPI in the app.", formatFare(ride.FarePaise, false))
 		}
@@ -476,7 +476,7 @@ func (s *NotifyService) KYCDecided(ctx context.Context, driverID string, status 
 // their session — doesn't go unnoticed until a payout goes astray.
 func (s *NotifyService) BankAccountChanged(ctx context.Context, driverID, last4 string) {
 	body := fmt.Sprintf("Your earnings will now be paid to the account ending %s. "+
-		"If you didn't make this change, contact MOJUD support right away.", last4)
+		"If you didn't make this change, contact Mātali support right away.", last4)
 	s.background(ctx, func(ctx context.Context) {
 		byDriver, err := s.tokens.ForDrivers(ctx, []string{driverID})
 		if err != nil {
@@ -571,7 +571,7 @@ func (s *NotifyService) RealertDrivers(ctx context.Context, b domain.Booking, pl
 }
 
 // NoDriverYet tells the customer that no driver has taken open booking b
-// yet, an hour before it starts, and until when MOJUD keeps looking.
+// yet, an hour before it starts, and until when Mātali keeps looking.
 func (s *NotifyService) NoDriverYet(ctx context.Context, b domain.Booking, plan tripPlan) {
 	s.background(ctx, func(ctx context.Context) {
 		closes := plan.ScheduledAt.Add(-acceptCutoff)
@@ -608,7 +608,7 @@ func (s *NotifyService) RideReminder(ctx context.Context, b domain.Booking, plan
 		if plan.Pickup.Address != "" {
 			driverBody += "\nPickup: " + plan.Pickup.Address
 		}
-		driverBody += "\nOpen MOJUD Driver so the customer can see you on the way."
+		driverBody += "\nOpen Mātali Saathi so the customer can see you on the way."
 		s.tellDriver(ctx, b.DriverID, b.ID, pushTypeRideReminder, title, driverBody, ttl)
 
 		name := s.driverName(ctx, b.DriverID)
@@ -630,7 +630,7 @@ func (s *NotifyService) DutyEnded(ctx context.Context, driverID string) {
 			slog.WarnContext(ctx, "push: loading driver tokens failed", "driverId", driverID, "error", err)
 			return
 		}
-		body := fmt.Sprintf("MOJUD Driver hasn't checked in for %d hours, so we've taken you off duty. "+
+		body := fmt.Sprintf("Mātali Saathi hasn't checked in for %d hours, so we've taken you off duty. "+
 			"Open the app and go on duty to get ride requests near you again.", int(dutySilence.Hours()))
 		sent := 0
 		for _, token := range byDriver[driverID] {

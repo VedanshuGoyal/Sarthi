@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372.17" height="239.21" viewBox="0 0 372.17 239.21" role="img" aria-label="Mātali">
+<g stroke="#1A1A1A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="156.09" y1="16" x2="156.09" y2="116"/>
+<line x1="216.09" y1="16" x2="216.09" y2="116"/>
+<line x1="156.09" y1="16" x2="216.09" y2="66"/>
+<line x1="216.09" y1="16" x2="156.09" y2="66"/>
+<line x1="156.09" y1="66" x2="216.09" y2="116"/>
+<line x1="216.09" y1="66" x2="156.09" y2="116"/>
+</g>
+<circle cx="186.09" cy="66" r="5.5" fill="#CE9A3C"/>
+<path transform="translate(16 223.21) scale(0.09 -0.09)" d="M830 698V0H690V454L503 0H397L209 454V0H69V698H228L450 179L672 698Z" fill="#1A1A1A"/>
+<path transform="translate(101.77 223.21) scale(0.09 -0.09)" d="M497 133H219L173 0H26L277 699H440L691 0H543ZM459 245 358 537 257 245ZM549 877V777H167V877Z" fill="#1A1A1A"/>
+<path transform="translate(167.02 223.21) scale(0.09 -0.09)" d="M544 698V585H358V0H218V585H32V698Z" fill="#1A1A1A"/>
+<path transform="translate(219.76 223.21) scale(0.09 -0.09)" d="M497 133H219L173 0H26L277 699H440L691 0H543ZM459 245 358 537 257 245Z" fill="#1A1A1A"/>
+<path transform="translate(289.06 223.21) scale(0.09 -0.09)" d="M209 111H439V0H69V698H209Z" fill="#1A1A1A"/>
+<path transform="translate(335.23 223.21) scale(0.09 -0.09)" d="M209 698V0H69V698Z" fill="#1A1A1A"/>
+</svg>

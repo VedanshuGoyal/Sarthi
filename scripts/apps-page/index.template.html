@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MOJUD | A driver for your own car, in Delhi NCR</title>
+<title>Mātali | A driver for your own car, in Delhi NCR</title>
 <meta name="description" content="Book a trained driver for your own car in Delhi NCR: by the hour, one way, or for errands. From ₹139 an hour.">
 <meta name="theme-color" content="#0B2239">
 <meta property="og:type" content="website">
-<meta property="og:title" content="MOJUD | Your car. Our driver.">
+<meta property="og:title" content="Mātali | Your car. Our driver.">
 <meta property="og:description" content="Book a trained driver for your own car in Delhi NCR.">
-<meta property="og:url" content="https://apps.mojud.life/">
-<meta property="og:image" content="https://apps.mojud.life/og-card.png">
+<meta property="og:url" content="https://matali.in/">
+<meta property="og:image" content="https://matali.in/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MOJUD: Your car. Our driver. Trained drivers for your own car in Delhi NCR.">
+<meta property="og:image:alt" content="Mātali: Your car. Our driver. Trained drivers for your own car in Delhi NCR.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="mojud-icon.png">
+<link rel="icon" type="image/png" href="matali-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
@@ -27,7 +27,7 @@
     --paper: #F5F8FB; --surface: #FFFFFF; --sunken: #EDF3F8;
     --ink: #0B2239; --muted: #4A5D72; --faint: #5E7086; --line: #DCE7F1;
     --radius: 22px; --shadow: 0 1px 2px rgba(11,34,57,.05), 0 12px 32px rgba(11,34,57,.07);
-    /* Type: Instrument Sans, the typeface of the MOJUD apps. Text 400/500, headings 600/700;
+    /* Type: Instrument Sans, the typeface of the Mātali apps. Text 400/500, headings 600/700;
        the hero headline uses the narrower 84% width cut of the same family. */
     --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
@@ -49,7 +49,7 @@
   .head { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
   .head.stuck { border-bottom-color: var(--line); }
   .head-row { display: flex; align-items: center; gap: 16px; height: 64px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: .16em; font-size: 15px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; font-size: 15px; }
   .nav { display: none; margin-left: auto; gap: 4px; }
   .nav a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 14.5px; padding: 8px 12px; border-radius: 999px; }
   .nav a:hover { color: var(--ink); background: var(--sunken); }
@@ -254,7 +254,7 @@
 
 <header class="head" id="head">
   <div class="wrap head-row">
-    <a class="brand" href="#top" aria-label="MOJUD, back to top">
+    <a class="brand" href="#top" aria-label="Mātali, back to top">
       <svg width="28" height="28" viewBox="0 0 144 144" aria-hidden="true">
         <g stroke="#0B2239" stroke-width="10" stroke-linecap="round" fill="none">
           <line x1="42" y1="22" x2="42" y2="122"/><line x1="102" y1="22" x2="102" y2="122"/>
@@ -263,11 +263,11 @@
         </g>
         <circle cx="72" cy="72" r="9" fill="#CE9A3C"/>
       </svg>
-      MOJUD
+      Mātali
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#how">How it works</a>
-      <a href="#safety">Why MOJUD</a>
+      <a href="#safety">Why Mātali</a>
       <a href="#fares">Fares</a>
       <a href="#drivers">For drivers</a>
       <a href="#faq">FAQ</a>
@@ -374,11 +374,11 @@
   <section class="sec" id="safety" aria-labelledby="safety-title">
     <div class="wrap">
       <div class="sec-head reveal">
-        <p class="eyebrow">Why MOJUD</p>
+        <p class="eyebrow">Why Mātali</p>
         <h2 id="safety-title">Your car, <span class="serif">in safe hands.</span></h2>
       </div>
       <ul class="safe-list four">
-        <li class="reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><b>Trained drivers</b><span>Every MOJUD driver is trained.</span></li>
+        <li class="reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><b>Trained drivers</b><span>Every Mātali driver is trained.</span></li>
         <li class="reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><b>Start code</b><span>The trip starts only with your code.</span></li>
         <li class="reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><b>Live tracking</b><span>See your driver on the map.</span></li>
         <li class="reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><b>Free cancellation</b><span>Cancel any time before the trip starts.</span></li>
@@ -420,10 +420,10 @@
     <div class="wrap drv-simple">
       <div class="sec-head reveal" style="margin-bottom:0">
         <p class="eyebrow">For drivers</p>
-        <h2 id="drivers-title">Drive with <span class="serif">MOJUD.</span></h2>
-        <p>Sign up in the MOJUD Driver app and drive on your own hours.</p>
+        <h2 id="drivers-title">Drive with <span class="serif">Mātali.</span></h2>
+        <p>Sign up in the Mātali Saathi app and drive on your own hours.</p>
       </div>
-      <div class="reveal"><a class="btn btn-gold" href="#download">Get MOJUD Driver <span class="arr" aria-hidden="true">→</span></a></div>
+      <div class="reveal"><a class="btn btn-gold" href="#download">Get Mātali Saathi <span class="arr" aria-hidden="true">→</span></a></div>
     </div>
   </section>
 
@@ -436,19 +436,19 @@
       <div class="apps">
         <article class="app reveal">
           <div class="app-head">
-            <img src="mojud-icon.png" alt="" width="60" height="60">
-            <div><h3>MOJUD</h3><p>Book a driver for your car.</p></div>
+            <img src="matali-icon.png" alt="" width="60" height="60">
+            <div><h3>Mātali</h3><p>Book a driver for your car.</p></div>
           </div>
           <div class="meta"><span class="chip">Version {{USER_VERSION}}</span><span class="chip">{{USER_SIZE}}</span></div>
-          <a class="btn btn-dark" href="{{USER_APK}}" download>Download MOJUD</a>
+          <a class="btn btn-dark" href="{{USER_APK}}" download>Download Mātali</a>
         </article>
         <article class="app reveal">
           <div class="app-head">
-            <img src="mojud-driver-icon.png" alt="" width="60" height="60">
-            <div><h3>MOJUD Driver</h3><p>For drivers.</p></div>
+            <img src="matali-saathi-icon.png" alt="" width="60" height="60">
+            <div><h3>Mātali Saathi</h3><p>For drivers.</p></div>
           </div>
           <div class="meta"><span class="chip">Version {{DRIVER_VERSION}}</span><span class="chip">{{DRIVER_SIZE}}</span></div>
-          <a class="btn btn-dark" href="{{DRIVER_APK}}" download>Download MOJUD Driver</a>
+          <a class="btn btn-dark" href="{{DRIVER_APK}}" download>Download Mātali Saathi</a>
         </article>
       </div>
       <div class="install">
@@ -491,7 +491,7 @@
       <div>
         <a class="brand" href="#top" style="margin-bottom:12px">
           <svg width="24" height="24" viewBox="0 0 144 144" aria-hidden="true"><g stroke="#0B2239" stroke-width="10" stroke-linecap="round" fill="none"><line x1="42" y1="22" x2="42" y2="122"/><line x1="102" y1="22" x2="102" y2="122"/><line x1="42" y1="22" x2="102" y2="72"/><line x1="102" y1="22" x2="42" y2="72"/><line x1="42" y1="72" x2="102" y2="122"/><line x1="102" y1="72" x2="42" y2="122"/></g><circle cx="72" cy="72" r="9" fill="#CE9A3C"/></svg>
-          MOJUD
+          Mātali
         </a>
         <p style="margin:0;max-width:30em">Trained drivers for your own car, in Delhi NCR.</p>
       </div>
@@ -506,14 +506,14 @@
       <div>
         <h4>Policies</h4>
         <ul>
-          <li><a href="https://mojud.life/terms.html">Terms of service</a></li>
-          <li><a href="https://mojud.life/privacy.html">Privacy policy</a></li>
-          <li><a href="https://mojud.life/refunds.html">Refunds and cancellation</a></li>
-          <li><a href="https://mojud.life/contact.html">Contact us</a></li>
+          <li><a href="/terms">Terms of service</a></li>
+          <li><a href="/privacy">Privacy policy</a></li>
+          <li><a href="/refunds">Refunds and cancellation</a></li>
+          <li><a href="/contact">Contact us</a></li>
         </ul>
       </div>
     </div>
-    <div class="foot-base"><span>© 2026 MOJUD</span><span>Updated {{UPDATED}}</span></div>
+    <div class="foot-base"><span>© 2026 Mātali</span><span>Updated {{UPDATED}}</span></div>
   </div>
 </footer>
 

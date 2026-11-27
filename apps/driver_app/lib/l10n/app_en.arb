@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "MOJUD Driver",
+  "appTitle": "Mātali Saathi",
   "@appTitle": {
     "description": "App name in the OS task switcher. Brand name: never translated."
   },
@@ -114,7 +114,7 @@
   },
   "ridePaymentPaid": "Paid",
   "@ridePaymentPaid": {
-    "description": "The customer paid MOJUD; the driver's share comes in the next payout."
+    "description": "The customer paid Mātali; the driver's share comes in the next payout."
   },
   "ridePaymentPaidOut": "Paid out",
   "@ridePaymentPaidOut": {
@@ -316,7 +316,7 @@
   },
   "accountContactSupport": "Contact support",
   "@accountContactSupport": {
-    "description": "Account tab row that opens an email to MOJUD support."
+    "description": "Account tab row that opens an email to Mātali support."
   },
   "accountKycVerified": "Verified driver",
   "@accountKycVerified": {
@@ -346,7 +346,7 @@
   "@accountDeleteConfirmTitle": {
     "description": "Title of the delete-account confirmation dialog."
   },
-  "accountDeleteExplanation": "We'll delete your selfie, identity and licence checks, bank details and phone number, and sign you out on every device.\n\nRecords of rides you drove and payments are kept, without your details, because the law requires us to keep them.\n\nEarnings not yet paid out are still owed to you: MOJUD pays them out, so contact support before you delete if any are due.\n\nThis can't be undone.",
+  "accountDeleteExplanation": "We'll delete your selfie, identity and licence checks, bank details and phone number, and sign you out on every device.\n\nRecords of rides you drove and payments are kept, without your details, because the law requires us to keep them.\n\nEarnings not yet paid out are still owed to you: Mātali pays them out, so contact support before you delete if any are due.\n\nThis can't be undone.",
   "@accountDeleteExplanation": {
     "description": "Body of the delete-account confirmation dialog: what is deleted, what is kept and why."
   },
@@ -696,9 +696,9 @@
   "@rideDetailStartCodeTitle": {
     "description": "Dialog title: the 4-digit code the customer reads out to start the trip."
   },
-  "rideDetailStartCodeBody": "Ask the customer for the 4-digit code shown in their MOJUD app.",
+  "rideDetailStartCodeBody": "Ask the customer for the 4-digit code shown in their Mātali app.",
   "@rideDetailStartCodeBody": {
-    "description": "Start-code dialog body. MOJUD is the brand name."
+    "description": "Start-code dialog body. Mātali is the brand name."
   },
   "helpTitle": "Help & safety",
   "@helpTitle": {
@@ -714,7 +714,7 @@
   },
   "helpContactSupport": "Contact support",
   "@helpContactSupport": {
-    "description": "Button: message MOJUD support on WhatsApp."
+    "description": "Button: message Mātali support on WhatsApp."
   },
   "helpDialerFailed": "Couldn't open the dialer. Dial 112.",
   "@helpDialerFailed": {
@@ -728,7 +728,7 @@
   "@helpWhatsAppFailed": {
     "description": "Snackbar when WhatsApp couldn't be opened."
   },
-  "helpShareIntro": "I'm driving a MOJUD trip.",
+  "helpShareIntro": "I'm driving a Mātali trip.",
   "@helpShareIntro": {
     "description": "First line of the trip text the driver shares (e.g. with family) on WhatsApp."
   },
@@ -1026,7 +1026,7 @@
   },
   "fmtPaidYourShare": "Paid · your share {share} after commission",
   "@fmtPaidYourShare": {
-    "description": "The customer paid; the driver's share after MOJUD's commission.",
+    "description": "The customer paid; the driver's share after Mātali's commission.",
     "placeholders": {
       "share": {
         "type": "String",
@@ -1230,7 +1230,7 @@
   },
   "earningsYoursAfterCommission": "{amount} yours after commission",
   "@earningsYoursAfterCommission": {
-    "description": "Earnings tab: the driver's share of today's fares after MOJUD's commission.",
+    "description": "Earnings tab: the driver's share of today's fares after Mātali's commission.",
     "placeholders": {
       "amount": {
         "type": "String",
@@ -1276,7 +1276,7 @@
   },
   "earningsDueToYou": "Due to you",
   "@earningsDueToYou": {
-    "description": "Money card row: customers paid MOJUD; the driver's share isn't in their bank yet."
+    "description": "Money card row: customers paid Mātali; the driver's share isn't in their bank yet."
   },
   "earningsDueDetail": "{count, plural, =1{1 trip} other{{count} trips}} · paid to your bank weekly",
   "@earningsDueDetail": {
@@ -1290,7 +1290,7 @@
   },
   "earningsPaidToBank": "Paid to your bank",
   "@earningsPaidToBank": {
-    "description": "Money card row: what MOJUD has transferred to the driver's bank."
+    "description": "Money card row: what Mātali has transferred to the driver's bank."
   },
   "earningsNoPayoutsYet": "No payouts yet",
   "@earningsNoPayoutsYet": {
@@ -1308,9 +1308,9 @@
   },
   "earningsPayoutsHeader": "Payouts",
   "@earningsPayoutsHeader": {
-    "description": "Section heading: bank transfers MOJUD made to the driver."
+    "description": "Section heading: bank transfers Mātali made to the driver."
   },
-  "earningsNoPayoutsBody": "Each transfer MOJUD makes to your bank is listed here with its reference.",
+  "earningsNoPayoutsBody": "Each transfer Mātali makes to your bank is listed here with its reference.",
   "@earningsNoPayoutsBody": {
     "description": "Empty payouts list."
   },
@@ -1678,7 +1678,7 @@
   "@docPhotoReadFailed": {
     "description": "Error: a KYC photo couldn't be read for upload (e.g. the file is gone)."
   },
-  "permissionsSubtitle": "Turn these on so ride offers reach you even when MOJUD Driver isn't the app on screen.",
+  "permissionsSubtitle": "Turn these on so ride offers reach you even when Mātali Saathi isn't the app on screen.",
   "@permissionsSubtitle": {
     "description": "Permissions KYC step: why the three permissions are needed."
   },
@@ -2142,7 +2142,7 @@
     "placeholders": {
       "address": {
         "type": "String",
-        "example": "apps.mojud.life/terms"
+        "example": "matali.in/terms"
       }
     }
   },
@@ -2222,9 +2222,9 @@
   "@otpDigitsOnly": {
     "description": "Error under the OTP field."
   },
-  "updateTitle": "Update MOJUD Driver",
+  "updateTitle": "Update Mātali Saathi",
   "@updateTitle": {
-    "description": "Full-screen block when this app build is too old. MOJUD Driver is the brand: keep it."
+    "description": "Full-screen block when this app build is too old. Mātali Saathi is the brand: keep it."
   },
   "updateBody": "This version of the app is out of date. Install the latest one to keep getting rides. Your account, documents and earnings are safe.",
   "@updateBody": {
@@ -2240,7 +2240,7 @@
     "placeholders": {
       "site": {
         "type": "String",
-        "example": "apps.mojud.life"
+        "example": "matali.in"
       }
     }
   },
@@ -2250,7 +2250,7 @@
     "placeholders": {
       "site": {
         "type": "String",
-        "example": "apps.mojud.life"
+        "example": "matali.in"
       }
     }
   },

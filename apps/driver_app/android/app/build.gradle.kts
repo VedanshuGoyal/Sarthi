@@ -8,7 +8,7 @@ plugins {
 
 // Release signing: reads android/key.properties (gitignored — never commit a
 // keystore or its passwords). A release build without it fails: a
-// debug-signed APK on apps.mojud.life can't update any install signed with
+// debug-signed APK on matali.in can't update any install signed with
 // the release key, and uninstalling to get it wipes the session. For a local,
 // non-distributable release build, opt in to the debug key with
 // -PallowDebugSigning=true (flutter build apk --android-project-arg

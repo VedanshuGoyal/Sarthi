@@ -223,7 +223,7 @@ func TestBookingRepository_InsertFindsRepeats_Integration(t *testing.T) {
 // HUMAN REVIEW REQUIRED: payments. An unpaid ride is owed (and carried into
 // the customer's next payment) until it's paid or settled by hand. A ride
 // settled in cash is never owed to its
-// driver; a waived one is owed their usual share (MOJUD pays it). The
+// driver; a waived one is owed their usual share (Mātali pays it). The
 // receipt says how.
 func TestPaymentRepository_SettleByHand_Integration(t *testing.T) {
 	ctx, tx := rollbackTx(t)
@@ -306,7 +306,7 @@ func TestPaymentRepository_SettleByHand_Integration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed order: err = %v, want settled", err)
 	}
-	// ₹180 waived: MOJUD covers it, keeps its 13% (₹23.40), owes the driver ₹156.60.
+	// ₹180 waived: Mātali covers it, keeps its 13% (₹23.40), owes the driver ₹156.60.
 	if waived.PaidPaise != 18000 || waived.CommissionPaise != 2340 {
 		t.Errorf("waived booking paid %d commission %d, want 18000 / 2340", waived.PaidPaise, waived.CommissionPaise)
 	}
@@ -364,7 +364,7 @@ func TestBookingRepository_CancellationCharges_Integration(t *testing.T) {
 		t.Errorf("dues = %v; want the fee %s", got, waiting)
 	}
 
-	// Waived: the customer may book again, and MOJUD owes the driver ₹43.50.
+	// Waived: the customer may book again, and Mātali owes the driver ₹43.50.
 	if _, err := payments.SettleByHand(ctx, waiting, domain.SettledWaived, "goodwill", 1300, time.Now()); err != nil {
 		t.Fatalf("SettleByHand(fee): %v", err)
 	}
@@ -636,7 +636,7 @@ func TestBookingRepository_ConcurrentRepeatsMakeOneBooking_Integration(t *testin
 
 // The driver's net share: what was paid less commission, unpaid fares less
 // commission at the configured rate, the whole fare of a cash ride, and the
-// usual share of a waived one (MOJUD pays it). Earnings needs a pool, so
+// usual share of a waived one (Mātali pays it). Earnings needs a pool, so
 // this commits and cleans up.
 func TestDriverRideRepository_EarningsNet_Integration(t *testing.T) {
 	pool := testDB(t)

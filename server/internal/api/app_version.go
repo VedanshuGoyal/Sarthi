@@ -149,9 +149,9 @@ type updateRequiredResponse struct {
 // writeUpdateRequired sends 426. The error is a full sentence because builds
 // that predate the update screen show it as it is.
 func writeUpdateRequired(w http.ResponseWriter, app, downloadURL string) {
-	name := "MOJUD"
+	name := "Mātali"
 	if app == AppDriver {
-		name = "MOJUD Driver"
+		name = "Mātali Saathi"
 	}
 	where := strings.TrimSuffix(strings.TrimPrefix(downloadURL, "https://"), "/")
 	writeJSON(w, http.StatusUpgradeRequired, updateRequiredResponse{

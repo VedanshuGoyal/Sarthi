@@ -47,7 +47,7 @@ extension TransmissionText on Transmission {
 }
 
 /// A cancel reason in the app's language: one of [cancelReasons] (which go
-/// to the server in English, as the driver and the MOJUD team read them) in
+/// to the server in English, as the driver and the Mātali team read them) in
 /// the customer's words, or — typed by the customer — as written.
 String cancelReasonLabel(String reason, AppLocalizations l10n) =>
     switch (reason) {
@@ -87,7 +87,7 @@ extension MyBookingText on MyBooking {
 }
 
 extension RidePaymentText on RidePayment {
-  /// How the customer paid, in words: "UPI", "Cash", "Waived by MOJUD", or
+  /// How the customer paid, in words: "UPI", "Cash", "Waived by Mātali", or
   /// the gateway's own mode made readable ("NET_BANKING" → "Net Banking").
   String modeLabelIn(AppLocalizations l10n) {
     final m = mode.trim().toUpperCase();

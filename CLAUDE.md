@@ -10,8 +10,8 @@ reviewing code, and apply the section that matches the directory you're in.
 server/             Go backend — REST + WebSockets
 server/deploy/      VPS setup + redeploy.sh (systemd + Caddy, no Docker on prod)
 server/migrations/  numbered SQL migrations (NNNN_name.up/down.sql)
-apps/user_app/      Flutter — customer app, ships as "MOJUD"
-apps/driver_app/    Flutter — driver app, ships as "MOJUD Driver"
+apps/user_app/      Flutter — customer app, ships as "Mātali"
+apps/driver_app/    Flutter — driver app, ships as "Mātali Saathi"
 shared/             (optional) shared Dart models/utils via Melos
 scripts/            run / build-APK / publish-apps scripts (see scripts/README.md)
 docs/features/      feature specs + rollout scripts (sarthi-feature skill)
@@ -24,13 +24,14 @@ docs/features/      feature specs + rollout scripts (sarthi-feature skill)
 
 - Driver-on-demand: a customer books a trained driver for **their own car**
   (round trip by the hour, one-way, multi-stop).
-- Brand is **MOJUD**: `user_app` = "MOJUD" (`com.sarthi.user_app`),
-  `driver_app` = "MOJUD Driver" (`com.sarthi.driver_app`). Package ids stay
+- Brand is **Mātali**: `user_app` = "Mātali" (`com.sarthi.user_app`),
+  `driver_app` = "Mātali Saathi" (`com.sarthi.driver_app`). Package ids stay
   `com.sarthi.*`.
 - Live integrations: UPI payments (PhonePe), driver KYC (Surepass /
   DigiLocker), push (FCM), KYC file storage (S3-compatible), maps (Ola + Google),
   OTP SMS (Fast2SMS).
-- Prod API `api.mojud.life`; APKs are side-loaded from `apps.mojud.life`
+- Prod API `api.matali.in` (`api.mojud.life` still served for 1.6.0 apps and
+  the PhonePe webhook); APKs are side-loaded from `matali.in`
   (no Play Store yet).
 
 ## Working in this repo

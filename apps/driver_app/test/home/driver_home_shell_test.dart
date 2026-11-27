@@ -222,7 +222,7 @@ void main() {
       await goOffDuty(tester);
     });
 
-    testWidgets('a ride MOJUD assigned re-reads the rides and opens on tap', (
+    testWidgets('a ride Mātali assigned re-reads the rides and opens on tap', (
       tester,
     ) async {
       // Wide enough for the ride screen's step row.
@@ -328,7 +328,7 @@ void main() {
       check(find.text('Ride in progress').evaluate()).isEmpty();
     });
 
-    testWidgets('holding no ride still re-reads the rides (MOJUD may have '
+    testWidgets('holding no ride still re-reads the rides (Mātali may have '
         'assigned one) and the KYC', (tester) async {
       await pumpShell(tester);
       final loads = rides.myRidesCalls;

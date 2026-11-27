@@ -190,7 +190,7 @@ class _CancelRideSheetState extends State<CancelRideSheet> {
               child: Column(
                 children: [
                   // Shown in the app's language; sent in English, as the
-                  // driver and the MOJUD team read them.
+                  // driver and the Mātali team read them.
                   for (final reason in cancelReasons)
                     RadioListTile<String>(
                       value: reason,

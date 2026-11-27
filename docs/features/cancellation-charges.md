@@ -12,12 +12,12 @@ HUMAN REVIEW REQUIRED: payments.
 | Trip runs past its booked hours + 15 min | hourly tariff for the started hours used (overtime), never less than booked |
 | Customer never comes (driver's no-show) | free (no no-show fee) |
 
-- The driver gets the fee (or the partial fare) like a ride: less MOJUD's commission, in the next payout.
+- The driver gets the fee (or the partial fare) like a ride: less Mātali's commission, in the next payout.
 - A fee or partial fare is a normal payment: PhonePe checkout.
 - **Nothing owed blocks booking (owner, 17 Nov).** Unpaid rides and fees are carried into the customer's next payment: paying any booking collects everything they owe in one order (`payment_order_items`, migration 0031), and each booking is marked paid with its own part and commission.
 - **Overtime (owner, 17 Nov).** A trip that runs past its booked hours (from `startedAt`) by more than 15 min (my pick) is charged the hourly tariff for the started hours used, never less than booked — whether the driver completes it or the customer ends it.
-- Waived by ops (`/admin` → settle `waived`): the customer pays nothing, **MOJUD still pays the driver their share**.
-- Prices include GST/TDS. MOJUD isn't liable for damage to the customer's car.
+- Waived by ops (`/admin` → settle `waived`): the customer pays nothing, **Mātali still pays the driver their share**.
+- Prices include GST/TDS. Mātali isn't liable for damage to the customer's car.
 
 ## API
 
@@ -54,7 +54,7 @@ Driver ride JSON: `cancellationFeePaise`, `paymentStatus` (`due`/`paid`/`paid_ou
 ## Server
 
 - Migration `0030_cancellation_charges` (`cancellation_fee_paise`, `booked_fare_paise`, index); `/readyz` probes it.
-- Payouts, earnings, stats: only `cash` settlements are excluded from what MOJUD owes drivers (was: any hand settlement).
+- Payouts, earnings, stats: only `cash` settlements are excluded from what Mātali owes drivers (was: any hand settlement).
 - Old app builds (no `acceptFeePaise`) cancel free; raise `MIN_BUILD_USER_APP` to 9 once 1.6.0 is out to close that.
 - Tests: service unit tests, DB integration tests, `scripts/e2e/run.sh` steps 6 and 10 (102/102 checks).
 - Rollouts: `overnight-hardening-rollout.sh` (0030, done 17 Nov 09:34), `carry-dues-rollout.sh` (0031), `payments-review-rollout.sh` (21 Nov fixes, no migration).

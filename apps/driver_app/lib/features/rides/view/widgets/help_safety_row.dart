@@ -80,7 +80,7 @@ abstract final class HelpSafety {
   static Uri shareLink(String text) =>
       Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
 
-  /// A WhatsApp chat with MOJUD support about booking [rideId], or null
+  /// A WhatsApp chat with Mātali support about booking [rideId], or null
   /// when [supportPhone] has no digits. The prefilled text stays English:
   /// it's for the support team, not the driver.
   static Uri? supportLink(String? supportPhone, String rideId) {
@@ -92,7 +92,7 @@ abstract final class HelpSafety {
 }
 
 /// The Help & safety card on a ride the driver holds: call 112, share the
-/// trip, and (when a support number is configured) message MOJUD support.
+/// trip, and (when a support number is configured) message Mātali support.
 ///
 /// Reads the support number and the driver's name from their providers and
 /// hands them to [HelpSafetyRow]; shows nothing for an open request.
@@ -135,7 +135,7 @@ class HelpSafetyRow extends StatelessWidget {
 
   final Ride ride;
 
-  /// MOJUD support's number; null hides "Contact support".
+  /// Mātali support's number; null hides "Contact support".
   final String? supportPhone;
   final String? driverFirstName;
   final UriLauncher launch;

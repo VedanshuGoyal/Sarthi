@@ -13,12 +13,12 @@ import 'widgets/ride_widgets.dart';
 
 /// The Earnings tab: today's total up top, the week / month / all-time
 /// windows, where the money stands (customers yet to pay, due to the driver,
-/// paid to their bank), the payouts MOJUD has made, and the completed trips
+/// paid to their bank), the payouts Mātali has made, and the completed trips
 /// that make them up.
 ///
 /// The windows are trip fares as booked — what the trips were worth — with
 /// the driver's share of them beside, when the server sends it. The money
-/// card is the balance: customers pay MOJUD by UPI, and MOJUD pays the
+/// card is the balance: customers pay Mātali by UPI, and Mātali pays the
 /// driver's share (after its commission) to their bank.
 class EarningsPanel extends ConsumerWidget {
   const EarningsPanel({super.key});
@@ -239,7 +239,7 @@ class _PeriodTile extends StatelessWidget {
 }
 
 /// Where the driver's money is: yet to be paid by customers, due to them
-/// from MOJUD, and already in their bank.
+/// from Mātali, and already in their bank.
 class _MoneyCard extends StatelessWidget {
   const _MoneyCard({required this.payments});
 
@@ -296,7 +296,7 @@ class _MoneyCard extends StatelessWidget {
   }
 }
 
-/// The bank transfers MOJUD has made to the driver, newest first, each with
+/// The bank transfers Mātali has made to the driver, newest first, each with
 /// the reference to find it on a bank statement.
 class _PayoutsList extends StatelessWidget {
   const _PayoutsList({required this.payouts});

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/brand/mojud_logo.dart';
+import '../../../core/brand/matali_logo.dart';
 import '../../../l10n/l10n.dart';
 import '../../auth/domain/auth_user.dart';
 import '../../profile/view/widgets/user_avatar.dart';
@@ -212,7 +212,7 @@ class HomeScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: Skyline.s20,
-          title: const MojudLockup(markHeight: 22),
+          title: const MataliLockup(markHeight: 22),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: Skyline.s12),

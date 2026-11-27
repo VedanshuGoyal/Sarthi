@@ -122,7 +122,7 @@ type RidePaymentStatus string
 const (
 	// RidePaymentDue: completed, the customer hasn't paid yet.
 	RidePaymentDue RidePaymentStatus = "due"
-	// RidePaymentPaid: the customer paid MOJUD; the driver's share is owed.
+	// RidePaymentPaid: the customer paid Mātali; the driver's share is owed.
 	RidePaymentPaid RidePaymentStatus = "paid"
 	// RidePaymentPaidOut: the driver's share went out in a payout. Only the
 	// driver app sees this; to the customer the ride is just paid.
@@ -130,8 +130,8 @@ const (
 )
 
 // DriverPaymentSummary is the money side of a driver's earnings panel: what
-// customers still owe on their completed rides, what MOJUD owes the driver
-// (customers paid, not yet transferred, after MOJUD's commission), and what
+// customers still owe on their completed rides, what Mātali owes the driver
+// (customers paid, not yet transferred, after Mātali's commission), and what
 // has been transferred.
 type DriverPaymentSummary struct {
 	AwaitingCustomerPaise int64      `json:"awaitingCustomerPaise"`
@@ -142,7 +142,7 @@ type DriverPaymentSummary struct {
 	LastPayoutAt          *time.Time `json:"lastPayoutAt,omitempty"`
 }
 
-// PayoutDue is what MOJUD owes one driver right now — their share of every
+// PayoutDue is what Mātali owes one driver right now — their share of every
 // paid ride not yet paid out — with the bank details to send it to.
 // AccountNumber is decrypted only for the admin payouts list.
 //

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # publish-apps.sh — put the latest release APKs on the download page,
-# https://apps.mojud.life (served by Caddy on the VPS from /var/www/mojud-apps).
+# https://matali.in (served by Caddy on the VPS from /var/www/mojud-apps;
+# apps.mojud.life and www.matali.in redirect there).
 #
 #   ./scripts/build-user-app-apk.sh && ./scripts/build-driver-app-apk.sh
 #   ./scripts/publish-apps.sh            # render + upload
@@ -14,7 +15,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PAGE_URL="https://apps.mojud.life/"
+PAGE_URL="https://matali.in/"
 REMOTE="vultr:/var/www/mojud-apps/"
 SRC="$REPO_ROOT/scripts/apps-page"
 DIST="$SRC/dist"
@@ -31,24 +32,45 @@ done
 
 USER_VERSION="$(version_of user_app)"
 DRIVER_VERSION="$(version_of driver_app)"
-USER_APK="mojud-${USER_VERSION}.apk"
-DRIVER_APK="mojud-driver-${DRIVER_VERSION}.apk"
+USER_APK="matali-${USER_VERSION}.apk"
+DRIVER_APK="matali-saathi-${DRIVER_VERSION}.apk"
 
 rm -rf "$DIST" && mkdir -p "$DIST"
 cp "$USER_APK_SRC" "$DIST/$USER_APK"
 cp "$DRIVER_APK_SRC" "$DIST/$DRIVER_APK"
-cp "$REPO_ROOT/apps/user_app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" "$DIST/mojud-icon.png"
-cp "$REPO_ROOT/apps/driver_app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" "$DIST/mojud-driver-icon.png"
+cp "$REPO_ROOT/apps/user_app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" "$DIST/matali-icon.png"
+cp "$REPO_ROOT/apps/driver_app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" "$DIST/matali-saathi-icon.png"
 cp "$SRC/og-card.png" "$DIST/og-card.png"   # link preview; source is og-card.html
-# Terms and Privacy (linked from both apps' sign-up). Drafts still holding
-# [[placeholders]] are never published: they are skipped with a warning.
+# Policies: /terms and /privacy (linked from both apps' sign-up), /refunds and
+# /contact (linked from the page). MOJUD, the business that runs Mātali,
+# publishes the full set on mojud.life. A Mātali draft still holding
+# [[placeholders]] is never published; its address forwards to MOJUD's page.
+# Refunds and contact always do.
+forward_to() { # forward_to <dir> <title> <url>
+  mkdir -p "$DIST/$1"
+  cat > "$DIST/$1/index.html" <<HTML
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$2 | Mātali</title>
+<link rel="canonical" href="$3">
+<meta http-equiv="refresh" content="0; url=$3">
+</head><body><p>Mātali is run by MOJUD. <a href="$3">$2</a></p></body></html>
+HTML
+}
 for page in terms privacy; do
   if grep -q '\[\[' "$SRC/legal/$page.html"; then
-    echo "⚠️  Not publishing /$page: scripts/apps-page/legal/$page.html still has [[placeholders]]." >&2
+    echo "⚠️  /$page forwards to mojud.life: scripts/apps-page/legal/$page.html still has [[placeholders]]." >&2
+    case $page in
+      terms) forward_to terms "Terms of service" "https://mojud.life/terms.html" ;;
+      privacy) forward_to privacy "Privacy policy" "https://mojud.life/privacy.html" ;;
+    esac
   else
     mkdir -p "$DIST/$page" && cp "$SRC/legal/$page.html" "$DIST/$page/index.html"
   fi
 done
+forward_to refunds "Refunds and cancellation" "https://mojud.life/refunds.html"
+forward_to contact "Contact us" "https://mojud.life/contact.html"
 
 QR_SVG="$(qrencode -t SVG -m 1 --foreground=0B2239 -o - "$PAGE_URL" | sed '1{/^<?xml/d}')"
 

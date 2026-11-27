@@ -1,5 +1,5 @@
-/// The MOJUD brand layer — identity constants and the drawn logo widgets.
+/// The Mātali brand layer — identity constants and the drawn logo widgets.
 library;
 
-export 'mojud_brand.dart';
-export 'mojud_logo.dart';
+export 'matali_brand.dart';
+export 'matali_logo.dart';

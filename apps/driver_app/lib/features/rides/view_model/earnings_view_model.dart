@@ -6,7 +6,7 @@ import '../domain/payout.dart';
 import '../domain/ride.dart';
 
 /// The Earnings panel's summary — today, this week, this month, all time —
-/// and the bank transfers MOJUD has made to the driver.
+/// and the bank transfers Mātali has made to the driver.
 class EarningsViewModel extends ChangeNotifier {
   EarningsViewModel({required this._repository, Clock? now})
     : _fetched = RefreshThrottle(now: now);

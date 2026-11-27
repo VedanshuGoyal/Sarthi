@@ -11,7 +11,7 @@ typedef UrlOpener = Future<bool> Function(Uri url);
 Future<bool> _openExternally(Uri url) =>
     launchUrl(url, mode: LaunchMode.externalApplication);
 
-/// The full-screen "Update MOJUD" page, shown in place of the whole app once
+/// The full-screen "Update Mātali" page, shown in place of the whole app once
 /// the backend stops serving this build. There is no way past it: the only
 /// way on is installing the new build from [downloadUrl].
 ///

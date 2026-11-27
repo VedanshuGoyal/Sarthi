@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "MOJUD",
+  "appTitle": "Mātali",
   "@appTitle": {
     "description": "App name in the OS task switcher. Brand name: never translated."
   },
@@ -448,11 +448,11 @@
   },
   "paymentModeCash": "Cash",
   "@paymentModeCash": {
-    "description": "How a ride was paid: cash, settled by MOJUD by hand."
+    "description": "How a ride was paid: cash, settled by Mātali by hand."
   },
-  "paymentModeWaived": "Waived by MOJUD",
+  "paymentModeWaived": "Waived by Mātali",
   "@paymentModeWaived": {
-    "description": "How a ride was paid: MOJUD waived the charge."
+    "description": "How a ride was paid: Mātali waived the charge."
   },
   "paymentLineRide": "Ride",
   "@paymentLineRide": {
@@ -476,7 +476,7 @@
   },
   "authBrandTagline": "Your car, our driver.",
   "@authBrandTagline": {
-    "description": "Headline of the welcome band on the first sign-in screen: MOJUD sends a driver for the customer's own car."
+    "description": "Headline of the welcome band on the first sign-in screen: Mātali sends a driver for the customer's own car."
   },
   "authBrandBody": "Book a driver for your own car, whenever you need one.",
   "@authBrandBody": {
@@ -704,7 +704,7 @@
   },
   "accountDeleteExplanation": "We'll remove your name, email, phone number, saved cars and recent pickups, and sign you out on every device. Records of past rides and payments are kept, without your details, because the law requires us to keep them. This can't be undone.",
   "@accountDeleteExplanation": {
-    "description": "Body of the delete-account confirmation: what is deleted and what MOJUD must keep."
+    "description": "Body of the delete-account confirmation: what is deleted and what Mātali must keep."
   },
   "accountDeleteFailed": "Couldn't delete your account. Please try again.",
   "@accountDeleteFailed": {
@@ -788,7 +788,7 @@
       }
     }
   },
-  "updateTitle": "Update MOJUD",
+  "updateTitle": "Update Mātali",
   "@updateTitle": {
     "description": "Title of the screen shown when this app version is no longer served."
   },
@@ -806,7 +806,7 @@
     "placeholders": {
       "site": {
         "type": "String",
-        "example": "apps.mojud.life"
+        "example": "matali.in"
       }
     }
   },
@@ -816,7 +816,7 @@
     "placeholders": {
       "site": {
         "type": "String",
-        "example": "apps.mojud.life"
+        "example": "matali.in"
       }
     }
   },
@@ -1035,7 +1035,7 @@
   },
   "serviceAreaOutside": "We're only serving Delhi NCR (Delhi, Gurugram, Faridabad, Noida and nearby areas) right now — pick a location within this area.",
   "@serviceAreaOutside": {
-    "description": "Shown when a picked place (or the phone's location) is outside the area MOJUD serves."
+    "description": "Shown when a picked place (or the phone's location) is outside the area Mātali serves."
   },
   "scheduleSelectDate": "Select date",
   "@scheduleSelectDate": {
@@ -1303,7 +1303,7 @@
   },
   "oneWayDetailsCarSubtitle": "The driver drives your car — pick one.",
   "@oneWayDetailsCarSubtitle": {
-    "description": "One-Way trip details: under 'Which car?'. MOJUD drivers drive the customer's own car."
+    "description": "One-Way trip details: under 'Which car?'. Mātali drivers drive the customer's own car."
   },
   "oneWayDetailsChooseCar": "Choose your car to continue.",
   "@oneWayDetailsChooseCar": {
@@ -1989,7 +1989,7 @@
   },
   "receiptOrder": "Order",
   "@receiptOrder": {
-    "description": "Receipt row: MOJUD's payment order id."
+    "description": "Receipt row: Mātali's payment order id."
   },
   "receiptPaidAt": "Paid",
   "@receiptPaidAt": {
@@ -2337,7 +2337,7 @@
   },
   "helpContactSupport": "Contact support",
   "@helpContactSupport": {
-    "description": "Button: opens a WhatsApp chat with MOJUD support."
+    "description": "Button: opens a WhatsApp chat with Mātali support."
   },
   "helpDialerFailed": "Couldn't open the dialer. Dial 112.",
   "@helpDialerFailed": {
@@ -2351,7 +2351,7 @@
   "@helpWhatsAppFailed": {
     "description": "Snackbar when WhatsApp couldn't be opened to contact support."
   },
-  "helpShareIntro": "My MOJUD trip",
+  "helpShareIntro": "My Mātali trip",
   "@helpShareIntro": {
     "description": "First line of the trip details the customer shares with a friend."
   },

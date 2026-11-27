@@ -50,6 +50,19 @@ export FAST2SMS_OTP_ID='your-otp-template-id'      # a registered OTP template
 Leave them unset for local dev/CI: the server logs a warning and accepts the
 fixed dev code `123456`.
 
+### Review login (app review)
+
+For a payment gateway's app review, one customer number can sign in with a
+fixed code and no SMS. Set both or neither; the driver app is unaffected.
+
+```bash
+export REVIEW_LOGIN_PHONE='+91XXXXXXXXXX'   # gets no SMS
+export REVIEW_LOGIN_OTP='NNNNNN'            # 6 random digits, never 123456
+```
+
+Wrong codes and the hourly cap count as for any number. Unset both after
+the review.
+
 ### Map search (Ola Maps)
 
 The apps' place search talks to Ola Maps with short-lived bearer tokens they
@@ -68,8 +81,8 @@ up from `server/.env`.
 
 ### Ride payments (PhonePe, UPI only)
 
-The customer pays MOJUD for a completed ride by UPI through PhonePe's payment
-gateway (Standard Checkout v2, mobile SDK). MOJUD keeps `COMMISSION_PERCENT` of
+The customer pays Mātali for a completed ride by UPI through PhonePe's payment
+gateway (Standard Checkout v2, mobile SDK). Mātali keeps `COMMISSION_PERCENT` of
 each payment and pays drivers the rest by bank transfer, recorded from the back
 office. PhonePe's order-status API is the only proof of payment — the webhook,
 the app's return from checkout and a 2-minute sweep all just re-ask it.
@@ -82,7 +95,7 @@ export PHONEPE_CLIENT_VERSION=1
 export PHONEPE_MERCHANT_ID='…'
 export PHONEPE_WEBHOOK_USERNAME='…'        # what the dashboard webhook was created with
 export PHONEPE_WEBHOOK_PASSWORD='…'
-export COMMISSION_PERCENT=13               # MOJUD's cut; 13 when unset
+export COMMISSION_PERCENT=13               # Mātali's cut; 13 when unset
 export ADMIN_TOKEN="$(openssl rand -hex 32)"  # back office
 ```
 
@@ -154,7 +167,7 @@ export MIN_BUILD_USER_APP=0        # 0 (default) = observe only
 export MIN_BUILD_DRIVER_APP=0
 export LATEST_BUILD_USER_APP=8     # newest published build, for /app/config
 export LATEST_BUILD_DRIVER_APP=7
-export APP_DOWNLOAD_URL=https://apps.mojud.life   # the default
+export APP_DOWNLOAD_URL=https://matali.in   # the default
 ```
 
 ## Check all registered accounts

@@ -1,4 +1,4 @@
-"""Generate the MOJUD Driver launcher icons from the brand.
+"""Generate the Mātali Saathi launcher icons from the brand.
 
     python3 tool/gen_launcher_icons.py      (needs Pillow)
 
@@ -8,7 +8,7 @@ Run from `apps/driver_app/`. The geometry and renderer are the customer app's
 The driver tile turns the customer one around: brand-ink monogram on the gold
 of the signal dot, with a cream dot. Side by side on a home screen the two
 read as a pair but are never confused, and the gold matches the drivers'
-section of apps.mojud.life.
+section of matali.in.
 
 Writes:
 
@@ -98,7 +98,7 @@ def android_icons():
 
     write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<!-- The MOJUD Driver adaptive launcher icon. Regenerate with\n'
+        '<!-- The Mātali Saathi adaptive launcher icon. Regenerate with\n'
         '     `python3 tool/gen_launcher_icons.py`. -->\n'
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '    <background android:drawable="@color/ic_launcher_background" />\n'

@@ -164,7 +164,7 @@ class PaymentLine {
 }
 
 /// How a paid ride was paid, for its receipt: the gateway's payment mode
-/// (`UPI_INTENT`, `UPI_QR`, …) or `CASH` / `WAIVED` for a ride MOJUD settled
+/// (`UPI_INTENT`, `UPI_QR`, …) or `CASH` / `WAIVED` for a ride Mātali settled
 /// by hand, with the references a dispute would need.
 ///
 /// One payment can pay several of the customer's bookings at once (what

@@ -96,6 +96,11 @@ func run() error {
 		slog.Warn("otp: no SMS provider configured; accepting dev OTP",
 			"devOTP", service.DevOTP)
 	}
+	if cfg.ReviewLogin.Enabled() {
+		authOpts = append(authOpts, service.WithReviewLogin(cfg.ReviewLogin.Phone, cfg.ReviewLogin.Code))
+		slog.Info("otp: review login on for one customer number",
+			"phoneEnding", cfg.ReviewLogin.Phone[len(cfg.ReviewLogin.Phone)-4:])
+	}
 	authService := service.NewAuthService(repository.NewUserRepository(pool), authOpts...)
 
 	// Driver app auth: same phone/OTP flow, its own account/session tables and
@@ -240,8 +245,8 @@ func run() error {
 	}
 	mapsService := service.NewMapsService(mapsTokens)
 
-	// Payments: the customer pays MOJUD for a completed ride by UPI through
-	// PhonePe; MOJUD keeps its commission and pays drivers the rest in
+	// Payments: the customer pays Mātali for a completed ride by UPI through
+	// PhonePe; Mātali keeps its commission and pays drivers the rest in
 	// payouts recorded from the back office.
 	paymentStore := repository.NewPaymentRepository(pool)
 	var (

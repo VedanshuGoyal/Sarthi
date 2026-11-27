@@ -110,7 +110,7 @@ func scanAdminBooking(row pgx.Row) (domain.AdminBookingRow, error) {
 	return out, err
 }
 
-// CancelByOps cancels booking id for MOJUD, at any step before it's
+// CancelByOps cancels booking id for Mātali, at any step before it's
 // completed — including a trip underway that is stuck or shouldn't be
 // happening. The driver stays on the row so their rides list shows it as
 // cancelled; the start code is cleared. Returns the cancelled booking,

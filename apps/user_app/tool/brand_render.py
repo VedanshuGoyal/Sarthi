@@ -1,6 +1,6 @@
-"""Rasterise the MOJUD identity with Pillow.
+"""Rasterise the Mātali identity with Pillow.
 
-Draws the same geometry `lib/core/brand/mojud_logo.dart` paints at runtime, so
+Draws the same geometry `lib/core/brand/matali_logo.dart` paints at runtime, so
 the launcher icons and the native launch screens cannot drift from the in-app
 logo. Everything is drawn supersampled and downsampled with Lanczos, which is
 what keeps the round stroke caps clean at 48px.
@@ -90,7 +90,7 @@ def _flatten(ops, box, aspect, steps=16):
 
 
 def _draw_wordmark(img, ops, aspect, box, colour):
-    """Fill the wordmark into `img`, knocking out the O and D counters.
+    """Fill the wordmark into `img`, knocking out the A counters.
 
     The counters are nested contours, so each subpath is XOR-ed into a mask —
     an even-odd fill, which is correct regardless of contour winding.
@@ -127,18 +127,19 @@ def render_icon(size, *, background, ink, gold, mark_fraction=0.62):
     return img.resize((size, size), Image.LANCZOS)
 
 
-#: The stacked lockup's gap and wordmark cap height, in monogram heights,
-#: measured from `logo/mojud-logo-stacked.svg`. These must stay in step with
-#: `_stackedGap` / `_wordmarkScale` in `lib/core/brand/mojud_logo.dart` so the
+#: The stacked lockup's gap and wordmark outline height (cap height plus the
+#: macron), in monogram heights,
+#: measured from `logo/matali-logo-stacked.svg`. These must stay in step with
+#: `_stackedGap` / `_wordmarkScale` in `lib/core/brand/matali_logo.dart` so the
 #: native launch screen and the Flutter splash draw the identical lockup.
 STACKED_GAP = 0.231589
-WORDMARK_SCALE = 0.601402
+WORDMARK_SCALE = 0.737664
 
 
 def render_lockup(svg_path, mark_height, *, ink, gold, padding=0.15):
     """The stacked lockup (monogram over wordmark) on a transparent canvas.
 
-    Mirrors `MojudLockup(orientation: stacked)`: the gap and the wordmark's cap
+    Mirrors `MataliLockup(orientation: stacked)`: the gap and the wordmark's cap
     height are both derived from the monogram's height, using the same ratios
     the Dart widget uses.
     """

@@ -5,7 +5,7 @@ import 'package:sarthi_shared/sarthi_shared.dart';
 import '../../../../l10n/l10n.dart';
 import '../../profile_providers.dart';
 
-/// What deleting an account removes, and what MOJUD has to keep — in the
+/// What deleting an account removes, and what Mātali has to keep — in the
 /// app's language.
 String get deleteAccountExplanation => L10n.current.accountDeleteExplanation;
 

@@ -48,9 +48,12 @@ if [ "$MODE" = "release" ] && [ ! -f "$REPO_ROOT/apps/driver_app/android/key.pro
 fi
 
 PROD_ENV="$REPO_ROOT/server/.env.prod"
-DOMAIN=""
-if [ -f "$PROD_ENV" ]; then
-  DOMAIN="$(grep -E '^DOMAIN=' "$PROD_ENV" | cut -d= -f2-)"
+# API_DOMAIN (from the environment, else server/.env.prod) is the API host the
+# APK talks to when it isn't the box's DOMAIN, e.g. api.matali.in.
+DOMAIN="${API_DOMAIN:-}"
+if [ -z "$DOMAIN" ] && [ -f "$PROD_ENV" ]; then
+  DOMAIN="$(grep -E '^API_DOMAIN=' "$PROD_ENV" | cut -d= -f2-)"
+  [ -n "$DOMAIN" ] || DOMAIN="$(grep -E '^DOMAIN=' "$PROD_ENV" | cut -d= -f2-)"
 fi
 
 if [ -z "$DOMAIN" ]; then

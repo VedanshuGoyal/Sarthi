@@ -15,7 +15,7 @@ import 'features/splash/view/splash_screen.dart';
 import 'features/update/view/update_gate.dart';
 import 'l10n/l10n.dart';
 
-/// Entry point for the MOJUD customer app.
+/// Entry point for the Mātali customer app.
 ///
 /// The app is bootstrapped through [MCPToolkitBinding] so the flutter-mcp-toolkit
 /// server can inspect and drive it during development. This binding is a no-op in
@@ -31,7 +31,7 @@ Future<void> main() async {
     runApp: () async {
       // Before the first frame, so an error while building it is reported.
       await crashReporting.start();
-      runApp(const ProviderScope(child: MojudUserApp()));
+      runApp(const ProviderScope(child: MataliUserApp()));
     },
     // Uncaught async errors land in the binding's guarded zone, not in
     // PlatformDispatcher.onError: report them, and keep the MCP error log.
@@ -42,8 +42,8 @@ Future<void> main() async {
   );
 }
 
-class MojudUserApp extends ConsumerWidget {
-  const MojudUserApp({super.key});
+class MataliUserApp extends ConsumerWidget {
+  const MataliUserApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

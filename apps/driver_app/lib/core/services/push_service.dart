@@ -13,10 +13,10 @@ enum PushType {
   /// A new open request near the driver.
   rideRequest('ride_request'),
 
-  /// MOJUD assigned a ride to the driver.
+  /// Mātali assigned a ride to the driver.
   rideAssigned('ride_assigned'),
 
-  /// The customer (or MOJUD) cancelled one of the driver's rides.
+  /// The customer (or Mātali) cancelled one of the driver's rides.
   rideCancelled('ride_cancelled'),
 
   /// A held ride starts within the hour.
@@ -29,7 +29,7 @@ enum PushType {
   /// A customer paid for a ride.
   paymentReceived('payment_received'),
 
-  /// MOJUD recorded a bank transfer to the driver.
+  /// Mātali recorded a bank transfer to the driver.
   payoutSent('payout_sent'),
 
   /// A reviewer decided on the driver's KYC.

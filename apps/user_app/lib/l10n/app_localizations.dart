@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// App name in the OS task switcher. Brand name: never translated.
   ///
   /// In en, this message translates to:
-  /// **'MOJUD'**
+  /// **'Mātali'**
   String get appTitle;
 
   /// Button that dismisses a dialog or sheet without doing anything.
@@ -530,16 +530,16 @@ abstract class AppLocalizations {
   /// **'UPI'**
   String get paymentModeUpi;
 
-  /// How a ride was paid: cash, settled by MOJUD by hand.
+  /// How a ride was paid: cash, settled by Mātali by hand.
   ///
   /// In en, this message translates to:
   /// **'Cash'**
   String get paymentModeCash;
 
-  /// How a ride was paid: MOJUD waived the charge.
+  /// How a ride was paid: Mātali waived the charge.
   ///
   /// In en, this message translates to:
-  /// **'Waived by MOJUD'**
+  /// **'Waived by Mātali'**
   String get paymentModeWaived;
 
   /// Receipt line for another ride paid in the same payment, when the server sent no label.
@@ -572,7 +572,7 @@ abstract class AppLocalizations {
   /// **'Mobile number'**
   String get authMobileNumberLabel;
 
-  /// Headline of the welcome band on the first sign-in screen: MOJUD sends a driver for the customer's own car.
+  /// Headline of the welcome band on the first sign-in screen: Mātali sends a driver for the customer's own car.
   ///
   /// In en, this message translates to:
   /// **'Your car, our driver.'**
@@ -848,7 +848,7 @@ abstract class AppLocalizations {
   /// **'Delete your account?'**
   String get accountDeleteConfirmTitle;
 
-  /// Body of the delete-account confirmation: what is deleted and what MOJUD must keep.
+  /// Body of the delete-account confirmation: what is deleted and what Mātali must keep.
   ///
   /// In en, this message translates to:
   /// **'We\'ll remove your name, email, phone number, saved cars and recent pickups, and sign you out on every device. Records of past rides and payments are kept, without your details, because the law requires us to keep them. This can\'t be undone.'**
@@ -971,7 +971,7 @@ abstract class AppLocalizations {
   /// Title of the screen shown when this app version is no longer served.
   ///
   /// In en, this message translates to:
-  /// **'Update MOJUD'**
+  /// **'Update Mātali'**
   String get updateTitle;
 
   /// Body of the update-required screen.
@@ -1232,7 +1232,7 @@ abstract class AppLocalizations {
   /// **'Couldn\'t use your current location'**
   String get tripStartNoCurrentLocation;
 
-  /// Shown when a picked place (or the phone's location) is outside the area MOJUD serves.
+  /// Shown when a picked place (or the phone's location) is outside the area Mātali serves.
   ///
   /// In en, this message translates to:
   /// **'We\'re only serving Delhi NCR (Delhi, Gurugram, Faridabad, Noida and nearby areas) right now — pick a location within this area.'**
@@ -1550,7 +1550,7 @@ abstract class AppLocalizations {
   /// **'Which car?'**
   String get oneWayDetailsCarTitle;
 
-  /// One-Way trip details: under 'Which car?'. MOJUD drivers drive the customer's own car.
+  /// One-Way trip details: under 'Which car?'. Mātali drivers drive the customer's own car.
   ///
   /// In en, this message translates to:
   /// **'The driver drives your car — pick one.'**
@@ -2390,7 +2390,7 @@ abstract class AppLocalizations {
   /// **'Reference'**
   String get receiptReference;
 
-  /// Receipt row: MOJUD's payment order id.
+  /// Receipt row: Mātali's payment order id.
   ///
   /// In en, this message translates to:
   /// **'Order'**
@@ -2780,7 +2780,7 @@ abstract class AppLocalizations {
   /// **'Share trip'**
   String get helpShareTrip;
 
-  /// Button: opens a WhatsApp chat with MOJUD support.
+  /// Button: opens a WhatsApp chat with Mātali support.
   ///
   /// In en, this message translates to:
   /// **'Contact support'**
@@ -2807,7 +2807,7 @@ abstract class AppLocalizations {
   /// First line of the trip details the customer shares with a friend.
   ///
   /// In en, this message translates to:
-  /// **'My MOJUD trip'**
+  /// **'My Mātali trip'**
   String get helpShareIntro;
 
   /// Shared trip details: when the trip starts. when is helpShareDateTime.

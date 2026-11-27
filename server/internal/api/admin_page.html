@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>MOJUD Admin</title>
+<title>Mātali Admin</title>
 <style>
   :root {
     --ink: #0B2239; --accent: #2A93BE; --canvas: #E7F0F8; --card: #fff;
@@ -77,7 +77,7 @@
 </head>
 <body>
 <header>
-  <h1>MOJUD Admin</h1>
+  <h1>Mātali Admin</h1>
   <button id="signout" class="hidden" type="button">Sign out</button>
 </header>
 <main>
@@ -441,7 +441,7 @@ function bookingRow(b) {
     const owed = b.status === "completed" ? b.farePaise : b.cancellationFeePaise;
     const mode = el("select", { "aria-label": "How" },
       el("option", { value: "cash" }, "Cash — customer paid the driver; no commission"),
-      el("option", { value: "waived" }, "Waived — customer pays nothing; MOJUD pays the driver's share"));
+      el("option", { value: "waived" }, "Waived — customer pays nothing; Mātali pays the driver's share"));
     const why = el("input", { placeholder: "Reason (for the log)", maxlength: "300" });
     const go = el("button", { class: "primary", type: "button" }, "Mark settled");
     go.addEventListener("click", () => {
@@ -465,7 +465,7 @@ function bookingRow(b) {
       b.bookedFarePaise ? el("div", { class: "sub" }, "ended early · booked " + rupees(b.bookedFarePaise)) : null,
       b.cancellationFeePaise ? el("div", { class: "sub" }, "cancellation fee " + rupees(b.cancellationFeePaise)) : null),
     el("td", {}, el("div", { class: "row" }, el("span", { class: "pill " + tone }, label), pay),
-      b.cancelReason ? el("div", { class: "sub" }, (b.cancelledBy === "ops" ? "By MOJUD: " : b.cancelledBy ? "By " + b.cancelledBy + ": " : "") + b.cancelReason) : null,
+      b.cancelReason ? el("div", { class: "sub" }, (b.cancelledBy === "ops" ? "By Mātali: " : b.cancelledBy ? "By " + b.cancelledBy + ": " : "") + b.cancelReason) : null,
       actions, msg));
 }
 
@@ -528,7 +528,7 @@ async function loadLog() {
 async function downloadCSV(asOf) {
   const res = await api("/admin/payouts/due?format=csv&asOf=" + encodeURIComponent(asOf));
   const url = URL.createObjectURL(await res.blob());
-  el("a", { href: url, download: "mojud-payouts.csv" }).click();
+  el("a", { href: url, download: "matali-payouts.csv" }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 

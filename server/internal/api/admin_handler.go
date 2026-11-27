@@ -34,7 +34,7 @@ func requireAdmin(token string, next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-// AdminHandler is MOJUD's back office: what drivers are owed and the
+// AdminHandler is Mātali's back office: what drivers are owed and the
 // payouts made to them, drivers whose KYC needs a person, and the ops
 // dashboard's numbers.
 type AdminHandler struct {
@@ -199,7 +199,7 @@ func (h *AdminHandler) DuePayouts(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	w.Header().Set("Content-Disposition",
-		fmt.Sprintf(`attachment; filename="mojud-payouts-%s.csv"`, asOf.Format("20060102-1504")))
+		fmt.Sprintf(`attachment; filename="matali-payouts-%s.csv"`, asOf.Format("20060102-1504")))
 	cw := csv.NewWriter(w)
 	_ = cw.Write([]string{"driver_id", "name", "phone", "rides", "amount_rupees",
 		"account_holder", "account_number", "ifsc", "as_of", "bank_verified_name"})
