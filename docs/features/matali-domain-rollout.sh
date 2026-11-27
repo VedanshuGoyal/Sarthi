@@ -201,9 +201,10 @@ set_env() {
   if grep -q "^$1=" "$E"; then sed -i "s|^$1=.*|$1=$2|" "$E"; else printf '%s=%s\n' "$1" "$2" >> "$E"; fi
 }
 set_env APP_DOWNLOAD_URL "$2"
-if [ -n "$3" ]; then
+# ssh drops empty arguments, so with no review number $3/$4 are unset.
+if [ -n "${3:-}" ]; then
   set_env REVIEW_LOGIN_PHONE "$3"
-  set_env REVIEW_LOGIN_OTP "$4"
+  set_env REVIEW_LOGIN_OTP "${4:?}"
 fi
 if cmp -s "$E" "$B"; then rm -f "$B"; echo "    already set"; exit 0; fi
 systemctl restart sarthi
