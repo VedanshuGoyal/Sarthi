@@ -248,7 +248,7 @@ MAPS_API_KEY=AIza...your_key
   manually) so the key is present.
 
 Enable **Maps SDK for Android** and **Maps SDK for iOS** in Google Cloud, then
-restrict the key to the app (Android package `com.sarthi.user_app` + your
+restrict the key to the app (Android package `in.matali.app` + your
 signing SHA-1). Without a key the app still runs — the map just shows blank
 tiles. (Web/`chrome` maps need the JS SDK in `web/index.html` and aren't wired
 yet.)
@@ -288,7 +288,7 @@ One Firebase project, two Android apps:
 
 1. [Firebase console](https://console.firebase.google.com) → add project (or
    add Firebase to the existing Google Cloud project).
-2. Add Android apps `com.sarthi.user_app` and `com.sarthi.driver_app`.
+2. Add Android apps `in.matali.app` and `in.matali.saathi`.
 3. Download `google-services.json` (it lists both apps) and copy it to
    **both** `apps/user_app/android/app/` and `apps/driver_app/android/app/`
    (git-ignored). Rebuild the APKs.

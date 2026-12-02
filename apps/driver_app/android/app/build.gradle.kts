@@ -49,8 +49,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.sarthi.driver_app"
+        // The app's public id (Play, Firebase). It can never change once the app
+        // is on Play. `namespace` above is only the Kotlin/R package.
+        applicationId = "in.matali.saathi"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
