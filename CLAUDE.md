@@ -24,9 +24,9 @@ docs/features/      feature specs + rollout scripts (sarthi-feature skill)
 
 - Driver-on-demand: a customer books a trained driver for **their own car**
   (round trip by the hour, one-way, multi-stop).
-- Brand is **Mātali**: `user_app` = "Mātali" (`com.sarthi.user_app`),
-  `driver_app` = "Mātali Saathi" (`com.sarthi.driver_app`). Package ids stay
-  `com.sarthi.*`.
+- Brand is **Mātali**: `user_app` = "Mātali" (`in.matali.app`),
+  `driver_app` = "Mātali Saathi" (`in.matali.saathi`). These application ids
+  are final. The Gradle `namespace` and Kotlin packages stay `com.sarthi.*`.
 - Live integrations: UPI payments (PhonePe), driver KYC (Surepass /
   DigiLocker), push (FCM), KYC file storage (S3-compatible), maps (Ola + Google),
   OTP SMS (Fast2SMS).
