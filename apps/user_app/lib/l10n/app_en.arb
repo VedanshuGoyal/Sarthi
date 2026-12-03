@@ -518,9 +518,21 @@
   "@authEmailInvalid": {
     "description": "Validation: the email isn't a well-formed address."
   },
-  "authDobSelect": "Select your date of birth",
+  "authDobSelect": "Enter your date of birth",
   "@authDobSelect": {
-    "description": "Title of the date-of-birth calendar, and the validation message when no date is picked."
+    "description": "Validation message when no date of birth is entered."
+  },
+  "authDobInvalid": "Enter a real date, as DD/MM/YYYY",
+  "@authDobInvalid": {
+    "description": "Validation message when the typed date of birth is not a calendar day (e.g. 31/02)."
+  },
+  "authDobCalendar": "Pick from a calendar",
+  "@authDobCalendar": {
+    "description": "Tooltip of the calendar button in the date-of-birth field."
+  },
+  "introGetStarted": "Get started",
+  "@introGetStarted": {
+    "description": "The one button on the signed-out intro screen; opens sign-in."
   },
   "authDobInFuture": "Date of birth can't be in the future",
   "@authDobInFuture": {

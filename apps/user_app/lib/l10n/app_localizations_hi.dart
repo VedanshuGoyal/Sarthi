@@ -397,7 +397,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authEmailInvalid => 'सही ईमेल पता डालें';
 
   @override
-  String get authDobSelect => 'अपनी जन्म की तारीख चुनें';
+  String get authDobSelect => 'अपनी जन्म की तारीख डालें';
+
+  @override
+  String get authDobInvalid => 'सही तारीख डालें, DD/MM/YYYY में';
+
+  @override
+  String get authDobCalendar => 'कैलेंडर से चुनें';
+
+  @override
+  String get introGetStarted => 'शुरू करें';
 
   @override
   String get authDobInFuture => 'जन्म की तारीख आज के बाद की नहीं हो सकती';

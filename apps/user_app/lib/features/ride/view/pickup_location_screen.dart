@@ -260,14 +260,10 @@ class _PickupLocationScreenState extends ConsumerState<PickupLocationScreen> {
       padding: const EdgeInsets.only(top: Skyline.s32),
       child: Column(
         children: [
-          Container(
+          SizedBox(
             width: 64,
             height: 64,
-            decoration: BoxDecoration(
-              color: t.primarySoft,
-              borderRadius: BorderRadius.circular(Skyline.radiusLg),
-            ),
-            child: Icon(Icons.travel_explore_rounded, color: t.primaryText),
+            child: Icon(Icons.travel_explore_rounded, color: t.ink),
           ),
           const SizedBox(height: Skyline.s12),
           Text(

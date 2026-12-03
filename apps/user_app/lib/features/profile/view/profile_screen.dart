@@ -153,14 +153,10 @@ class _DetailTile extends StatelessWidget {
       padding: const EdgeInsets.all(Skyline.s8),
       child: Row(
         children: [
-          Container(
+          SizedBox(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
-              color: t.primarySoft,
-              borderRadius: BorderRadius.circular(Skyline.radiusSm),
-            ),
-            child: Icon(icon, size: 20, color: t.primaryText),
+            child: Icon(icon, size: 24, color: t.ink),
           ),
           const SizedBox(width: Skyline.s12),
           Expanded(

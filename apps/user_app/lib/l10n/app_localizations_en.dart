@@ -391,7 +391,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authEmailInvalid => 'Enter a valid email address';
 
   @override
-  String get authDobSelect => 'Select your date of birth';
+  String get authDobSelect => 'Enter your date of birth';
+
+  @override
+  String get authDobInvalid => 'Enter a real date, as DD/MM/YYYY';
+
+  @override
+  String get authDobCalendar => 'Pick from a calendar';
+
+  @override
+  String get introGetStarted => 'Get started';
 
   @override
   String get authDobInFuture => 'Date of birth can\'t be in the future';

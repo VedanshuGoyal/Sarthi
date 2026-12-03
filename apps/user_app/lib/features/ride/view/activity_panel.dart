@@ -177,14 +177,10 @@ class _EmptyMessage extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
+          SizedBox(
             width: 64,
             height: 64,
-            decoration: BoxDecoration(
-              color: t.primarySoft,
-              borderRadius: BorderRadius.circular(Skyline.radius),
-            ),
-            child: Icon(icon, size: 30, color: t.primaryText),
+            child: Icon(icon, size: 34, color: t.ink),
           ),
           const SizedBox(height: Skyline.s16),
           Text(title, style: t.title(17), textAlign: TextAlign.center),

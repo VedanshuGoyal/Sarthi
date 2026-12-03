@@ -230,16 +230,34 @@ void main() {
           find.byType(TextField).at(1),
           'asha@example.com',
         );
-        final vm = ProviderScope.containerOf(
-          tester.element(find.byType(RegistrationScreen)),
-        ).read(registrationViewModelProvider);
-        vm.onDateOfBirthChanged(DateTime(2000, 1, 12));
+        // The date of birth is typed: eight digits on the number pad. A day
+        // that doesn't exist says so at once, under the field.
+        await tester.enterText(find.byType(TextField).at(2), '31022000');
+        await tester.pump();
+        checkHindiFits(tester);
+        check(
+          find.text('सही तारीख डालें, DD/MM/YYYY में').evaluate(),
+        ).isNotEmpty();
+
+        // A real date that makes them under 18: turned away on submit.
+        final thisYear = DateTime.now().year;
+        await tester.enterText(find.byType(TextField).at(2), '0101$thisYear');
         await tester.tap(
           find.widgetWithText(SarthiPrimaryButton, 'अकाउंट बनाएँ'),
         );
         await tester.pump();
         checkHindiFits(tester);
-        check(find.text('12 जनवरी 2000').evaluate()).isNotEmpty();
+        check(
+          find.text(L10n.current.authDobTooYoung(18)).evaluate(),
+        ).isNotEmpty();
+
+        await tester.enterText(find.byType(TextField).at(2), '12012000');
+        await tester.tap(
+          find.widgetWithText(SarthiPrimaryButton, 'अकाउंट बनाएँ'),
+        );
+        await tester.pump();
+        checkHindiFits(tester);
+        check(find.text('12/01/2000').evaluate()).isNotEmpty();
         check(
           find.text(L10n.current.authConsentRequired).evaluate(),
         ).isNotEmpty();

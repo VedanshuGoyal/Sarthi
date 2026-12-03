@@ -9,9 +9,9 @@ import 'features/auth/auth_controller.dart';
 import 'features/auth/view/registration_screen.dart';
 import 'features/home/view/user_home_shell.dart';
 import 'features/language/language_providers.dart';
+import 'features/language/view/language_switch.dart';
 import 'features/ride/view/widgets/vast_quiet/vast_quiet_theme.dart'
     show RideSurfaces;
-import 'features/splash/view/splash_screen.dart';
 import 'features/update/view/update_gate.dart';
 import 'l10n/l10n.dart';
 
@@ -26,6 +26,7 @@ import 'l10n/l10n.dart';
 Future<void> main() async {
   // A release build without a server address stops here, not at loopback.
   ApiConfig.ensureConfigured();
+  SarthiType.registerLicence();
   final crashReporting = CrashReporting();
   await MCPToolkitBinding.instance.bootstrapFlutter(
     runApp: () async {
@@ -47,9 +48,14 @@ class MataliUserApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The Skyline design language (Deep Signal's blues, rounded and friendly),
-    // light only — the app does not follow the OS dark setting or offer a
-    // theme switch.
+    // The saved session is read on launch; the opening screen stays up until
+    // it is, and until the name has been seen.
+    final ready = ref.watch(
+      authControllerProvider.select((session) => !session.isLoading),
+    );
+    // The Skyline design language (Deep Signal's blues, heavy type on flat
+    // surfaces), light only — the app does not follow the OS dark setting or
+    // offer a theme switch.
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       theme: SkylineTheme.light(
@@ -62,17 +68,21 @@ class MataliUserApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       // Above the navigator, so a build the backend no longer serves is
       // stopped whichever screen is open.
-      builder: (context, child) =>
-          L10nBinding(child: UpdateGate(child: child!)),
+      builder: (context, child) => L10nBinding(
+        child: UpdateGate(
+          child: MataliLaunch(ready: ready, child: child!),
+        ),
+      ),
       home: const _AppRoot(),
     );
   }
 }
 
-/// Routes between onboarding and the home experience based on the persistent
-/// session in [authControllerProvider]. On launch that provider hydrates from
-/// secure storage (hence the brief loading state), so a returning user with a
-/// saved token lands straight on Home without re-authenticating.
+/// Routes between the signed-out intro and the home experience based on the
+/// persistent session in [authControllerProvider]. On launch that provider
+/// hydrates from secure storage — [MataliLaunch] covers that moment — so a
+/// returning user with a saved token lands straight on Home without
+/// re-authenticating.
 class _AppRoot extends ConsumerWidget {
   const _AppRoot();
 
@@ -80,12 +90,33 @@ class _AppRoot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(authControllerProvider);
     return session.when(
-      loading: () => const SplashScreen(),
-      // A storage read failure just means "not logged in" — start onboarding.
-      error: (_, __) => const RegistrationScreen(),
+      // Under the launch screen, which is the same navy.
+      loading: () => const ColoredBox(color: MataliBrand.navy),
+      // A storage read failure just means "not logged in" — start at the intro.
+      error: (_, __) => const _Welcome(),
       data: (session) => session != null
           ? UserHomeShell(user: session.user)
-          : const RegistrationScreen(),
+          : const _Welcome(),
+    );
+  }
+}
+
+/// The signed-out intro: the film, the name, one line, and the way in.
+class _Welcome extends StatelessWidget {
+  const _Welcome();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return MataliIntro(
+      headline: l10n.authBrandTagline,
+      body: l10n.authBrandBody,
+      actionLabel: l10n.introGetStarted,
+      // English or Hindi before sign-in, whatever the phone is set to.
+      trailing: const LanguageMenuButton(),
+      onAction: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const RegistrationScreen()),
+      ),
     );
   }
 }

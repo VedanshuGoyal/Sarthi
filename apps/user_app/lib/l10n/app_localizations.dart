@@ -638,11 +638,29 @@ abstract class AppLocalizations {
   /// **'Enter a valid email address'**
   String get authEmailInvalid;
 
-  /// Title of the date-of-birth calendar, and the validation message when no date is picked.
+  /// Validation message when no date of birth is entered.
   ///
   /// In en, this message translates to:
-  /// **'Select your date of birth'**
+  /// **'Enter your date of birth'**
   String get authDobSelect;
+
+  /// Validation message when the typed date of birth is not a calendar day (e.g. 31/02).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a real date, as DD/MM/YYYY'**
+  String get authDobInvalid;
+
+  /// Tooltip of the calendar button in the date-of-birth field.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from a calendar'**
+  String get authDobCalendar;
+
+  /// The one button on the signed-out intro screen; opens sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get introGetStarted;
 
   /// Validation: the date of birth is today or later.
   ///

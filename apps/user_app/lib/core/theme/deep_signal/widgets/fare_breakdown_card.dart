@@ -14,7 +14,7 @@ class FareLine {
   final String value;
 }
 
-/// **Fare breakdown — collapsed / expanded.** A large Instrument Sans total
+/// **Fare breakdown — collapsed / expanded.** A large total
 /// with a mono toggle that reveals right-aligned fare lines. Rows are mono so
 /// the digits column-align.
 ///

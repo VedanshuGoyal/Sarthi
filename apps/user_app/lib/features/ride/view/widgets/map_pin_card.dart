@@ -81,14 +81,10 @@ class MapPinCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
+                SizedBox(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(
-                    color: t.primarySoft,
-                    borderRadius: BorderRadius.circular(Skyline.radiusSm),
-                  ),
-                  child: Icon(Icons.place_rounded, color: t.primaryText),
+                  child: Icon(Icons.place_rounded, color: t.ink),
                 ),
                 const SizedBox(width: Skyline.s12),
                 Expanded(

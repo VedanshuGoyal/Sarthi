@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/brand/matali_logo.dart';
 import '../../../l10n/l10n.dart';
 import '../../auth/domain/auth_user.dart';
 import '../../profile/view/widgets/user_avatar.dart';
@@ -212,7 +211,7 @@ class HomeScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: Skyline.s20,
-          title: const MataliLockup(markHeight: 22),
+          title: const MataliWordmark(height: 22),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: Skyline.s12),
@@ -267,10 +266,11 @@ class _HowItWorks extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = SkylineTokens.of(context);
     final l10n = context.l10n;
-    final steps = <(IconData, String)>[
-      (Icons.touch_app_rounded, l10n.homeHowStepPick),
-      (Icons.place_rounded, l10n.homeHowStepSet),
-      (Icons.directions_car_rounded, l10n.homeHowStepDrive),
+    // Numbered, because it is a sequence: the numeral is the information.
+    final steps = [
+      l10n.homeHowStepPick,
+      l10n.homeHowStepSet,
+      l10n.homeHowStepDrive,
     ];
     return Container(
       padding: const EdgeInsets.all(Skyline.s20),
@@ -289,26 +289,15 @@ class _HowItWorks extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final (i, (icon, label)) in steps.indexed) ...[
-                if (i > 0) const SizedBox(width: Skyline.s8),
+              for (final (i, label) in steps.indexed) ...[
+                if (i > 0) const SizedBox(width: Skyline.s12),
                 Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: t.primarySoft,
-                          borderRadius: BorderRadius.circular(Skyline.radiusSm),
-                        ),
-                        child: Icon(icon, color: t.primaryText, size: 22),
-                      ),
-                      const SizedBox(height: Skyline.s8),
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: t.label(size: 12, color: t.ink),
-                      ),
+                      Text('${i + 1}', style: t.figure(28, color: t.signal)),
+                      const SizedBox(height: Skyline.s4),
+                      Text(label, style: t.label(size: 13, color: t.ink)),
                     ],
                   ),
                 ),
