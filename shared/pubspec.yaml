@@ -15,9 +15,10 @@ dependencies:
   # both apps share one implementation of the mode-switching behaviour.
   flutter_riverpod: ^2.6.1
 
-  # --- Type ---
-  # Deep Signal's Instrument Sans / JetBrains Mono type ramp.
-  google_fonts: ^8.2.0
+  # --- Intro film ---
+  # Plays the looping film behind the intro screen (assets/intro/).
+  video_player: ^2.14.1
+
 
 dev_dependencies:
   flutter_test:
@@ -29,3 +30,19 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # The app typeface, bundled (fonts/README.md). Apps reach it through
+  # SarthiType, as `packages/sarthi_shared/Anek`.
+  fonts:
+    - family: Anek
+      fonts:
+        - asset: fonts/AnekLatin.ttf
+    - family: AnekDevanagari
+      fonts:
+        - asset: fonts/AnekDevanagari.ttf
+
+  assets:
+    - fonts/OFL.txt
+    # The intro film and its poster (assets/intro/README.md).
+    - assets/intro/intro.mp4
+    - assets/intro/intro_poster.jpg

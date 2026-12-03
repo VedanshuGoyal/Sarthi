@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../sarthi_type.dart';
 
 /// Shape, spacing and motion constants of the **Skyline** design language —
-/// the customer app's rounded, friendly look, in Deep Signal's blues.
+/// heavy type on flat, firm surfaces, in Deep Signal's blues.
 ///
 /// Mode-independent, so they are plain constants; colours live on
 /// [SkylineTokens], which changes with light/dark.
 abstract final class Skyline {
   /// Chips, small tiles, icon wells.
-  static const double radiusSm = 12;
+  static const double radiusSm = 8;
 
   /// Inputs, buttons, list rows — the everyday radius.
-  static const double radius = 18;
+  static const double radius = 12;
 
   /// Cards and panels.
-  static const double radiusLg = 24;
+  static const double radiusLg = 16;
 
   /// Bottom sheets and hero cards.
-  static const double radiusXl = 32;
+  static const double radiusXl = 24;
 
   /// Every transition runs at this duration…
   static const Duration motion = Duration(milliseconds: 260);
@@ -118,14 +119,10 @@ class SkylineTokens extends ThemeExtension<SkylineTokens> {
 
   bool get isDark => brightness == Brightness.dark;
 
-  /// The resting shadow under a card.
-  List<BoxShadow> get cardShadow => [
-    BoxShadow(
-      color: shadow.withValues(alpha: isDark ? 0.30 : 0.06),
-      blurRadius: 16,
-      offset: const Offset(0, 4),
-    ),
-  ];
+  /// Cards sit flat on the canvas: the white surface against the tinted page
+  /// is the whole separation. Kept as a token so a card asks for "its shadow"
+  /// in one place and gets none.
+  List<BoxShadow> get cardShadow => const [];
 
   /// The lifted shadow under floating controls and sheets.
   List<BoxShadow> get floatShadow => [
@@ -136,23 +133,16 @@ class SkylineTokens extends ThemeExtension<SkylineTokens> {
     ),
   ];
 
-  /// The coloured glow under the primary call to action.
-  List<BoxShadow> get primaryGlow => [
-    BoxShadow(
-      color: primary.withValues(alpha: isDark ? 0.35 : 0.28),
-      blurRadius: 20,
-      offset: const Offset(0, 8),
-    ),
-  ];
+  /// The primary call to action is a solid navy block; it does not glow.
+  List<BoxShadow> get primaryGlow => const [];
 
   // --- Type ------------------------------------------------------------------
 
-  /// Big headings — Plus Jakarta Sans ExtraBold.
-  TextStyle heading(double size, {Color? color}) => GoogleFonts.plusJakartaSans(
+  /// Big headings — ExtraBold, set tight.
+  TextStyle heading(double size, {Color? color}) => SarthiType.style(
     fontSize: size,
-    height: 1.2,
+    height: 1.15,
     fontWeight: FontWeight.w800,
-    letterSpacing: size * -0.01,
     color: color ?? ink,
   );
 
@@ -161,7 +151,7 @@ class SkylineTokens extends ThemeExtension<SkylineTokens> {
     double size, {
     Color? color,
     FontWeight weight = FontWeight.w700,
-  }) => GoogleFonts.plusJakartaSans(
+  }) => SarthiType.style(
     fontSize: size,
     height: 1.3,
     fontWeight: weight,
@@ -170,7 +160,7 @@ class SkylineTokens extends ThemeExtension<SkylineTokens> {
 
   /// Body copy.
   TextStyle body({double size = 14, Color? color, double height = 1.45}) =>
-      GoogleFonts.plusJakartaSans(
+      SarthiType.style(
         fontSize: size,
         height: height,
         fontWeight: FontWeight.w500,
@@ -179,7 +169,7 @@ class SkylineTokens extends ThemeExtension<SkylineTokens> {
 
   /// Small bold labels above fields and sections.
   TextStyle label({double size = 13, Color? color}) =>
-      GoogleFonts.plusJakartaSans(
+      SarthiType.style(
         fontSize: size,
         height: 1.3,
         fontWeight: FontWeight.w700,
@@ -188,7 +178,7 @@ class SkylineTokens extends ThemeExtension<SkylineTokens> {
 
   /// Figures — fares, times, counts — with tabular numerals so they don't jog.
   TextStyle figure(double size, {Color? color, FontWeight? weight}) =>
-      GoogleFonts.plusJakartaSans(
+      SarthiType.style(
         fontSize: size,
         height: 1.1,
         fontWeight: weight ?? FontWeight.w800,

@@ -12,7 +12,12 @@
 /// no business logic and never touch the network, disk, or plugins.
 library;
 
+export 'src/brand/matali_brand.dart';
+export 'src/brand/matali_launch.dart';
+export 'src/brand/matali_logo.dart' hide paintWordmark;
+export 'src/intro/matali_intro.dart';
 export 'src/theme/sarthi_colors.dart';
+export 'src/theme/sarthi_type.dart';
 export 'src/theme/sarthi_theme.dart';
 export 'src/theme/deep_signal/deep_signal_theme.dart';
 export 'src/theme/deep_signal/deep_signal_tokens.dart';
@@ -20,6 +25,7 @@ export 'src/theme/theme_mode_controller.dart';
 export 'src/theme/skyline/skyline_theme.dart';
 export 'src/theme/skyline/skyline_tokens.dart';
 export 'src/widgets/sarthi_primary_button.dart';
+export 'src/widgets/sarthi_date_field.dart';
 export 'src/widgets/sarthi_text_field.dart';
 export 'src/widgets/sarthi_phone_field.dart';
 export 'src/widgets/sarthi_form_scaffold.dart';
