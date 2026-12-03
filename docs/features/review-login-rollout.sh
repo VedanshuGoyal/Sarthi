@@ -110,9 +110,19 @@ REMOTE
 
 # --- 3. settings ----------------------------------------------------------------
 log "sarthi.env: review login for the number ending ${PHONE: -4}"
-ssh vultr bash -s -- "$STAMP" "$PHONE" "$CODE" <<'REMOTE'
+ssh vultr bash -s -- "$STAMP" "$PHONE" "$CODE" "${REVIEW_LOGIN_ACCOUNT_OK:-0}" <<'REMOTE'
 set -euo pipefail
 E=/etc/sarthi/sarthi.env; B="$E.bak-$1"
+# First turn-on for this number: it must not open someone's real account.
+if ! grep -qx "REVIEW_LOGIN_PHONE=$2" "$E"; then
+  n="$(cd /tmp && sudo -u postgres psql -d sarthi -At -c "SELECT count(*) FROM users WHERE phone_e164 = '$2'")"
+  if [ "$n" != 0 ] && [ "$4" != 1 ]; then
+    echo "    $2 already has a customer account; pick another number" >&2
+    echo "    (or REVIEW_LOGIN_ACCOUNT_OK=1 if that account is yours to share)" >&2
+    exit 1
+  fi
+  echo "    customer accounts on this number: $n"
+fi
 cp -p "$E" "$B"
 set_env() {
   if grep -q "^$1=" "$E"; then sed -i "s|^$1=.*|$1=$2|" "$E"; else printf '%s=%s\n' "$1" "$2" >> "$E"; fi
