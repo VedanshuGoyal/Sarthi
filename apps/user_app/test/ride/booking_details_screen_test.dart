@@ -6,11 +6,15 @@ import 'package:user_app/features/ride/data/cars_repository.dart';
 import 'package:user_app/features/ride/domain/car.dart';
 import 'package:user_app/features/ride/domain/car_type.dart';
 import 'package:user_app/features/ride/domain/geo_point.dart';
+import 'package:user_app/features/ride/domain/hire_booking.dart';
+import 'package:user_app/features/ride/domain/pay_as_you_go_booking.dart';
 import 'package:user_app/features/ride/domain/pickup_location.dart';
 import 'package:user_app/features/ride/domain/round_trip_booking.dart';
 import 'package:user_app/features/ride/domain/transmission.dart';
 import 'package:user_app/features/ride/ride_providers.dart';
 import 'package:user_app/features/ride/view/booking_details_screen.dart';
+import 'package:user_app/features/ride/view/widgets/fare_summary.dart';
+import 'package:user_app/features/ride/view/widgets/hours_selector.dart';
 import 'package:user_app/features/ride/view_model/booking_details_view_model.dart';
 import 'package:user_app/features/ride/view_model/saved_cars_view_model.dart';
 import 'package:user_app/features/ride/view_model/trip_start_view_model.dart';
@@ -53,9 +57,17 @@ Override _savedCars({List<Car> cars = const [_sedan, _luxury]}) =>
           SavedCarsViewModel(repository: CarsRepository(), initialCars: cars),
     );
 
+/// [onOk] hears a confirmed by-the-hour booking, [onPayAsYouGo] a
+/// pay-as-you-go one; with neither, confirming pops the screen.
+///
+/// [viewModel] replaces the form's view model. A test that reads an hourly
+/// fare passes one with a fixed start and clock: the default start follows
+/// the real clock, and in the evening the after-10pm charge changes the fare.
 Future<void> _pump(
   WidgetTester tester, {
   ValueChanged<RoundTripBooking>? onOk,
+  ValueChanged<PayAsYouGoBooking>? onPayAsYouGo,
+  BookingDetailsViewModel Function()? viewModel,
 }) {
   // A tall surface so the whole scrolling form is laid out at once, letting the
   // test read and tap any section without scrolling.
@@ -65,13 +77,23 @@ Future<void> _pump(
 
   return tester.pumpWidget(
     ProviderScope(
-      overrides: [_savedCars(), _gpsPickup()],
+      overrides: [
+        _savedCars(),
+        _gpsPickup(),
+        if (viewModel != null)
+          bookingDetailsViewModelProvider.overrideWith((ref) => viewModel()),
+      ],
       child: MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: BookingDetailsScreen(
-          onConfirmed: onOk == null ? null : (_, booking) => onOk(booking),
+          onConfirmed: onOk == null && onPayAsYouGo == null
+              ? null
+              : (_, hire) => switch (hire) {
+                  HourlyHire(:final booking) => onOk?.call(booking),
+                  PayAsYouGoHire(:final booking) => onPayAsYouGo?.call(booking),
+                },
         ),
       ),
     ),
@@ -339,5 +361,218 @@ void main() {
     await tester.pumpAndSettle();
     expect(received!.pickup.address, 'Khan Market, New Delhi');
     expect(received!.car, _sedan);
+  });
+
+  group('pay as you go', () {
+    Future<void> pickCar(WidgetTester tester, String car) async {
+      await tester.tap(find.text('Select your car'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(car).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> switchTo(WidgetTester tester, String mode) async {
+      await tester.tap(find.widgetWithText(ChoiceChip, mode));
+      await tester.pumpAndSettle();
+    }
+
+    bool selected(WidgetTester tester, String mode) => tester
+        .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, mode))
+        .selected;
+
+    testWidgets('the switch hides the hours picker and shows the rate', (
+      tester,
+    ) async {
+      // A fixed midday start keeps the hourly fare clear of the after-10pm
+      // charge, whatever time the test runs at.
+      await _pump(
+        tester,
+        viewModel: () => BookingDetailsViewModel(
+          initialScheduledAt: DateTime(2026, 7, 18, 12),
+          clock: () => DateTime(2026, 7, 18, 9),
+        ),
+      );
+
+      // By the hour is the default, and reads as it always has.
+      expect(selected(tester, 'By the hour'), isTrue);
+      expect(selected(tester, 'Pay as you go'), isFalse);
+      expect(find.byType(HoursSelector), findsOneWidget);
+      expect(find.byType(FareSummary), findsOneWidget);
+      expect(find.text('Hire a driver by the hour.'), findsOneWidget);
+      expect(find.textContaining('₹240'), findsOneWidget);
+      expect(find.textContaining('first 15 minutes'), findsNothing);
+      expect(find.text('From ₹60'), findsNothing);
+
+      await switchTo(tester, 'Pay as you go');
+
+      expect(selected(tester, 'Pay as you go'), isTrue);
+      expect(selected(tester, 'By the hour'), isFalse);
+      expect(find.byType(HoursSelector), findsNothing);
+      expect(find.text('Hire a driver by the hour.'), findsNothing);
+      // The standard rate until a car is picked.
+      expect(
+        find.text('₹60 for the first 15 minutes, then ₹2 a minute'),
+        findsOneWidget,
+      );
+      // The night charge isn't in that rate: it's spelled out beside it.
+      expect(
+        find.text(
+          'After 10 PM a night charge is added: ₹50, plus ₹24 for each '
+          'hour or part of one.',
+        ),
+        findsOneWidget,
+      );
+      // The bottom bar: the minimum and the per-minute rate, not the hourly
+      // estimate.
+      expect(find.byType(FareSummary), findsNothing);
+      expect(find.text('From ₹60'), findsOneWidget);
+      expect(find.text('₹2/min after 15 min'), findsOneWidget);
+      expect(find.textContaining('₹240'), findsNothing);
+      // The same hint and the same gate on the button.
+      expect(find.text('Choose your car to continue.'), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
+      );
+
+      // A luxury car is ₹3 a minute.
+      await pickCar(tester, 'DL53LX9000 · Luxury · Automatic');
+      expect(
+        find.text('₹60 for the first 15 minutes, then ₹3 a minute'),
+        findsOneWidget,
+      );
+      expect(find.text('From ₹60'), findsOneWidget);
+      expect(find.text('₹3/min after 15 min'), findsOneWidget);
+      expect(find.text('Choose your car to continue.'), findsNothing);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNotNull,
+      );
+
+      // Back to by the hour: the picker and its estimate return, at the
+      // hours left there (330 for 2 h in the luxury car).
+      await switchTo(tester, 'By the hour');
+      expect(find.byType(HoursSelector), findsOneWidget);
+      expect(find.byType(FareSummary), findsOneWidget);
+      expect(find.textContaining('first 15 minutes'), findsNothing);
+      expect(find.text('From ₹60'), findsNothing);
+    });
+
+    testWidgets('a start that is too soon is refused with the same hint', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 2600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            _savedCars(),
+            _gpsPickup(),
+            bookingDetailsViewModelProvider.overrideWith(
+              (ref) => BookingDetailsViewModel(
+                initialMode: HireMode.payAsYouGo,
+                initialCar: _sedan,
+                initialScheduledAt: DateTime(2026, 7, 18, 6, 30),
+                clock: () => DateTime(2026, 7, 18, 6),
+              ),
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: BookingDetailsScreen(),
+          ),
+        ),
+      );
+
+      expect(find.text('From ₹60'), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(const Locale('en')).scheduleTooSoon),
+        findsOneWidget,
+      );
+      final confirm = tester.widget<SarthiPrimaryButton>(
+        find.widgetWithText(SarthiPrimaryButton, 'Confirm booking'),
+      );
+      expect(confirm.onPressed, isNull);
+    });
+
+    testWidgets('confirm returns a pay-as-you-go booking', (tester) async {
+      PayAsYouGoBooking? received;
+      RoundTripBooking? hourly;
+      await _pump(
+        tester,
+        onOk: (b) => hourly = b,
+        onPayAsYouGo: (b) => received = b,
+      );
+
+      await switchTo(tester, 'Pay as you go');
+      await pickCar(tester, 'DL01AB1234 · Sedan · Manual');
+      await tester.tap(
+        find.widgetWithText(SarthiPrimaryButton, 'Confirm booking'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(hourly, isNull);
+      expect(received, isNotNull);
+      expect(received!.pickup.address, 'Connaught Place, New Delhi');
+      expect(received!.car, _sedan);
+      expect(received!.scheduledAt.isAfter(DateTime.now()), isTrue);
+      expect(received!.tariff.minFare, 60);
+      expect(received!.tariff.includedMinutes, 15);
+      expect(received!.tariff.perMinute, 2);
+      final json = received!.toJson();
+      expect(json['minFarePaise'], 6000);
+      expect(json['perMinutePaise'], 200);
+      expect(json.containsKey('hours'), isFalse);
+      expect(json.containsKey('fare'), isFalse);
+    });
+
+    testWidgets('by default, confirming pops the page with the booking', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 2600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      HireBooking? popped;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [_savedCars(), _gpsPickup()],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async {
+                  popped = await Navigator.of(context).push<HireBooking>(
+                    MaterialPageRoute(
+                      builder: (_) => const BookingDetailsScreen(),
+                    ),
+                  );
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await switchTo(tester, 'Pay as you go');
+      await pickCar(tester, 'DL53LX9000 · Luxury · Automatic');
+      await tester.tap(
+        find.widgetWithText(SarthiPrimaryButton, 'Confirm booking'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BookingDetailsScreen), findsNothing);
+      expect(popped, isA<PayAsYouGoHire>());
+      final booking = (popped! as PayAsYouGoHire).booking;
+      expect(booking.car, _luxury);
+      expect(booking.toJson()['perMinutePaise'], 300);
+    });
   });
 }

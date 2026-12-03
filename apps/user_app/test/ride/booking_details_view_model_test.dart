@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:user_app/features/ride/domain/car.dart';
 import 'package:user_app/features/ride/domain/car_type.dart';
 import 'package:user_app/features/ride/domain/geo_point.dart';
+import 'package:user_app/features/ride/domain/hire_booking.dart';
 import 'package:user_app/features/ride/domain/pickup_location.dart';
 import 'package:user_app/features/ride/domain/transmission.dart';
 import 'package:user_app/features/ride/view_model/booking_details_view_model.dart';
@@ -198,6 +199,134 @@ void main() {
 
       vm.setScheduledAt(DateTime(2026, 7, 18, 6, 45));
       check(vm.canConfirm).isTrue();
+    });
+  });
+
+  group('BookingDetailsViewModel, pay as you go', () {
+    final noon = DateTime(2026, 7, 18, 12);
+
+    // "Now" for the seeded July starts: 06:00 that morning.
+    DateTime julyMorning() => DateTime(2026, 7, 18, 6);
+
+    test('starts by the hour; switching mode notifies only on a change', () {
+      final vm = BookingDetailsViewModel();
+      check(vm.mode).equals(HireMode.byTheHour);
+      check(vm.isPayAsYouGo).isFalse();
+
+      var notifications = 0;
+      vm.addListener(() => notifications++);
+
+      vm.setMode(HireMode.payAsYouGo);
+      check(vm.mode).equals(HireMode.payAsYouGo);
+      check(vm.isPayAsYouGo).isTrue();
+      check(notifications).equals(1);
+
+      vm.setMode(HireMode.payAsYouGo); // already there: no-op
+      check(notifications).equals(1);
+
+      vm.setMode(HireMode.byTheHour);
+      check(vm.mode).equals(HireMode.byTheHour);
+      check(notifications).equals(2);
+
+      check(
+        BookingDetailsViewModel(initialMode: HireMode.payAsYouGo).mode,
+      ).equals(HireMode.payAsYouGo);
+    });
+
+    test('the rate shown is the standard one until a car is picked, and ₹3 a '
+        'minute for a luxury car', () {
+      final vm = BookingDetailsViewModel(initialMode: HireMode.payAsYouGo);
+      check(vm.payAsYouGoTariff.minFare).equals(60);
+      check(vm.payAsYouGoTariff.includedMinutes).equals(15);
+      check(vm.payAsYouGoTariff.perMinute).equals(2);
+
+      vm.selectCar(_luxury);
+      check(vm.payAsYouGoTariff.minFare).equals(60);
+      check(vm.payAsYouGoTariff.perMinute).equals(3);
+
+      vm.selectCar(_suv);
+      check(vm.payAsYouGoTariff.perMinute).equals(2);
+    });
+
+    test('payAsYouGoFrom(pickup) is null until a car is picked and the start '
+        "isn't too soon", () {
+      final vm = BookingDetailsViewModel(
+        initialMode: HireMode.payAsYouGo,
+        initialScheduledAt: DateTime(2026, 7, 18, 6, 30),
+        clock: julyMorning, // 06:00
+      );
+      // No car yet.
+      check(vm.payAsYouGoFrom(_pickup)).isNull();
+      check(vm.hireFrom(_pickup)).isNull();
+
+      // A car, but the start is under 45 minutes away.
+      vm.selectCar(_luxury);
+      check(vm.isTooSoon).isTrue();
+      check(vm.payAsYouGoFrom(_pickup)).isNull();
+      check(vm.hireFrom(_pickup)).isNull();
+
+      vm.setScheduledAt(noon);
+      final booking = vm.payAsYouGoFrom(_pickup);
+      check(booking).isNotNull();
+      check(booking!.pickup).equals(_pickup);
+      check(booking.car).equals(_luxury);
+      check(booking.scheduledAt).equals(noon);
+      // The rate the page showed for that car.
+      check(booking.tariff.minFare).equals(60);
+      check(booking.tariff.includedMinutes).equals(15);
+      check(booking.tariff.perMinute).equals(3);
+      final json = booking.toJson();
+      check(json['perMinutePaise']).equals(300);
+      check(json.keys).not((keys) => keys.contains('hours'));
+      check(json.keys).not((keys) => keys.contains('fare'));
+    });
+
+    test('the confirm button books whichever mode is selected', () {
+      final vm = BookingDetailsViewModel(
+        initialHours: 3,
+        initialScheduledAt: noon,
+        initialCar: _sedan,
+        clock: julyMorning,
+      );
+      check(
+        vm.hireFrom(_pickup),
+      ).isA<HourlyHire>().has((h) => h.booking.hours, 'hours').equals(3);
+
+      vm.setMode(HireMode.payAsYouGo);
+      check(vm.hireFrom(_pickup))
+          .isA<PayAsYouGoHire>()
+          .has((h) => h.booking.tariff.perMinute, 'perMinute')
+          .equals(2);
+    });
+
+    test('the by-the-hour booking is unchanged by the switch', () {
+      final vm = BookingDetailsViewModel(
+        initialHours: 3,
+        initialScheduledAt: DateTime(2026, 7, 18, 20), // 8pm–11pm
+        initialCar: _luxury,
+        clock: julyMorning,
+      );
+      Map<String, dynamic> hourly() => vm.bookingFrom(_pickup)!.toJson();
+      final before = hourly();
+      check(before['hours']).equals(3);
+      // 330 + 110 at the luxury rate, plus 50 + 24 for the hour past 10pm.
+      check(before['fare']).equals(514);
+      check(vm.fare).equals(514);
+
+      // While pay as you go is selected the hourly choices are kept as they
+      // were…
+      vm.setMode(HireMode.payAsYouGo);
+      check(vm.hours).equals(3);
+      check(vm.fare).equals(514);
+      check(hourly()).deepEquals(before);
+
+      // …and switching back books exactly what it would have.
+      vm.setMode(HireMode.byTheHour);
+      check(hourly()).deepEquals(before);
+      check(vm.hireFrom(_pickup))
+          .isA<HourlyHire>()
+          .has((h) => h.booking.toJson(), 'toJson')
+          .deepEquals(before);
     });
   });
 }

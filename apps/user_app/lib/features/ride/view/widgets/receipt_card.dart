@@ -11,7 +11,8 @@ import 'ride_format.dart';
 /// ever disputed, and when. A ride cancelled at the pickup reads as its
 /// cancellation fee, and a trip charged for the time actually used (ended
 /// early, or run past its booked time) as that charge beside the booked
-/// fare.
+/// fare. A pay-as-you-go trip lists what its minutes came to under the
+/// fare: the first minutes, the extra time, and the night charge if any.
 ///
 /// A payment that also paid the customer's other bookings (what they owed
 /// on earlier rides) says so under the heading — "Paid ₹690 together with
@@ -65,6 +66,9 @@ class ReceiptCard extends StatelessWidget {
         if (breakdown.nightPaise > 0)
           (l10n.receiptNightSurcharge, '₹${breakdown.nightRupees}', null),
       ],
+      // A pay-as-you-go trip's fare, line by line.
+      for (final (label, amount) in RideFormat.meterLines(b))
+        (label, amount, null),
       if (together != null && payment != null) ...[
         for (final line in b.paidTogetherWith)
           (line.labelIn(l10n), RideFormat.rupees(line.amountPaise), null),

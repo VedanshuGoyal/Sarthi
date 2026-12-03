@@ -1,7 +1,8 @@
 // The ride screen in Hindi on narrow phones, for every trip type and every
 // stage — the receipt with a payment that paid other rides too, the Pay
 // button with dues carried from another ride, the cancellation fee, the
-// end-trip dialog — failing on any layout exception.
+// end-trip dialog, a pay-as-you-go trip's rate, running meter and fare
+// lines — failing on any layout exception.
 
 import 'package:checks/checks.dart';
 import 'package:flutter/material.dart';
@@ -99,6 +100,47 @@ Map<String, dynamic> _ride({
                 'departBy': '2030-10-26T0${6 + i}:00:00Z',
               },
           ],
+  };
+}
+
+/// [payAsYouGoJson] with the same long-named driver and long pickup.
+Map<String, dynamic> _metered({
+  String status = 'accepted',
+  String? otp,
+  String? startedAt,
+  String? completedAt,
+  String? paymentStatus,
+  Map<String, dynamic>? payment,
+  int? carriedPaise,
+  int perMinutePaise = 300,
+  int? minutes,
+  int nightPaise = 0,
+}) {
+  final json = payAsYouGoJson(
+    status: status,
+    otp: otp,
+    startedAt: startedAt,
+    completedAt: completedAt,
+    paymentStatus: paymentStatus,
+    payment: payment,
+    carriedPaise: carriedPaise,
+    perMinutePaise: perMinutePaise,
+    minutes: minutes,
+    nightPaise: nightPaise,
+  );
+  return {
+    ...json,
+    'pickup': {
+      'address':
+          'Tower B, DLF Magnolias, Golf Course Road, Sector 42, Gurugram, '
+          'Haryana 122002',
+      'lat': 28.6315,
+      'lng': 77.2167,
+    },
+    'driver': {
+      ...json['driver'] as Map<String, dynamic>,
+      'name': 'Rameshwar Prasad Chaurasia',
+    },
   };
 }
 
@@ -356,6 +398,126 @@ void main() {
           checkHindiFits(tester);
           check(find.text(hi.receiptFareForTimeUsed).evaluate()).isNotEmpty();
         }
+      });
+
+      testWidgets('pay as you go: booked, with dues carried, and on the '
+          'trip with its meter running', (tester) async {
+        await pumpRide(
+          tester,
+          FakeBookingServer([_metered(otp: '4821', carriedPaise: 5000)]),
+          width: width,
+        );
+        checkHindiFits(tester);
+        check(
+          find.text(hi.fmtMeterRate('₹60', '₹3', 15)).evaluate(),
+        ).isNotEmpty();
+        check(find.text(hi.rideDetailsInfoBookedFor).evaluate()).isEmpty();
+        check(find.text(hi.rideDetailsInfoEstDuration).evaluate()).isEmpty();
+
+        // Just under 21 hours on the road: a five-digit amount so far.
+        final started = DateTime.now().toUtc().subtract(
+          const Duration(hours: 20, minutes: 47, seconds: 20),
+        );
+        await pumpRide(
+          tester,
+          FakeBookingServer([
+            _metered(
+              status: 'in_progress',
+              startedAt: started.toIso8601String(),
+            ),
+          ])..location = _fix(5000),
+          width: width,
+        );
+        checkHindiFits(tester);
+        // ₹60 + 1232 × ₹3.
+        check(
+          find.text(hi.rideDetailsMeterSoFar(1247, '₹3756')).evaluate(),
+        ).isNotEmpty();
+        check(find.text(hi.fmtPastBookedTime).evaluate()).isEmpty();
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('pay as you go: the end-trip dialog', (tester) async {
+        await pumpRide(
+          tester,
+          FakeBookingServer([
+            _metered(
+              status: 'in_progress',
+              startedAt: DateTime.now()
+                  .toUtc()
+                  .subtract(const Duration(minutes: 20))
+                  .toIso8601String(),
+            ),
+          ]),
+          width: width,
+          settle: false,
+        );
+        final end = find.text(hi.endTripNow);
+        await tester.ensureVisible(end);
+        await tester.pump();
+        await tester.tap(end);
+        await tester.pump(const Duration(milliseconds: 400));
+        check(find.byType(EndTripDialog).evaluate()).isNotEmpty();
+        checkHindiFits(tester);
+        check(
+          find.text(hi.endTripPayAsYouGo('₹60', 15, '₹3')).evaluate(),
+        ).isNotEmpty();
+        check(find.text(hi.endTripByTheHour).evaluate()).isEmpty();
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('pay as you go: completed and due with its fare lines, '
+          'and paid with them on the receipt', (tester) async {
+        // 20 h 47 min in a luxury car, into the night.
+        Map<String, dynamic> done(String paymentStatus) => _metered(
+          status: 'completed',
+          startedAt: '2030-10-26T05:02:00Z',
+          completedAt: '2030-10-27T01:49:50Z',
+          minutes: 1247,
+          nightPaise: 14600,
+          paymentStatus: paymentStatus,
+          carriedPaise: paymentStatus == 'due' ? 12000 : null,
+          payment: paymentStatus == 'paid'
+              ? {
+                  'mode': 'UPI_INTENT',
+                  'utr': '412345678901',
+                  'merchantOrderId':
+                      'MOJUD_9f1c2a7b3d4e5f60718293a4b5c6d7e8_m3k9x2',
+                  'paidAt': '2030-10-27T02:00:00Z',
+                }
+              : null,
+        );
+        final lines = [
+          hi.receiptMeterIncluded(15),
+          hi.receiptMeterExtraTime(1232, '₹3'),
+          hi.receiptNightCharge,
+        ];
+
+        await pumpRide(
+          tester,
+          FakeBookingServer([done('due')]),
+          width: width,
+          settle: false,
+        );
+        checkHindiFits(tester);
+        // ₹60 + ₹3696 + ₹146, plus ₹120 carried.
+        check(
+          find.text(hi.rideDetailsPayByUpi('₹4022')).evaluate(),
+        ).isNotEmpty();
+        for (final line in lines) {
+          check(because: line, find.text(line).evaluate()).isNotEmpty();
+        }
+
+        await pumpRide(tester, FakeBookingServer([done('paid')]), width: width);
+        checkHindiFits(tester);
+        final receipt = find.byType(ReceiptCard);
+        for (final line in lines) {
+          check(
+            because: line,
+            find.descendant(of: receipt, matching: find.text(line)).evaluate(),
+          ).isNotEmpty();
+        }
+        check(find.text(hi.receiptFareForTimeUsed).evaluate()).isEmpty();
       });
 
       testWidgets('cancelled with the ₹50 fee due, paid, and as a no-show', (

@@ -27,7 +27,10 @@ import 'widgets/start_code_panel.dart';
 /// reaches the pickup), end it early while it's on, pay for it — or for its
 /// cancellation fee — by UPI, and rate it once it's done. Calm notes say
 /// when a trip is past its booked time, and when money owed on earlier rides
-/// will be added to this one's payment.
+/// will be added to this one's payment. A pay-as-you-go trip has no booked
+/// time: while it's on, a note says the minutes and the amount so far, and
+/// once it's done the trip details (then the receipt) list what the fare
+/// is made of.
 ///
 /// State lives in [rideDetailsViewModelProvider] for [bookingId]; this view
 /// renders it and tells the view model when it's visible, so the driver's
@@ -162,6 +165,14 @@ class _RideDetailsScreenState extends ConsumerState<RideDetailsScreen> {
       _StatusHeader(booking: booking),
       if (vm.isPastBookedTime)
         RideNote(text: RideFormat.pastBookedTime, icon: Icons.schedule_rounded),
+      if ((vm.meterMinutesSoFar, vm.meterSoFarPaise) case (
+        final minutes?,
+        final paise?,
+      ))
+        RideNote(
+          text: RideFormat.meterSoFar(minutes: minutes, paise: paise),
+          icon: Icons.timer_outlined,
+        ),
       if (vm.isTracking)
         _TrackingCard(
           line: vm.trackingLine,
@@ -686,7 +697,9 @@ class _RouteRow extends StatelessWidget {
   }
 }
 
-/// What was booked: the kind of trip, when, for how long, the car, the fare.
+/// What was booked: the kind of trip, when, for how long, the car, the fare
+/// — a pay-as-you-go trip's rate until it ends, and, until its receipt
+/// shows them, the lines its fare is made of.
 class _TripInfoCard extends StatelessWidget {
   const _TripInfoCard({required this.booking});
 
@@ -711,6 +724,8 @@ class _TripInfoCard extends StatelessWidget {
               ),
       if (car != null) (l10n.rideDetailsInfoCar, car),
       (fare, RideFormat.fare(b)),
+      if (b.paymentStatus != RidePaymentStatus.paid)
+        ...RideFormat.meterLines(b),
       if (b.bookedFarePaise case final booked? when b.chargedByTime)
         (l10n.rideBookedFare, RideFormat.rupees(booked)),
       if (b.hasCancellationFee)

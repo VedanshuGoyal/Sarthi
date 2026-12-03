@@ -290,6 +290,12 @@ abstract class AppLocalizations {
   /// **'You\'re past your booked time. Extra time is charged by the hour.'**
   String get fmtPastBookedTime;
 
+  /// A pay-as-you-go trip's rate, shown where a fare would be until the trip ends, e.g. From ₹60 · ₹2/min after 15 min. minFare covers the first minutes minutes; amounts are like ₹60.
+  ///
+  /// In en, this message translates to:
+  /// **'From {minFare} · {perMinute}/min after {minutes} min'**
+  String fmtMeterRate(String minFare, String perMinute, int minutes);
+
   /// On an upcoming ride while the customer still owes for earlier rides. rides is 'one' when it's all one earlier ride, else 'other'.
   ///
   /// In en, this message translates to:
@@ -367,6 +373,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Multi-Stop'**
   String get tripTypeMultiStop;
+
+  /// A trip type on ride cards and the ride screen: a driver with no hours booked, charged by the minute. On the Round Trip page the same choice is the switch option hireModePayAsYouGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay as you go'**
+  String get tripTypePayAsYouGo;
 
   /// Ride status pill: booked, no driver has taken it yet.
   ///
@@ -1154,6 +1166,12 @@ abstract class AppLocalizations {
   /// **'Your One-Way Trip wasn\'t booked. {reason}'**
   String homeNotBookedOneWay(String reason);
 
+  /// Snackbar when a pay-as-you-go booking failed. reason is the server's or the app's explanation, as sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pay-as-you-go trip wasn\'t booked. {reason}'**
+  String homeNotBookedPayAsYouGo(String reason);
+
   /// Snackbar once a Round Trip is booked. car is the car's registration number, e.g. DL01AB1234.
   ///
   /// In en, this message translates to:
@@ -1171,6 +1189,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One-Way Trip booked: ~{minutes} min, in your {car} to {destination}.'**
   String homeBookedOneWay(int minutes, String car, String destination);
+
+  /// Snackbar once a pay-as-you-go trip is booked. car is the car's registration number, e.g. DL01AB1234.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay as you go booked, in your {car}.'**
+  String homeBookedPayAsYouGo(String car);
 
   /// Trip type card on Home: pickup to one destination.
   ///
@@ -1352,6 +1376,18 @@ abstract class AppLocalizations {
   /// **'for {hours, plural, =1{1 hour} other{{hours} hours}}'**
   String fareSummaryForHours(int hours);
 
+  /// The fare readout above the Confirm button while Pay as you go is selected (under the label hireModePayAsYouGo): the minimum fare, e.g. From ₹60.
+  ///
+  /// In en, this message translates to:
+  /// **'From {amount}'**
+  String payAsYouGoFrom(String amount);
+
+  /// Beside payAsYouGoFrom: the charge for each minute once the first minutes minutes are used, e.g. ₹2/min after 15 min.
+  ///
+  /// In en, this message translates to:
+  /// **'{perMinute}/min after {minutes} min'**
+  String payAsYouGoPerMinuteAfter(String perMinute, int minutes);
+
   /// App bar title of the Round Trip booking page.
   ///
   /// In en, this message translates to:
@@ -1369,6 +1405,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hire a driver by the hour.'**
   String get roundTripHowLongSubtitle;
+
+  /// Option of the two-way switch in the Round Trip page's How long? section: book a set number of hours. The other option is hireModePayAsYouGo. Keep both short: they sit side by side on a phone.
+  ///
+  /// In en, this message translates to:
+  /// **'By the hour'**
+  String get hireModeByTheHour;
+
+  /// The other option of the Round Trip page's two-way switch (beside hireModeByTheHour), and the label of the fare readout above the Confirm button while it's selected: no hours booked, charged by the minute. The trip itself is then named tripTypePayAsYouGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay as you go'**
+  String get hireModePayAsYouGo;
+
+  /// Under roundTripHowLong while Pay as you go is selected, in place of roundTripHowLongSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No hours to book. Pay for the time you use.'**
+  String get payAsYouGoSubtitle;
+
+  /// The pay-as-you-go rate in the Round Trip page's How long? section, e.g. ₹60 for the first 15 minutes, then ₹2 a minute. Amounts are like ₹60.
+  ///
+  /// In en, this message translates to:
+  /// **'{minFare} for the first {minutes} minutes, then {perMinute} a minute'**
+  String payAsYouGoRate(String minFare, int minutes, String perMinute);
+
+  /// Under the pay-as-you-go rate in the Round Trip page's How long? section: the late-night charge, which the rate above leaves out. Amounts are like ₹50.
+  ///
+  /// In en, this message translates to:
+  /// **'After 10 PM a night charge is added: {flat}, plus {hourly} for each hour or part of one.'**
+  String payAsYouGoNightNote(String flat, String hourly);
 
   /// Round Trip section heading: start date and time.
   ///
@@ -2012,6 +2078,12 @@ abstract class AppLocalizations {
   /// **'Started {when}'**
   String rideDetailsStartedWhen(String when);
 
+  /// Note on the ride screen while a pay-as-you-go trip is on: the whole minutes it has run and roughly what they come to. amount is like ₹124.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min so far, about {amount}. Any night charge is added when the trip ends.'**
+  String rideDetailsMeterSoFar(int minutes, String amount);
+
   /// Headline of a trip the customer ended before its booked end.
   ///
   /// In en, this message translates to:
@@ -2414,6 +2486,24 @@ abstract class AppLocalizations {
   /// **'Night surcharge'**
   String get receiptNightSurcharge;
 
+  /// Fare line of a finished pay-as-you-go trip: the minimum fare, which covers the first minutes minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'First {minutes} min'**
+  String receiptMeterIncluded(int minutes);
+
+  /// Fare line of a finished pay-as-you-go trip: the minutes past the included ones and the charge for each, e.g. Extra time (32 min × ₹2).
+  ///
+  /// In en, this message translates to:
+  /// **'Extra time ({minutes} min × {perMinute})'**
+  String receiptMeterExtraTime(int minutes, String perMinute);
+
+  /// Fare line of a finished pay-as-you-go trip that ran into the night (after 10 PM); left out when there's none.
+  ///
+  /// In en, this message translates to:
+  /// **'Night charge'**
+  String get receiptNightCharge;
+
   /// Receipt row: what the whole payment came to, when it also paid other rides.
   ///
   /// In en, this message translates to:
@@ -2461,6 +2551,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you\'re past your booked time, the extra hours are charged too, after a {minutes}-minute grace.'**
   String endTripOvertime(int minutes);
+
+  /// End-trip dialog of a pay-as-you-go trip, in place of endTripByTheHour and endTripOvertime: what ending now costs. Amounts are like ₹60.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {minFare} for the first {minutes} minutes, then {perMinute} for each minute after.'**
+  String endTripPayAsYouGo(String minFare, int minutes, String perMinute);
 
   /// End-trip dialog: don't end the trip.
   ///
@@ -2641,6 +2737,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 stop} other{{count} stops}}'**
   String rideCardStopCount(int count);
+
+  /// On a ride card while a pay-as-you-go trip is on: the whole minutes it has run and roughly what they come to. amount is like ₹124.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min so far · about {amount}'**
+  String rideCardMeterSoFar(int minutes, String amount);
 
   /// On a completed ride's card when the driver's name isn't known, beside the fare.
   ///

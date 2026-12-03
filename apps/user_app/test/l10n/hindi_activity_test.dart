@@ -226,6 +226,98 @@ void main() {
         checkHindiFits(tester);
       });
 
+      testWidgets('Activity with pay-as-you-go rides: finding a driver, '
+          'booked, on the trip, and done', (tester) async {
+        Map<String, dynamic> metered(Map<String, dynamic> json) => {
+          ...json,
+          'pickup': {
+            'address':
+                'DLF Cyber Hub, DLF Cyber City, DLF Phase 2, Sector 24, '
+                'Gurugram, Haryana 122002',
+            'lat': 28.4950,
+            'lng': 77.0895,
+          },
+          if (json['driver'] case final Map<String, dynamic> driver)
+            'driver': {...driver, 'name': _longName},
+        };
+        final hi = lookupAppLocalizations(const Locale('hi'));
+        await pump(
+          tester,
+          const ActivityPanel(),
+          width: width,
+          height: 4800,
+          server: FakeBookingServer([
+            metered(
+              payAsYouGoJson(id: 'm1', status: 'requested', withDriver: false),
+            ),
+            metered(
+              payAsYouGoJson(
+                id: 'm2',
+                otp: '4821',
+                perMinutePaise: 300,
+                carriedPaise: 123400,
+              ),
+            ),
+            // Just under 21 hours on the road.
+            metered(
+              payAsYouGoJson(
+                id: 'm3',
+                status: 'in_progress',
+                perMinutePaise: 300,
+                startedAt: DateTime.now()
+                    .toUtc()
+                    .subtract(
+                      const Duration(hours: 20, minutes: 47, seconds: 20),
+                    )
+                    .toIso8601String(),
+              ),
+            ),
+            metered(
+              payAsYouGoJson(
+                id: 'm4',
+                status: 'completed',
+                perMinutePaise: 300,
+                minutes: 1247,
+                nightPaise: 14600,
+                paymentStatus: 'due',
+                carriedPaise: 5000,
+                completedAt: '2030-10-27T01:49:50Z',
+              ),
+            ),
+            metered(
+              payAsYouGoJson(
+                id: 'm5',
+                status: 'completed',
+                minutes: 9,
+                paymentStatus: 'paid',
+                completedAt: '2030-10-26T05:11:00Z',
+              ),
+            ),
+          ]),
+        );
+        check(find.byType(MyRideCard).evaluate().length).equals(3);
+        checkHindiFits(tester);
+        check(find.text(hi.tripTypePayAsYouGo).evaluate().length).equals(3);
+        check(
+          find.text(hi.fmtMeterRate('₹60', '₹2', 15)).evaluate(),
+        ).isNotEmpty();
+        check(
+          find.text(hi.fmtMeterRate('₹60', '₹3', 15)).evaluate(),
+        ).isNotEmpty();
+        check(
+          find.text(hi.rideCardMeterSoFar(1247, '₹3756')).evaluate(),
+        ).isNotEmpty();
+
+        await openTab(tester, 1);
+        check(find.byType(MyRideCard).evaluate().length).equals(2);
+        checkHindiFits(tester);
+        check(find.text('₹3902').evaluate()).isNotEmpty();
+        check(find.text('₹60').evaluate()).isNotEmpty();
+        // Finished: a fare, not a rate or a running meter.
+        check(find.textContaining('/मिनट').evaluate()).isEmpty();
+        check(find.textContaining('अब तक').evaluate()).isEmpty();
+      });
+
       testWidgets('Activity with no rides, and when loading fails', (
         tester,
       ) async {

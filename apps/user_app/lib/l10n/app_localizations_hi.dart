@@ -169,6 +169,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'बुक किया समय पूरा हो गया। ज़्यादा समय का पैसा घंटे के हिसाब से लगेगा।';
 
   @override
+  String fmtMeterRate(String minFare, String perMinute, int minutes) {
+    return '$minFare से शुरू · $minutes मिनट के बाद $perMinute/मिनट';
+  }
+
+  @override
   String fmtCarriedNote(String amount, String rides) {
     String _temp0 = intl.Intl.selectLogic(rides, {
       'one': 'पिछली राइड',
@@ -256,6 +261,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tripTypeMultiStop => 'मल्टी-स्टॉप';
+
+  @override
+  String get tripTypePayAsYouGo => 'जितना समय, उतना किराया';
 
   @override
   String get bookingStatusRequested => 'ड्राइवर ढूँढ रहे हैं';
@@ -694,6 +702,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String homeNotBookedPayAsYouGo(String reason) {
+    return 'आपकी ट्रिप बुक नहीं हुई। $reason';
+  }
+
+  @override
   String homeBookedRoundTrip(int hours, String car) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,
@@ -712,6 +725,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String homeBookedOneWay(int minutes, String car, String destination) {
     return 'वन-वे ट्रिप बुक हो गई: $destination तक लगभग $minutes मिनट, आपकी कार $car में।';
+  }
+
+  @override
+  String homeBookedPayAsYouGo(String car) {
+    return 'ट्रिप बुक हो गई: जितना समय, उतना किराया, आपकी कार $car में।';
   }
 
   @override
@@ -830,6 +848,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String payAsYouGoFrom(String amount) {
+    return '$amount से शुरू';
+  }
+
+  @override
+  String payAsYouGoPerMinuteAfter(String perMinute, int minutes) {
+    return '$minutes मिनट के बाद $perMinute/मिनट';
+  }
+
+  @override
   String get roundTripTitle => 'ट्रिप की जानकारी';
 
   @override
@@ -838,6 +866,26 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get roundTripHowLongSubtitle =>
       'ड्राइवर को घंटे के हिसाब से बुक करें।';
+
+  @override
+  String get hireModeByTheHour => 'घंटे के हिसाब से';
+
+  @override
+  String get hireModePayAsYouGo => 'मिनट के हिसाब से';
+
+  @override
+  String get payAsYouGoSubtitle =>
+      'घंटे बुक करने की ज़रूरत नहीं। जितना समय लगे, उतना किराया दें।';
+
+  @override
+  String payAsYouGoRate(String minFare, int minutes, String perMinute) {
+    return 'पहले $minutes मिनट के $minFare, उसके बाद $perMinute प्रति मिनट';
+  }
+
+  @override
+  String payAsYouGoNightNote(String flat, String hourly) {
+    return 'रात 10 बजे के बाद रात का चार्ज जुड़ता है: $flat, और हर घंटे या उसके हिस्से के $hourly।';
+  }
 
   @override
   String get roundTripWhen => 'कब?';
@@ -1213,6 +1261,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String rideDetailsMeterSoFar(int minutes, String amount) {
+    return 'अब तक $minutes मिनट, लगभग $amount। रात का चार्ज लगा तो ट्रिप ख़त्म होने पर जुड़ेगा।';
+  }
+
+  @override
   String get rideDetailsTripEndedEarly => 'ट्रिप जल्दी ख़त्म हुई';
 
   @override
@@ -1455,6 +1508,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get receiptNightSurcharge => 'रात का चार्ज';
 
   @override
+  String receiptMeterIncluded(int minutes) {
+    return 'पहले $minutes मिनट';
+  }
+
+  @override
+  String receiptMeterExtraTime(int minutes, String perMinute) {
+    return 'बाद का समय ($minutes मिनट × $perMinute)';
+  }
+
+  @override
+  String get receiptNightCharge => 'रात का चार्ज';
+
+  @override
   String get receiptTotalPaid => 'कुल पेमेंट';
 
   @override
@@ -1479,6 +1545,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String endTripOvertime(int minutes) {
     return 'अगर बुक किया समय निकल चुका है, तो $minutes मिनट की छूट के बाद ज़्यादा घंटों का पैसा भी लगेगा।';
+  }
+
+  @override
+  String endTripPayAsYouGo(String minFare, int minutes, String perMinute) {
+    return 'पहले $minutes मिनट के $minFare लगेंगे, उसके बाद हर मिनट के $perMinute।';
   }
 
   @override
@@ -1583,6 +1654,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String rideCardStopCount(int count) {
     return '$count स्टॉप';
+  }
+
+  @override
+  String rideCardMeterSoFar(int minutes, String amount) {
+    return 'अब तक $minutes मिनट · लगभग $amount';
   }
 
   @override

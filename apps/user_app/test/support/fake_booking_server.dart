@@ -89,6 +89,75 @@ Map<String, dynamic> bookingJson({
   'carriedPaise': ?carriedPaise,
 };
 
+/// One pay-as-you-go `CustomerBooking` as the backend sends it: no hours,
+/// stops, destination or fare parts, an `endsAt` two hours after the start
+/// (planning only) and the `meter` — the rate until the trip ends, then
+/// (with [minutes], the minutes the trip took) the minutes and what they
+/// and the night came to, adding up to `farePaise`.
+Map<String, dynamic> payAsYouGoJson({
+  String id = 'b1',
+  String status = 'accepted',
+  String scheduledAt = '2030-10-26T05:00:00Z',
+  bool withDriver = true,
+  String? otp,
+  String? startedAt,
+  String? completedAt,
+  String? paymentStatus,
+  Map<String, dynamic>? payment,
+  int? carriedPaise,
+  int minFarePaise = 6000,
+  int includedMinutes = 15,
+  int perMinutePaise = 200,
+  int? minutes,
+  int nightPaise = 0,
+}) {
+  final json = bookingJson(
+    id: id,
+    status: status,
+    tripType: 'payAsYouGo',
+    scheduledAt: scheduledAt,
+    withDriver: withDriver,
+    otp: otp,
+    startedAt: startedAt,
+    completedAt: completedAt,
+    paymentStatus: paymentStatus,
+    payment: payment,
+    carriedPaise: carriedPaise,
+    endsAt: DateTime.parse(
+      scheduledAt,
+    ).add(const Duration(hours: 2)).toUtc().toIso8601String(),
+  );
+  for (final key in const [
+    'destination',
+    'stops',
+    'stopCount',
+    'estimatedMinutes',
+  ]) {
+    json.remove(key);
+  }
+  final timePaise = minutes == null
+      ? null
+      : perMinutePaise *
+            (minutes > includedMinutes ? minutes - includedMinutes : 0);
+  return {
+    ...json,
+    'farePaise': timePaise == null
+        ? minFarePaise
+        : minFarePaise + timePaise + nightPaise,
+    'fareEstimated': minutes == null,
+    'meter': {
+      'minFarePaise': minFarePaise,
+      'includedMinutes': includedMinutes,
+      'perMinutePaise': perMinutePaise,
+      if (minutes != null) ...{
+        'minutes': minutes,
+        'timePaise': timePaise,
+        'nightPaise': nightPaise,
+      },
+    },
+  };
+}
+
 /// An in-memory stand-in for the booking endpoints, so repository, view
 /// model and screen tests run the real request/parse code with no network.
 ///
@@ -96,7 +165,8 @@ Map<String, dynamic> bookingJson({
 /// rewrite the stored booking like the server does — a cancel at the pickup
 /// costs the booking's `cancellationFeePaise`, refused (409
 /// `cancellation_fee`) when the app agreed to less, and ending a trip early
-/// charges [endedFarePaise]. A checkout is for the booking's own amount plus
+/// charges [endedFarePaise]. A pay-as-you-go trip ended early is charged by
+/// its meter for [endedMinutes] instead. A checkout is for the booking's own amount plus
 /// its `carriedPaise`, and once a booking that carried dues is paid, every
 /// other due booking is paid too and nothing is carried any more — the
 /// server's carried-dues rule. [location] is the driver fix
@@ -117,6 +187,9 @@ class FakeBookingServer {
 
   /// What ending a trip early charges, in paise.
   int endedFarePaise = 24000;
+
+  /// How many minutes a pay-as-you-go trip had run when it was ended.
+  int endedMinutes = 47;
 
   /// How many payment re-checks it takes for the gateway to report the ride
   /// paid; null never does.
@@ -185,6 +258,27 @@ class FakeBookingServer {
         if (actionError case final error?) return _error(error);
         if (bookings[index]['status'] != 'in_progress') {
           return _error((409, 'cannot_end'));
+        }
+        if (bookings[index]['meter'] case final Map<String, dynamic> meter) {
+          // By the minute: no booked fare to compare with.
+          final extra = endedMinutes - (meter['includedMinutes'] as int);
+          final timePaise =
+              (meter['perMinutePaise'] as int) * (extra > 0 ? extra : 0);
+          bookings[index] = {
+            ...bookings[index],
+            'status': 'completed',
+            'completedAt': '2030-10-26T06:00:00Z',
+            'farePaise': (meter['minFarePaise'] as int) + timePaise,
+            'fareEstimated': false,
+            'paymentStatus': 'due',
+            'meter': {
+              ...meter,
+              'minutes': endedMinutes,
+              'timePaise': timePaise,
+              'nightPaise': 0,
+            },
+          };
+          return _json({'booking': bookings[index]});
         }
         bookings[index] = {
           ...bookings[index],

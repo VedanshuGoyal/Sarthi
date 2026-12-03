@@ -10,6 +10,7 @@ import '../domain/driver_location.dart';
 import '../domain/multi_stop_trip.dart';
 import '../domain/my_booking.dart';
 import '../domain/one_way_trip.dart';
+import '../domain/pay_as_you_go_booking.dart';
 import '../domain/payment_checkout.dart';
 import '../domain/round_trip_booking.dart';
 
@@ -169,6 +170,14 @@ class BookingRepository {
     String? idempotencyKey,
   }) => _submit('roundTrip', booking.toJson(), idempotencyKey);
 
+  /// A driver with no hours booked, charged by the minute at the rate in
+  /// [booking]. The server refuses a rate that isn't its own for the car
+  /// (`fare_mismatch`).
+  Future<void> submitPayAsYouGo(
+    PayAsYouGoBooking booking, {
+    String? idempotencyKey,
+  }) => _submit('payAsYouGo', booking.toJson(), idempotencyKey);
+
   Future<void> submitOneWay(OneWayTrip trip, {String? idempotencyKey}) =>
       _submit('oneWay', trip.toJson(), idempotencyKey);
 
@@ -232,7 +241,9 @@ class BookingRepository {
 
   /// Ends a trip in progress now (`POST /me/bookings/{id}/end`) and returns
   /// it completed: `farePaise` is then the charge for the time used,
-  /// `bookedFarePaise` the fare as booked, and it's due for payment. Throws
+  /// `bookedFarePaise` the fare as booked, and it's due for payment. (A
+  /// pay-as-you-go trip has no booked fare: its `meter` says what the
+  /// minutes came to.) Throws
   /// [BookingActionException] — `cannotEnd` when the trip isn't in progress.
   Future<MyBooking> endTrip(String id) async {
     final reply = await _act('POST', id, 'end');

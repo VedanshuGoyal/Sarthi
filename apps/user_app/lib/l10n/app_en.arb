@@ -218,6 +218,21 @@
   "@fmtPastBookedTime": {
     "description": "Note on the ride screen while a trip is past its booked time."
   },
+  "fmtMeterRate": "From {minFare} · {perMinute}/min after {minutes} min",
+  "@fmtMeterRate": {
+    "description": "A pay-as-you-go trip's rate, shown where a fare would be until the trip ends, e.g. From ₹60 · ₹2/min after 15 min. minFare covers the first minutes minutes; amounts are like ₹60.",
+    "placeholders": {
+      "minFare": {
+        "type": "String"
+      },
+      "perMinute": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "fmtCarriedNote": "{amount} unpaid from {rides, select, one{an earlier ride} other{earlier rides}} will be added when you pay for this trip.",
   "@fmtCarriedNote": {
     "description": "On an upcoming ride while the customer still owes for earlier rides. rides is 'one' when it's all one earlier ride, else 'other'.",
@@ -329,6 +344,10 @@
   "tripTypeMultiStop": "Multi-Stop",
   "@tripTypeMultiStop": {
     "description": "Trip type: a trip with several stops/errands."
+  },
+  "tripTypePayAsYouGo": "Pay as you go",
+  "@tripTypePayAsYouGo": {
+    "description": "A trip type on ride cards and the ride screen: a driver with no hours booked, charged by the minute. On the Round Trip page the same choice is the switch option hireModePayAsYouGo."
   },
   "bookingStatusRequested": "Finding a driver",
   "@bookingStatusRequested": {
@@ -959,6 +978,15 @@
       }
     }
   },
+  "homeNotBookedPayAsYouGo": "Your pay-as-you-go trip wasn't booked. {reason}",
+  "@homeNotBookedPayAsYouGo": {
+    "description": "Snackbar when a pay-as-you-go booking failed. reason is the server's or the app's explanation, as sent.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "homeBookedRoundTrip": "Round Trip booked: {hours, plural, =1{1 hour} other{{hours} hours}}, in your {car}.",
   "@homeBookedRoundTrip": {
     "description": "Snackbar once a Round Trip is booked. car is the car's registration number, e.g. DL01AB1234.",
@@ -994,6 +1022,15 @@
         "type": "String"
       },
       "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBookedPayAsYouGo": "Pay as you go booked, in your {car}.",
+  "@homeBookedPayAsYouGo": {
+    "description": "Snackbar once a pay-as-you-go trip is booked. car is the car's registration number, e.g. DL01AB1234.",
+    "placeholders": {
+      "car": {
         "type": "String"
       }
     }
@@ -1138,6 +1175,27 @@
       }
     }
   },
+  "payAsYouGoFrom": "From {amount}",
+  "@payAsYouGoFrom": {
+    "description": "The fare readout above the Confirm button while Pay as you go is selected (under the label hireModePayAsYouGo): the minimum fare, e.g. From ₹60.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payAsYouGoPerMinuteAfter": "{perMinute}/min after {minutes} min",
+  "@payAsYouGoPerMinuteAfter": {
+    "description": "Beside payAsYouGoFrom: the charge for each minute once the first minutes minutes are used, e.g. ₹2/min after 15 min.",
+    "placeholders": {
+      "perMinute": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "roundTripTitle": "Trip details",
   "@roundTripTitle": {
     "description": "App bar title of the Round Trip booking page."
@@ -1149,6 +1207,45 @@
   "roundTripHowLongSubtitle": "Hire a driver by the hour.",
   "@roundTripHowLongSubtitle": {
     "description": "Under roundTripHowLong."
+  },
+  "hireModeByTheHour": "By the hour",
+  "@hireModeByTheHour": {
+    "description": "Option of the two-way switch in the Round Trip page's How long? section: book a set number of hours. The other option is hireModePayAsYouGo. Keep both short: they sit side by side on a phone."
+  },
+  "hireModePayAsYouGo": "Pay as you go",
+  "@hireModePayAsYouGo": {
+    "description": "The other option of the Round Trip page's two-way switch (beside hireModeByTheHour), and the label of the fare readout above the Confirm button while it's selected: no hours booked, charged by the minute. The trip itself is then named tripTypePayAsYouGo."
+  },
+  "payAsYouGoSubtitle": "No hours to book. Pay for the time you use.",
+  "@payAsYouGoSubtitle": {
+    "description": "Under roundTripHowLong while Pay as you go is selected, in place of roundTripHowLongSubtitle."
+  },
+  "payAsYouGoRate": "{minFare} for the first {minutes} minutes, then {perMinute} a minute",
+  "@payAsYouGoRate": {
+    "description": "The pay-as-you-go rate in the Round Trip page's How long? section, e.g. ₹60 for the first 15 minutes, then ₹2 a minute. Amounts are like ₹60.",
+    "placeholders": {
+      "minFare": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "perMinute": {
+        "type": "String"
+      }
+    }
+  },
+  "payAsYouGoNightNote": "After 10 PM a night charge is added: {flat}, plus {hourly} for each hour or part of one.",
+  "@payAsYouGoNightNote": {
+    "description": "Under the pay-as-you-go rate in the Round Trip page's How long? section: the late-night charge, which the rate above leaves out. Amounts are like ₹50.",
+    "placeholders": {
+      "flat": {
+        "type": "String"
+      },
+      "hourly": {
+        "type": "String"
+      }
+    }
   },
   "roundTripWhen": "When?",
   "@roundTripWhen": {
@@ -1654,6 +1751,18 @@
       }
     }
   },
+  "rideDetailsMeterSoFar": "{minutes} min so far, about {amount}. Any night charge is added when the trip ends.",
+  "@rideDetailsMeterSoFar": {
+    "description": "Note on the ride screen while a pay-as-you-go trip is on: the whole minutes it has run and roughly what they come to. amount is like ₹124.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "rideDetailsTripEndedEarly": "Trip ended early",
   "@rideDetailsTripEndedEarly": {
     "description": "Headline of a trip the customer ended before its booked end."
@@ -2013,6 +2122,31 @@
   "@receiptNightSurcharge": {
     "description": "Receipt row: the extra charged for driving at night."
   },
+  "receiptMeterIncluded": "First {minutes} min",
+  "@receiptMeterIncluded": {
+    "description": "Fare line of a finished pay-as-you-go trip: the minimum fare, which covers the first minutes minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptMeterExtraTime": "Extra time ({minutes} min × {perMinute})",
+  "@receiptMeterExtraTime": {
+    "description": "Fare line of a finished pay-as-you-go trip: the minutes past the included ones and the charge for each, e.g. Extra time (32 min × ₹2).",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "perMinute": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNightCharge": "Night charge",
+  "@receiptNightCharge": {
+    "description": "Fare line of a finished pay-as-you-go trip that ran into the night (after 10 PM); left out when there's none."
+  },
   "receiptTotalPaid": "Total paid",
   "@receiptTotalPaid": {
     "description": "Receipt row: what the whole payment came to, when it also paid other rides."
@@ -2047,6 +2181,21 @@
     "placeholders": {
       "minutes": {
         "type": "int"
+      }
+    }
+  },
+  "endTripPayAsYouGo": "You pay {minFare} for the first {minutes} minutes, then {perMinute} for each minute after.",
+  "@endTripPayAsYouGo": {
+    "description": "End-trip dialog of a pay-as-you-go trip, in place of endTripByTheHour and endTripOvertime: what ending now costs. Amounts are like ₹60.",
+    "placeholders": {
+      "minFare": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "perMinute": {
+        "type": "String"
       }
     }
   },
@@ -2197,6 +2346,18 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "rideCardMeterSoFar": "{minutes} min so far · about {amount}",
+  "@rideCardMeterSoFar": {
+    "description": "On a ride card while a pay-as-you-go trip is on: the whole minutes it has run and roughly what they come to. amount is like ₹124.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
       }
     }
   },

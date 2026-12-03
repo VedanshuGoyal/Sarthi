@@ -19,6 +19,7 @@ import 'package:user_app/features/ride/domain/pickup_location.dart';
 import 'package:user_app/features/ride/domain/transmission.dart';
 import 'package:user_app/features/ride/ride_providers.dart';
 import 'package:user_app/features/ride/view/ride_details_screen.dart';
+import 'package:user_app/features/ride/view/widgets/trip_option_card.dart';
 import 'package:user_app/features/ride/view_model/my_bookings_view_model.dart';
 import 'package:user_app/features/ride/view_model/saved_cars_view_model.dart';
 import 'package:user_app/features/ride/view_model/trip_start_view_model.dart';
@@ -47,12 +48,14 @@ const _sedan = Car(
 /// books a two-hour Round Trip through the real flow. With [listLoaded] the
 /// rides list already holds [bookings], as after Activity has loaded.
 /// [beforeConfirm] runs on the booking page, just before Confirm is tapped.
+/// With [payAsYouGo] the page's switch is set to "Pay as you go" first.
 Future<void> _bookRoundTrip(
   WidgetTester tester, {
   required List<http.Request> posts,
   required http.Response Function(int count) answer,
   List<Map<String, dynamic>> bookings = const [],
   bool listLoaded = false,
+  bool payAsYouGo = false,
   void Function()? beforeConfirm,
 }) async {
   tester.view.physicalSize = const Size(1200, 2600);
@@ -114,6 +117,10 @@ Future<void> _bookRoundTrip(
 
   await tester.tap(find.text('Round Trip'));
   await tester.pumpAndSettle();
+  if (payAsYouGo) {
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Pay as you go'));
+    await tester.pumpAndSettle();
+  }
   await tester.tap(find.text('Select your car'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('DL01AB1234 · Sedan · Manual').last);
@@ -168,6 +175,65 @@ void main() {
       );
     },
   );
+
+  testWidgets('Home still offers three trips, and "Pay as you go" picked on '
+      'the Round Trip page is sent as its own trip type', (tester) async {
+    final posts = <http.Request>[];
+    await _bookRoundTrip(
+      tester,
+      posts: posts,
+      payAsYouGo: true,
+      answer: (count) => count == 1
+          ? http.Response(
+              jsonEncode({
+                'error':
+                    'the fare has changed, please review it and book again',
+                'code': 'fare_mismatch',
+              }),
+              400,
+            )
+          : http.Response(jsonEncode({'id': 'b1', 'status': 'received'}), 202),
+    );
+
+    check(posts).length.equals(1);
+    final body = jsonDecode(posts.single.body) as Map<String, dynamic>;
+    check(body['tripType']).equals('payAsYouGo');
+    final details = body['details'] as Map<String, dynamic>;
+    check(details['minFarePaise']).equals(6000);
+    check(details['includedMinutes']).equals(15);
+    check(details['perMinutePaise']).equals(200);
+    check(details.keys).not((keys) => keys.contains('hours'));
+    check(details.keys).not((keys) => keys.contains('fare'));
+    check(
+      (details['car'] as Map<String, dynamic>)['registration'],
+    ).equals('DL01AB1234');
+    // Refused: it reads as not booked, with the server's reason.
+    expect(find.textContaining('booked,'), findsNothing);
+    expect(
+      find.text(
+        "Your pay-as-you-go trip wasn't booked. The fare has changed, "
+        'please review it and book again.',
+      ),
+      findsOneWidget,
+    );
+
+    // The retry is the same attempt, as the same trip type.
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    check(posts).length.equals(2);
+    check(posts.last.body).equals(posts.first.body);
+    final key = posts.first.headers['Idempotency-Key'];
+    check(key).isNotNull().isNotEmpty();
+    check(posts.last.headers['Idempotency-Key']).equals(key);
+    expect(
+      find.text('Pay as you go booked, in your DL01AB1234.'),
+      findsOneWidget,
+    );
+
+    // Home itself is unchanged: three trip cards, no fourth.
+    expect(find.byType(TripOptionCard), findsNWidgets(3));
+    expect(find.text('Pay as you go'), findsNothing);
+  });
 
   testWidgets('a repeat the server already had still reads as booked', (
     tester,

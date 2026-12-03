@@ -218,6 +218,16 @@ class RideDetailsViewModel extends ChangeNotifier {
   /// extra time is charged by the hour. Re-read on every tracking tick.
   bool get isPastBookedTime => _booking?.isPastBookedTime(_now()) ?? false;
 
+  /// On a pay-as-you-go trip that's on: the whole minutes it has run so
+  /// far; null for any other ride. Re-read on every tracking tick and list
+  /// refresh.
+  int? get meterMinutesSoFar => _booking?.meterMinutesSoFar(_now());
+
+  /// On a pay-as-you-go trip that's on: what those minutes come to so far,
+  /// in paise — approximate, as the night charge (if any) is only added
+  /// when the trip ends; null for any other ride.
+  int? get meterSoFarPaise => _booking?.meterSoFarPaise(_now());
+
   void _onBookingsChanged() {
     final latest = _bookings.byId(bookingId);
     final confirming = _bookings.isConfirmingPayment(bookingId);
@@ -469,8 +479,9 @@ class RideDetailsViewModel extends ChangeNotifier {
 
   /// Ends the trip now; true once it's ended. The customer then pays by the
   /// hour for the time used — at most the booked fare within the booked
-  /// time, the extra hours too past it: the list holds the completed ride,
-  /// due for payment, and reloads.
+  /// time, the extra hours too past it (a pay-as-you-go trip: by the minute,
+  /// at its rate): the list holds the completed ride, due for payment, and
+  /// reloads.
   Future<bool> endTrip() async {
     final b = _booking;
     if (b == null || !b.canEndTrip || _isEnding) return false;

@@ -9,11 +9,12 @@ import 'domain/trip_type.dart';
 /// context. The domain types stay word-free.
 
 extension TripTypeText on TripType {
-  /// "One-Way", "Round Trip", "Multi-Stop".
+  /// "One-Way", "Round Trip", "Multi-Stop", "Pay as you go".
   String labelIn(AppLocalizations l10n) => switch (this) {
     TripType.oneWay => l10n.tripTypeOneWay,
     TripType.roundTrip => l10n.tripTypeRoundTrip,
     TripType.multiStop => l10n.tripTypeMultiStop,
+    TripType.payAsYouGo => l10n.tripTypePayAsYouGo,
   };
 }
 
