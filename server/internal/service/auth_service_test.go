@@ -491,6 +491,24 @@ func TestReviewLogin_AcceptsOnlyTheReviewCode(t *testing.T) {
 	}
 }
 
+// With the review code set to the dev code (what reviewers expect), 123456
+// still opens only the review number; with an SMS provider wired, every other
+// number is checked by the provider.
+func TestReviewLogin_DevCodeOpensOnlyTheReviewNumber(t *testing.T) {
+	sender := &fakeOTPSender{verifyOK: false}
+	s := NewAuthService(&fakeUserStore{}, WithOTPSender(sender), WithReviewLogin(reviewPhone, DevOTP))
+
+	if _, err := s.VerifyOTP(context.Background(), reviewPhone, DevOTP, false); err != nil {
+		t.Fatalf("the review number with %s: %v", DevOTP, err)
+	}
+	if _, err := s.VerifyOTP(context.Background(), "+919876543210", DevOTP, false); !errors.Is(err, ErrInvalidOTP) {
+		t.Fatalf("%s must not open another number, got %v", DevOTP, err)
+	}
+	if want := "9876543210:" + DevOTP; len(sender.verified) != 1 || sender.verified[0] != want {
+		t.Fatalf("only the other number should reach the provider, got %v", sender.verified)
+	}
+}
+
 func TestReviewLogin_OtherNumbersUnchanged(t *testing.T) {
 	sender := &fakeOTPSender{verifyOK: false}
 	s := NewAuthService(&fakeUserStore{}, WithOTPSender(sender), WithReviewLogin(reviewPhone, reviewCode))

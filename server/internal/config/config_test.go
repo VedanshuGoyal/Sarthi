@@ -188,6 +188,16 @@ func TestLoadReviewLogin(t *testing.T) {
 			t.Fatalf("got %+v, want %+v", got, want)
 		}
 	})
+	t.Run("the dev code is allowed", func(t *testing.T) {
+		set(t, "+916000000001", "123456")
+		got, err := loadReviewLogin()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Code != "123456" || !got.Enabled() {
+			t.Fatalf("want on with 123456, got %+v", got)
+		}
+	})
 	for name, kv := range map[string][2]string{
 		"only the number":  {"+916000000001", ""},
 		"only the code":    {"", "482915"},
@@ -195,7 +205,6 @@ func TestLoadReviewLogin(t *testing.T) {
 		"a landline":       {"+911123456789", "482915"},
 		"a short code":     {"+916000000001", "4829"},
 		"a non-digit code": {"+916000000001", "48291a"},
-		"the dev code":     {"+916000000001", "123456"},
 	} {
 		t.Run(name+" fails the boot", func(t *testing.T) {
 			set(t, kv[0], kv[1])

@@ -114,7 +114,10 @@ var (
 )
 
 // loadReviewLogin reads REVIEW_LOGIN_PHONE and REVIEW_LOGIN_OTP. Both or
-// neither: half a config, a bad number or a guessable code fails the boot.
+// neither: half a config, a bad number or a code that isn't 6 digits fails the
+// boot. The code may be the dev code 123456 (what reviewers expect); the
+// number is then the only secret, so keep it private and unset both after the
+// review.
 func loadReviewLogin() (ReviewLoginConfig, error) {
 	c := ReviewLoginConfig{
 		Phone: strings.TrimSpace(os.Getenv("REVIEW_LOGIN_PHONE")),
@@ -127,9 +130,8 @@ func loadReviewLogin() (ReviewLoginConfig, error) {
 		return ReviewLoginConfig{}, fmt.Errorf("set both REVIEW_LOGIN_PHONE and REVIEW_LOGIN_OTP, or neither")
 	case !reviewPhoneRe.MatchString(c.Phone):
 		return ReviewLoginConfig{}, fmt.Errorf("REVIEW_LOGIN_PHONE must be a +91 mobile number, e.g. +91XXXXXXXXXX")
-	// 123456 is the dev code (service.DevOTP), the first one anyone tries.
-	case !reviewCodeRe.MatchString(c.Code) || c.Code == "123456":
-		return ReviewLoginConfig{}, fmt.Errorf("REVIEW_LOGIN_OTP must be 6 random digits")
+	case !reviewCodeRe.MatchString(c.Code):
+		return ReviewLoginConfig{}, fmt.Errorf("REVIEW_LOGIN_OTP must be 6 digits")
 	}
 	return c, nil
 }
