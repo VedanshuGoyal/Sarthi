@@ -8,7 +8,7 @@ HUMAN REVIEW REQUIRED: fare maths (decides what the customer is charged).
 | Status | implemented (approved: owner, 2026-12-02; owner skipped the test-review gate, reviews the whole diff) |
 | Components | server · user_app · driver_app |
 | Risk flags | PAYMENTS (fare maths only; see Risk) |
-| Versions | user_app `1.8.0+12` → `1.9.0+13` · driver_app `1.8.0+10` → `1.9.0+11` |
+| Versions | user_app `1.8.0+12` → `1.9.0+13` · driver_app `1.8.0+10` → `1.9.0+11`; released together with the design refresh as `1.10.0+14` / `1.10.0+12` |
 
 ## Goal
 
@@ -243,6 +243,7 @@ curl -s localhost:8080/me/bookings -H "Authorization: Bearer $CUST"
 
 - Order: server first (backup → redeploy → health); both APKs and the env later, once PhonePe has approved the app.
 - Why two steps: publishing removes older APKs from matali.in, and PhonePe is checking the app from the 1.8.0 APK link. The server alone changes nothing for 1.8.0 apps.
+- Since 4 Dec 2026 `scripts/publish-apps.sh` keeps `matali-1.8.0.apk` on the site (`KEEP_APKS`), so a publish no longer breaks that link.
 - Migrations: none.
 - Script: `bash docs/features/pay-as-you-go-rollout.sh` = server → smoke (default). `PUBLISH_APPS=1 bash …` = the same, then publish APKs → env.
 - Env changes (only with `PUBLISH_APPS=1`): `LATEST_BUILD_USER_APP=13`, `LATEST_BUILD_DRIVER_APP=11`, set after the APKs are published. `RAISE_DRIVER_MIN_BUILD=1` also sets `MIN_BUILD_DRIVER_APP=11` so every driver sees the rate, not "Trip · ₹60*" — off by default, owner's call.

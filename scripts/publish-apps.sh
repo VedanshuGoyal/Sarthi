@@ -92,5 +92,14 @@ PY
 echo "📄 Rendered $DIST ($USER_APK, $DRIVER_APK)"
 if [ "${1:-}" = "--dry-run" ]; then exit 0; fi
 
-rsync -az --delete --chmod=D755,F644 "$DIST/" "$REMOTE"
+# A publish removes every older file from the site (--delete), and with it
+# any link to an older APK. KEEP_APKS names files already on the site that
+# must stay: PhonePe is reviewing the app from the matali-1.8.0.apk link, so
+# that file is kept until they answer. `KEEP_APKS= ./scripts/publish-apps.sh`
+# keeps nothing.
+KEEP_APKS="${KEEP_APKS-matali-1.8.0.apk}"
+keep=()
+for apk in $KEEP_APKS; do keep+=(--exclude="$apk"); done
+rsync -az --delete "${keep[@]}" --chmod=D755,F644 "$DIST/" "$REMOTE"
+[ ${#keep[@]} -eq 0 ] || echo "🔒 Kept on the site: $KEEP_APKS"
 echo "✅ Published → $PAGE_URL"

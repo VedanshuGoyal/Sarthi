@@ -6,7 +6,7 @@
 | Status | implemented (2026-12-03) — approved by owner brief the same day; open picks listed at the end |
 | Components | user_app · driver_app · shared (no server change) |
 | Risk flags | KYC — UI only: the date-of-birth input on the driver's photo + name step (see Risk) |
-| Versions | user_app `1.8.0+12` → `1.9.0+13` · driver_app `1.8.0+10` → `1.9.0+11` |
+| Versions | user_app `1.8.0+12` → `1.10.0+14` · driver_app `1.8.0+10` → `1.10.0+12` (one release with pay as you go) |
 
 ## Goal
 
@@ -85,9 +85,8 @@ Existing animations and sections stay.
 
 ## Ordering
 
-- Built first on top of the pay-as-you-go work, then moved onto `main` without it; the two touch 17 files in common and apply together without conflict.
-- Pay-as-you-go was also numbered 1.9.0 while uncommitted: whichever lands second takes the next version (1.10.0, build numbers +1).
-- The screenshot tool used to review these screens (`test/screenshots/`, opt-in) captures pay-as-you-go screens too, so it lands after that feature.
+- Merged into `main` after pay as you go (4 Dec 2026); the two touch 17 files in common and merged without conflict. One release: 1.10.0.
+- The screens were reviewed with the opt-in screenshot tool: `SCREENSHOT_DIR=<dir> flutter test test/screenshots` in either app.
 
 ## Risk
 

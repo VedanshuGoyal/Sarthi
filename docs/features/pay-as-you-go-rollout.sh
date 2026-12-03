@@ -15,8 +15,8 @@
 # matali.in, and PhonePe is checking the app from the 1.8.0 APK link. The
 # server alone changes nothing for 1.8.0 apps (they never send the new trip
 # type). Run again with PUBLISH_APPS=1 once PhonePe has approved; both
-# release APKs must be built by then (user_app 1.9.0+13, driver_app
-# 1.9.0+11). A second run redeploys the same commit, which is harmless.
+# release APKs must be built by then (user_app 1.10.0+14, driver_app
+# 1.10.0+12). A second run redeploys the same commit, which is harmless.
 #
 # What it does:
 #   1. checks local HEAD == origin/main (what you reviewed is what ships)
@@ -29,9 +29,9 @@
 #   5. /healthz from outside + smoke() checks
 #   6. scripts/publish-apps.sh if PUBLISH_APPS=1 (APKs must already be built)
 #   7. also only with PUBLISH_APPS=1 — /etc/sarthi/sarthi.env:
-#      LATEST_BUILD_USER_APP=13,
-#      LATEST_BUILD_DRIVER_APP=11 and, with RAISE_DRIVER_MIN_BUILD=1,
-#      MIN_BUILD_DRIVER_APP=11 (older driver apps then get the update screen:
+#      LATEST_BUILD_USER_APP=14,
+#      LATEST_BUILD_DRIVER_APP=12 and, with RAISE_DRIVER_MIN_BUILD=1,
+#      MIN_BUILD_DRIVER_APP=12 (older driver apps then get the update screen:
 #      they would show a pay-as-you-go request as a plain "Trip" at ~₹60).
 #      Done after the APKs are published, so nobody is told to update to an
 #      APK that isn't there yet. Restarts the service; restores the old env
@@ -54,8 +54,8 @@ MIGRATIONS=()      # none: the trip type and its rate ride in existing columns
 # 1 = also publish scripts/*-release.apk to matali.in and tell the apps about
 # the new builds. Off by default: publishing removes the older APKs there.
 PUBLISH_APPS="${PUBLISH_APPS:-0}"
-USER_BUILD=13      # user_app 1.9.0+13
-DRIVER_BUILD=11    # driver_app 1.9.0+11
+USER_BUILD=14      # user_app 1.10.0+14 (pay as you go + design refresh)
+DRIVER_BUILD=12    # driver_app 1.10.0+12
 # 1 = also turn away driver apps older than DRIVER_BUILD (owner's call).
 RAISE_DRIVER_MIN_BUILD="${RAISE_DRIVER_MIN_BUILD:-0}"
 API="https://api.matali.in"
