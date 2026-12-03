@@ -275,9 +275,15 @@ func (s *NotifyService) alertDrivers(ctx context.Context, b domain.Booking, plan
 		fare, estimated = plan.Fare()
 	}
 	title := "New ride request · " + formatFare(fare, estimated)
+	label := tripLabel(b.TripType, plan)
+	if plan.Meter != nil {
+		// No fare yet: what it starts at, and the rate.
+		title = "New ride request · from " + formatFare(plan.Meter.MinFarePaise, false)
+		label += ", " + meterRateText(*plan.Meter)
+	}
 	sent := 0
 	for driverID, tokens := range byDriver {
-		body := formatWhen(plan.ScheduledAt) + " · " + tripLabel(b.TripType, plan)
+		body := formatWhen(plan.ScheduledAt) + " · " + label
 		d, near := distance[driverID]
 		if near {
 			body += " · " + formatDistance(d) + " away"
@@ -518,6 +524,14 @@ func (s *NotifyService) RideEndedEarly(ctx context.Context, b domain.Booking, pl
 	s.background(ctx, func(ctx context.Context) {
 		body := fmt.Sprintf("The customer ended the trip. They pay %s for the time used (booked %s).",
 			formatFare(b.FarePaise, false), formatFare(b.BookedFarePaise, false))
+		if plan.Meter != nil {
+			// Pay as you go: nothing was booked to compare with.
+			body = fmt.Sprintf("The customer ended the trip. They pay %s.", formatFare(b.FarePaise, false))
+			if b.StartedAt != nil && b.CompletedAt != nil {
+				body = fmt.Sprintf("The customer ended the trip. They pay %s for %d min.",
+					formatFare(b.FarePaise, false), meteredFare(plan, *b.StartedAt, *b.CompletedAt).Minutes)
+			}
+		}
 		s.tellDriver(ctx, b.DriverID, b.ID, pushTypeRideEndedEarly, "Trip ended by the customer", body, 24*time.Hour)
 	})
 }
@@ -777,6 +791,8 @@ func tripLabel(tripType string, plan tripPlan) string {
 		return "Round trip"
 	case TripOneWay:
 		return "One way"
+	case TripPayAsYouGo:
+		return "Pay as you go"
 	case TripMultiStop:
 		if n := len(plan.Stops); n == 1 {
 			return "Multi-stop, 1 stop"
@@ -787,6 +803,11 @@ func tripLabel(tripType string, plan tripPlan) string {
 	default:
 		return "Ride"
 	}
+}
+
+// meterRateText is a pay-as-you-go rate in a few words: "₹2/min after 15 min".
+func meterRateText(r meterRate) string {
+	return fmt.Sprintf("%s/min after %d min", formatFare(r.PerMinutePaise, false), r.IncludedMinutes)
 }
 
 // formatWhen renders a start time in IST, e.g. "Mon 26 Oct, 10:30 AM".

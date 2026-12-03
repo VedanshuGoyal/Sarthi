@@ -277,7 +277,7 @@ type Car struct {
 
 // Booking is a confirmed trip request submitted from the customer app, and —
 // once a driver takes it — the ride itself. PostgreSQL is the source of truth.
-// TripType is "roundTrip", "oneWay" or "multiStop"; Details is the schemaless
+// TripType is "roundTrip", "oneWay", "multiStop" or "payAsYouGo"; Details is the schemaless
 // per-trip-type payload the app sent, persisted verbatim as JSONB.
 //
 // ScheduledAt and FarePaise are lifted out of Details when the booking is
@@ -474,6 +474,27 @@ type CustomerBooking struct {
 	// rides and cancellation fees), collected together with this booking's
 	// payment. Set on a booking still to be paid: due now, or underway.
 	CarriedPaise int64 `json:"carriedPaise,omitempty"`
+
+	// Meter is set on a pay-as-you-go booking only: its rate and, once
+	// completed, what the meter read. Such a booking has no Hours, no
+	// FareBreakdown and no BookedFarePaise; its FarePaise is the minimum
+	// fare (estimated) until the trip ends.
+	Meter *FareMeter `json:"meter,omitempty"`
+}
+
+// FareMeter is the meter of a pay-as-you-go trip: the rate it was booked
+// at — MinFarePaise covers the first IncludedMinutes, each minute after
+// costs PerMinutePaise — and, once the trip is completed, the Minutes it
+// ran and the rest of the fare: TimePaise for the minutes past the included
+// ones and NightPaise, the late-night surcharge. The fare is then
+// MinFarePaise + TimePaise + NightPaise.
+type FareMeter struct {
+	MinFarePaise    int64  `json:"minFarePaise"`
+	IncludedMinutes int    `json:"includedMinutes"`
+	PerMinutePaise  int64  `json:"perMinutePaise"`
+	Minutes         *int   `json:"minutes,omitempty"`
+	TimePaise       *int64 `json:"timePaise,omitempty"`
+	NightPaise      *int64 `json:"nightPaise,omitempty"`
 }
 
 // RidePlace is one address on a ride — the pickup, a destination or a stop.
@@ -556,6 +577,10 @@ type DriverRide struct {
 	// for the time used.
 	CancellationFeePaise int64 `json:"cancellationFeePaise,omitempty"`
 	BookedFarePaise      int64 `json:"bookedFarePaise,omitempty"`
+
+	// Meter is set on a pay-as-you-go ride only: its rate and, once
+	// completed, what the meter read (see CustomerBooking.Meter).
+	Meter *FareMeter `json:"meter,omitempty"`
 }
 
 // EarningsPeriod is what a driver earned over one window: the summed fares of

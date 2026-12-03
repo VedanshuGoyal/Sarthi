@@ -762,6 +762,12 @@ func toDriverRide(rb domain.RideBooking, withCustomer bool) (domain.DriverRide, 
 	if b.PaidAt != nil {
 		ride.SharePaise = b.PaidPaise - b.CommissionPaise
 	}
+	if ride.Meter = fareMeter(plan, b, fare); ride.Meter != nil {
+		// Pay as you go books no hours: no booked fare to compare with, and
+		// the fare is an estimate only until the meter is read.
+		ride.BookedFarePaise = 0
+		ride.FareEstimated = b.Status != domain.RideStatusCompleted
+	}
 	if !withCustomer {
 		// Not the driver's ride (yet): where, roughly, and no one to call.
 		return coarseRide(ride), plan, true

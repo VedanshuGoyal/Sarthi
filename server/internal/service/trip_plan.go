@@ -15,6 +15,10 @@ const (
 	TripRoundTrip = "roundTrip"
 	TripOneWay    = "oneWay"
 	TripMultiStop = "multiStop"
+
+	// TripPayAsYouGo books a driver with no hours named: the fare is metered
+	// by the minute from the trip's start to its end (see [meteredFare]).
+	TripPayAsYouGo = "payAsYouGo"
 )
 
 // ist is India Standard Time. The customer app sends wall-clock times with no
@@ -40,7 +44,33 @@ type tripPlan struct {
 	// QuotedFarePaise is the fare the customer was shown, when the trip type
 	// quotes one (round trips). Zero otherwise.
 	QuotedFarePaise int64
+
+	// Meter is the rate a pay-as-you-go trip is billed at: the one it was
+	// booked at. Nil for every other trip type.
+	Meter *meterRate
 }
+
+// meterRate prices a pay-as-you-go trip: MinFarePaise covers the first
+// IncludedMinutes, and each minute after them costs PerMinutePaise.
+type meterRate struct {
+	MinFarePaise    int64
+	IncludedMinutes int
+	PerMinutePaise  int64
+}
+
+// payAsYouGoRate is the pay-as-you-go rate card (owner, 2 Dec 2026): ₹60 for
+// the first 15 minutes, then ₹2 a minute — ₹3 in a luxury car. It mirrors
+// the customer app's PayAsYouGoTariff.
+func payAsYouGoRate(luxury bool) meterRate {
+	if luxury {
+		return meterRate{MinFarePaise: 6000, IncludedMinutes: 15, PerMinutePaise: 300}
+	}
+	return meterRate{MinFarePaise: 6000, IncludedMinutes: 15, PerMinutePaise: 200}
+}
+
+// payAsYouGoBlock is how long a pay-as-you-go trip, which names no end, is
+// taken to hold its driver when rides are checked for a clash (my pick).
+const payAsYouGoBlock = 2 * time.Hour
 
 // parseTripPlan reads the details the customer app sent for tripType. The
 // shapes mirror the app's RoundTripBooking, OneWayTrip and MultiStopTrip
@@ -60,6 +90,11 @@ func parseTripPlan(tripType string, d map[string]any) (tripPlan, error) {
 		p.Hours = int(num(d, "hours"))
 		if fare := num(d, "fare"); fare > 0 {
 			p.QuotedFarePaise = int64(math.Round(fare * 100))
+		}
+	case TripPayAsYouGo:
+		p.Pickup, err = parsePlace(d["pickup"])
+		if err == nil {
+			p.Meter, err = parseMeter(d, p.luxury())
 		}
 	case TripOneWay:
 		p.Pickup, err = parsePlace(d["start"])
@@ -98,11 +133,14 @@ func parseTripPlan(tripType string, d map[string]any) (tripPlan, error) {
 }
 
 // Duration is how long the driver is booked for: the hired hours of a round
-// trip, the predicted drive of a one-way trip, or until the last stop's
-// leave-by time on a multi-stop trip. Never less than an hour.
+// trip, the predicted drive of a one-way trip, until the last stop's
+// leave-by time on a multi-stop trip, or [payAsYouGoBlock] for a
+// pay-as-you-go trip. Never less than an hour.
 func (p tripPlan) Duration() time.Duration {
 	var d time.Duration
 	switch {
+	case p.Meter != nil:
+		d = payAsYouGoBlock
 	case p.Hours > 0:
 		d = time.Duration(p.Hours) * time.Hour
 	case p.EstimatedMinutes > 0:
@@ -117,8 +155,9 @@ func (p tripPlan) Duration() time.Duration {
 func (p tripPlan) EndsAt() time.Time { return p.ScheduledAt.Add(p.Duration()) }
 
 // Fare returns the fare in paise and whether it was estimated. A quoted fare
-// is used as is; otherwise the trip is priced on the round-trip hourly tariff
-// for its [tripPlan.Duration], rounded up to whole hours.
+// is used as is; a pay-as-you-go trip's is its minimum fare until the trip
+// ends and the meter is read; otherwise the trip is priced on the round-trip
+// hourly tariff for its [tripPlan.Duration], rounded up to whole hours.
 //
 // The estimate is a stand-in until one-way and multi-stop trips get their
 // own rate cards — it mirrors the customer app's RoundTripTariff so drivers
@@ -126,6 +165,9 @@ func (p tripPlan) EndsAt() time.Time { return p.ScheduledAt.Add(p.Duration()) }
 func (p tripPlan) Fare() (paise int64, estimated bool) {
 	if p.QuotedFarePaise > 0 {
 		return p.QuotedFarePaise, false
+	}
+	if p.Meter != nil {
+		return p.Meter.MinFarePaise, true
 	}
 	hours := int(math.Ceil(p.Duration().Hours()))
 	return int64(hourlyTariffRupees(hours, p.luxury())) * 100, true
@@ -166,9 +208,11 @@ var (
 // checkBookable verifies that p prices the trip the way the server would, so
 // a customer can't set their own fare. A round trip must quote exactly the
 // tariff (base plus night surcharge) for its hours; with no quote, the
-// tariff becomes the quote. A one-way trip's drive time, and a multi-stop
-// trip's last leave-by, can't be shorter than the straight-line distance
-// needs at [maxStraightLineMetresPerMinute].
+// tariff becomes the quote. A pay-as-you-go trip must quote exactly
+// [payAsYouGoRate] for its car (parseTripPlan fills that in when it quotes
+// none). A one-way trip's drive time, and a multi-stop trip's last
+// leave-by, can't be shorter than the straight-line distance needs at
+// [maxStraightLineMetresPerMinute].
 //
 // Only new bookings are checked: stored ones are read with parseTripPlan as
 // they were accepted.
@@ -183,6 +227,10 @@ func (p *tripPlan) checkBookable(tripType string) error {
 			return ErrFareMismatch
 		}
 		p.QuotedFarePaise = want
+	case TripPayAsYouGo:
+		if p.Meter == nil || *p.Meter != payAsYouGoRate(p.luxury()) {
+			return ErrFareMismatch
+		}
 	case TripOneWay:
 		d := p.Destination
 		metres := geo.HaversineMeters(p.Pickup.Lat, p.Pickup.Lng, d.Lat, d.Lng)
@@ -266,8 +314,12 @@ func hourlyCharge(p tripPlan, started, ended time.Time) int64 {
 //   - otherwise (the driver completed it within its time): as booked.
 //
 // One-way and multi-stop trips are charged the same way: their fares are
-// hourly estimates too.
+// hourly estimates too. A pay-as-you-go trip books no hours: whoever ends
+// it, it costs what the meter reads (see [meteredFare]).
 func finalFare(p tripPlan, booked int64, started, ended time.Time, byCustomer bool) int64 {
+	if p.Meter != nil {
+		return meteredFare(p, started, ended).total()
+	}
 	charge := hourlyCharge(p, started, ended)
 	if ended.Sub(started) > time.Duration(p.billedHours())*time.Hour+overtimeGrace {
 		return max(charge, booked)
@@ -276,6 +328,44 @@ func finalFare(p tripPlan, booked int64, started, ended time.Time, byCustomer bo
 		return min(charge, booked)
 	}
 	return booked
+}
+
+// meteredCharge is a pay-as-you-go trip's fare, in its parts.
+type meteredCharge struct {
+	// Minutes is the whole minutes the trip ran.
+	Minutes int
+	// MinFarePaise covers the rate's included minutes.
+	MinFarePaise int64
+	// TimePaise is the charge for the minutes past the included ones.
+	TimePaise int64
+	// NightPaise is the late-night surcharge.
+	NightPaise int64
+}
+
+func (c meteredCharge) total() int64 { return c.MinFarePaise + c.TimePaise + c.NightPaise }
+
+// meteredFare is what a pay-as-you-go trip from started to ended costs at
+// its rate: the minimum fare, the rate per whole minute past the included
+// ones (seconds are dropped; at most [maxHireHours] are billed), and the
+// night surcharge for the time actually driven at night — from 22:00 IST
+// on the booked day, as for every trip.
+func meteredFare(p tripPlan, started, ended time.Time) meteredCharge {
+	rate := payAsYouGoRate(p.luxury())
+	if p.Meter != nil {
+		rate = *p.Meter
+	}
+	minutes := min(max(int(ended.Sub(started)/time.Minute), 0), maxHireHours*60)
+	day := p.ScheduledAt
+	if day.IsZero() {
+		day = started
+	}
+	billedEnd := started.Add(time.Duration(minutes) * time.Minute)
+	return meteredCharge{
+		Minutes:      minutes,
+		MinFarePaise: rate.MinFarePaise,
+		TimePaise:    int64(max(minutes-rate.IncludedMinutes, 0)) * rate.PerMinutePaise,
+		NightPaise:   int64(nightSurchargeBetween(day, started, billedEnd)) * 100,
+	}
 }
 
 // nightSurchargeRupees is the customer app's nightSurchargeFor: nothing
@@ -290,8 +380,14 @@ func nightSurchargeRupees(start time.Time, hours int) int {
 // night beginning at 22:00 IST on day's date rather than start's: a trip
 // booked for 23:30 that got going at 00:05 is still on the booked night.
 func nightSurchargeOn(day, start time.Time, hours int) int {
+	return nightSurchargeBetween(day, start, start.Add(time.Duration(hours)*time.Hour))
+}
+
+// nightSurchargeBetween is the late-night surcharge for a hire from start to
+// finish, the night beginning at 22:00 IST on day's date: a flat fee plus a
+// rate per night hour, a part hour counting as whole.
+func nightSurchargeBetween(day, start, finish time.Time) int {
 	s, d := start.In(ist), day.In(ist)
-	finish := s.Add(time.Duration(hours) * time.Hour)
 	nightStart := time.Date(d.Year(), d.Month(), d.Day(), nightFromHour, 0, 0, 0, ist)
 	if s.After(nightStart) {
 		nightStart = s
@@ -336,6 +432,36 @@ func parseWallTime(s string) (time.Time, error) {
 		return t, nil
 	}
 	return time.ParseInLocation("2006-01-02T15:04:05.999999999", s, ist)
+}
+
+// parseMeter reads the rate a pay-as-you-go booking quotes — the one its
+// customer was shown — or, when it quotes none, the server's for the car.
+func parseMeter(d map[string]any, luxury bool) (*meterRate, error) {
+	minFare, hasMin, err1 := wholeNum(d, "minFarePaise")
+	included, hasIncluded, err2 := wholeNum(d, "includedMinutes")
+	perMinute, hasPerMinute, err3 := wholeNum(d, "perMinutePaise")
+	if err := errors.Join(err1, err2, err3); err != nil {
+		return nil, err
+	}
+	if !hasMin && !hasIncluded && !hasPerMinute {
+		rate := payAsYouGoRate(luxury)
+		return &rate, nil
+	}
+	return &meterRate{MinFarePaise: minFare, IncludedMinutes: int(included), PerMinutePaise: perMinute}, nil
+}
+
+// wholeNum reads d[key] as a whole number that isn't negative. ok is false
+// when the key is absent.
+func wholeNum(d map[string]any, key string) (n int64, ok bool, err error) {
+	raw, present := d[key]
+	if !present || raw == nil {
+		return 0, false, nil
+	}
+	f, isNum := raw.(float64)
+	if !isNum || f < 0 || f > 1e9 || f != math.Trunc(f) {
+		return 0, false, fmt.Errorf("%s must be a whole number", key)
+	}
+	return int64(f), true, nil
 }
 
 // parsePlace reads the app's PickupLocation: {address, point: {latitude,
