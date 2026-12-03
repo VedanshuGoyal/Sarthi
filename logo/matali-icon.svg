@@ -1,11 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144" role="img" aria-label="Mātali">
-<g stroke="#1A1A1A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
-<line x1="42" y1="22" x2="42" y2="122"/>
-<line x1="102" y1="22" x2="102" y2="122"/>
-<line x1="42" y1="22" x2="102" y2="72"/>
-<line x1="102" y1="22" x2="42" y2="72"/>
-<line x1="42" y1="72" x2="102" y2="122"/>
-<line x1="102" y1="72" x2="42" y2="122"/>
-</g>
-<circle cx="72" cy="72" r="5.5" fill="#CE9A3C"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<path fill="#0B2239" d="M0 0h1024v1024h-1024Z"/>
+<title>Mātali app icon</title>
+<path fill="#FFFFFF" d="M316 736L316 442L428 442L512 561L596 442L708 442L708 736L596 736L596 617L512 736L428 617L428 736Z"/>
+<path fill="#2A93BE" d="M316 386L708 386L708 288L316 288Z"/>
 </svg>
