@@ -362,14 +362,10 @@ class _TripRow extends StatelessWidget {
       onTap: () => Navigator.of(
         context,
       ).push(MaterialPageRoute(builder: (_) => RideDetailScreen(ride: ride))),
-      leading: Container(
+      leading: SizedBox(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(
-          color: t.primarySoft,
-          borderRadius: BorderRadius.circular(Skyline.radiusSm),
-        ),
-        child: Icon(tripKindIcon(ride.kind), size: 20, color: t.primaryText),
+        child: Icon(tripKindIcon(ride.kind), size: 24, color: t.ink),
       ),
       title: Text(
         ride.pickup.shortName,

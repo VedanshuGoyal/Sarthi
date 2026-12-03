@@ -72,15 +72,7 @@ class TripOptionCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: t.primarySoft,
-                      borderRadius: BorderRadius.circular(Skyline.radiusSm),
-                    ),
-                    child: Icon(icon, color: t.primaryText, size: 22),
-                  ),
+                  Icon(icon, color: t.ink, size: 26),
                   const Spacer(),
                   AnimatedOpacity(
                     opacity: selected ? 1 : 0,

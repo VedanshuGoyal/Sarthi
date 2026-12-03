@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../sarthi_type.dart';
 
 import 'deep_signal_tokens.dart';
 
@@ -47,7 +48,7 @@ abstract final class DeepSignalTheme {
       borderRadius: BorderRadius.circular(DeepSignalTokens.radius),
     );
 
-    final baseText = GoogleFonts.instrumentSansTextTheme(
+    final baseText = SarthiType.textTheme(
       ThemeData(brightness: t.brightness).textTheme,
     ).apply(bodyColor: t.fg, displayColor: t.fg);
 

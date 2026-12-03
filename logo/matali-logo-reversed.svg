@@ -1,18 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="474.17" height="132" viewBox="0 0 474.17 132" role="img" aria-label="Mātali">
-<rect x="0" y="0" width="474.17" height="132" fill="#1A1A1A"/>
-<g stroke="#F5F3EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
-<line x1="16" y1="16" x2="16" y2="116"/>
-<line x1="76" y1="16" x2="76" y2="116"/>
-<line x1="16" y1="16" x2="76" y2="66"/>
-<line x1="76" y1="16" x2="16" y2="66"/>
-<line x1="16" y1="66" x2="76" y2="116"/>
-<line x1="76" y1="66" x2="16" y2="116"/>
-</g>
-<circle cx="46" cy="66" r="5.5" fill="#CE9A3C"/>
-<path transform="translate(118 97) scale(0.09 -0.09)" d="M830 698V0H690V454L503 0H397L209 454V0H69V698H228L450 179L672 698Z" fill="#F5F3EE"/>
-<path transform="translate(203.77 97) scale(0.09 -0.09)" d="M497 133H219L173 0H26L277 699H440L691 0H543ZM459 245 358 537 257 245ZM549 877V777H167V877Z" fill="#F5F3EE"/>
-<path transform="translate(269.02 97) scale(0.09 -0.09)" d="M544 698V585H358V0H218V585H32V698Z" fill="#F5F3EE"/>
-<path transform="translate(321.76 97) scale(0.09 -0.09)" d="M497 133H219L173 0H26L277 699H440L691 0H543ZM459 245 358 537 257 245Z" fill="#F5F3EE"/>
-<path transform="translate(391.06 97) scale(0.09 -0.09)" d="M209 111H439V0H69V698H209Z" fill="#F5F3EE"/>
-<path transform="translate(437.23 97) scale(0.09 -0.09)" d="M209 698V0H69V698Z" fill="#F5F3EE"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="512" viewBox="0 0 1360 512">
+<path fill="#0B2239" d="M0 0h1360v512h-1360Z"/>
+<title>Mātali</title>
+<path fill="#FFFFFF" d="M128 384L192 384L192 316L240 384L288 316L288 384L352 384L352 216L288 216L240 284L192 216L128 216ZM760 384L820 384L833.33 356L910.67 356L924 384L984 384L970.67 356L949.71 312L904 216L840 216L773.33 356ZM376 384L436 384L449.33 356L526.67 356L540 384L600 384L586.67 356L565.71 312L520 216L456 216L389.33 356ZM592 272L648 272L648 384L712 384L712 272L768 272L768 216L592 216ZM1008 384L1136 384L1136 328L1072 328L1072 216L1008 216ZM1168 384L1232 384L1232 216L1168 216ZM470.29 312L488 274.8L505.71 312ZM854.29 312L872 274.8L889.71 312Z"/>
+<path fill="#2A93BE" d="M128 184L600 184L600 128L128 128Z"/>
 </svg>

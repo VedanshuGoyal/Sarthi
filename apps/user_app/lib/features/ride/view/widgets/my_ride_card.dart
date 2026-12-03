@@ -79,17 +79,13 @@ class MyRideCard extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) => Row(
               children: [
-                Container(
+                SizedBox(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(
-                    color: t.primarySoft,
-                    borderRadius: BorderRadius.circular(Skyline.radiusSm),
-                  ),
                   child: Icon(
                     RideFormat.tripIcon(b.tripType),
-                    color: t.primaryText,
-                    size: 20,
+                    color: t.ink,
+                    size: 24,
                   ),
                 ),
                 const SizedBox(width: Skyline.s12),

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../deep_signal/deep_signal_tokens.dart';
+import '../sarthi_type.dart';
 import 'skyline_tokens.dart';
 
-/// The Skyline [ThemeData] — rounded and friendly, in Deep Signal's deep navy
-/// and signal blue. Both Sarthi apps use it.
+/// The Skyline [ThemeData] — heavy type on flat, firm surfaces, in Deep
+/// Signal's deep navy and signal blue. Both Sarthi apps use it.
 ///
 /// Pass [light] to `MaterialApp.theme`; both apps are light only. An app adds
 /// its own theme extensions (e.g. the customer app's ride surfaces) through
@@ -47,56 +47,56 @@ abstract final class SkylineTheme {
     );
 
     final base = ThemeData(brightness: t.brightness).textTheme;
-    final text = GoogleFonts.plusJakartaSansTextTheme(base)
+    final text = SarthiType.textTheme(base)
         .copyWith(
-          displaySmall: GoogleFonts.plusJakartaSans(
-            fontSize: 34,
+          displaySmall: SarthiType.style(
+            fontSize: 38,
             fontWeight: FontWeight.w800,
             height: 1.15,
           ),
-          headlineMedium: GoogleFonts.plusJakartaSans(
-            fontSize: 28,
+          headlineMedium: SarthiType.style(
+            fontSize: 30,
             fontWeight: FontWeight.w800,
             height: 1.2,
           ),
-          headlineSmall: GoogleFonts.plusJakartaSans(
-            fontSize: 24,
+          headlineSmall: SarthiType.style(
+            fontSize: 26,
             fontWeight: FontWeight.w800,
             height: 1.25,
           ),
-          titleLarge: GoogleFonts.plusJakartaSans(
+          titleLarge: SarthiType.style(
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
-          titleMedium: GoogleFonts.plusJakartaSans(
+          titleMedium: SarthiType.style(
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
-          titleSmall: GoogleFonts.plusJakartaSans(
+          titleSmall: SarthiType.style(
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
-          bodyLarge: GoogleFonts.plusJakartaSans(
+          bodyLarge: SarthiType.style(
             fontSize: 16,
             fontWeight: FontWeight.w500,
           ),
-          bodyMedium: GoogleFonts.plusJakartaSans(
+          bodyMedium: SarthiType.style(
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
-          bodySmall: GoogleFonts.plusJakartaSans(
+          bodySmall: SarthiType.style(
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
-          labelLarge: GoogleFonts.plusJakartaSans(
+          labelLarge: SarthiType.style(
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
-          labelMedium: GoogleFonts.plusJakartaSans(
+          labelMedium: SarthiType.style(
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
-          labelSmall: GoogleFonts.plusJakartaSans(
+          labelSmall: SarthiType.style(
             fontSize: 11,
             fontWeight: FontWeight.w600,
           ),
@@ -106,8 +106,8 @@ abstract final class SkylineTheme {
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Skyline.radius),
     );
-    final buttonText = GoogleFonts.plusJakartaSans(
-      fontSize: 16,
+    final buttonText = SarthiType.style(
+      fontSize: 17,
       fontWeight: FontWeight.w700,
     );
     OutlineInputBorder field(Color color, [double width = 1]) =>
@@ -119,6 +119,10 @@ abstract final class SkylineTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: t.brightness,
+      // Anything Material styles on its own lands on the app typeface too.
+      fontFamily: SarthiType.family,
+      fontFamilyFallback: SarthiType.fallback,
+      package: SarthiType.package,
       colorScheme: scheme,
       extensions: [
         t,

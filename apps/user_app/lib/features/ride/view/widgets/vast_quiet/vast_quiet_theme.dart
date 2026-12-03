@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:sarthi_shared/sarthi_shared.dart';
 
 /// The **Vast Quiet** design language for the rider card set.
 ///
 /// A warm, quiet, editorial system: paper-and-ink neutrals lifted by a single
-/// terracotta accent ("alpenglow"), typeset in Instrument Sans with JetBrains
-/// Mono for labels and figures. The rules are deliberately spare —
+/// terracotta accent ("alpenglow"), typeset in the app typeface, with tracked
+/// small caps for labels and figures. The rules are deliberately spare —
 ///
 /// * radius **2px**, never a pill;
 /// * borders are **1px hairlines** at `rgba(17,17,17,.10)`;
@@ -81,10 +80,10 @@ abstract final class VastQuiet {
 
   // --- Type ----------------------------------------------------------------
 
-  /// A display / numeral style — Instrument Sans, tight tracking. Used for
+  /// A display / numeral style — the app typeface, tight tracking. Used for
   /// fares and ETAs (e.g. `40px` arriving figure, `44px` fare).
   static TextStyle display(double size, {Color color = ink}) =>
-      GoogleFonts.instrumentSans(
+      SarthiType.style(
         fontSize: size,
         height: 1,
         fontWeight: FontWeight.w400,
@@ -92,13 +91,13 @@ abstract final class VastQuiet {
         color: color,
       );
 
-  /// A title style — Instrument Sans 400/500 for names and headlines.
+  /// A title style — the app typeface, 400/500 for names and headlines.
   static TextStyle title(
     double size, {
     Color color = ink,
     FontWeight weight = FontWeight.w400,
     double height = 1.2,
-  }) => GoogleFonts.instrumentSans(
+  }) => SarthiType.style(
     fontSize: size,
     height: height,
     fontWeight: weight,
@@ -106,19 +105,19 @@ abstract final class VastQuiet {
     color: color,
   );
 
-  /// Body copy — Instrument Sans 400, 15/22 by default.
+  /// Body copy — the app typeface, 400, 15/22 by default.
   static TextStyle body({
     double size = 15,
     Color color = ink72,
     double height = 1.5,
-  }) => GoogleFonts.instrumentSans(
+  }) => SarthiType.style(
     fontSize: size,
     height: height,
     fontWeight: FontWeight.w400,
     color: color,
   );
 
-  /// A mono label / figure — JetBrains Mono, with em-based tracking. The design
+  /// A mono label / figure — the app typeface, with em-based tracking. The design
   /// uses uppercase eyebrow labels at `.2em` tracking and figures at `.1–.16em`.
   static TextStyle mono({
     double size = 10,
@@ -126,7 +125,7 @@ abstract final class VastQuiet {
     double trackingEm = 0.1,
     FontWeight weight = FontWeight.w400,
     double height = 1,
-  }) => GoogleFonts.jetBrainsMono(
+  }) => SarthiType.style(
     fontSize: size,
     height: height,
     fontWeight: weight,
@@ -175,7 +174,7 @@ class RideSurfaces extends ThemeExtension<RideSurfaces> {
 /// The ride-flow [ThemeData]. Wrap the ride screens in `Theme(data:
 /// vastQuietTheme(), …)` (or pass it to a nested navigator) so Material
 /// components — buttons, inputs, dividers, app bar — inherit Vast Quiet's
-/// palette, 2px radius, and Instrument Sans type.
+/// palette, 2px radius, and the app typeface type.
 ThemeData vastQuietTheme() {
   const scheme = ColorScheme(
     brightness: Brightness.light,
@@ -201,7 +200,7 @@ ThemeData vastQuietTheme() {
     colorScheme: scheme,
     extensions: const [RideSurfaces(wash: Color(0xFFEDEBE8))],
     scaffoldBackgroundColor: VastQuiet.paper,
-    textTheme: GoogleFonts.instrumentSansTextTheme().apply(
+    textTheme: SarthiType.textTheme().apply(
       bodyColor: VastQuiet.ink,
       displayColor: VastQuiet.ink,
     ),

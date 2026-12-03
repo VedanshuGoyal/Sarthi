@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../sarthi_type.dart';
 
 /// The **Deep Signal** design language — the two-mode (light + dark) successor
 /// to the single-mode Vast Quiet ride-card set.
@@ -116,8 +117,10 @@ class DeepSignalTokens extends ThemeExtension<DeepSignalTokens> {
 
   // --- Shape & motion --------------------------------------------------------
 
-  /// The one corner radius. 2px — sharp, never a pill.
-  static const double radius = 2;
+  /// The one corner radius.
+  // Screens still on these tokens share the app's corner with Skyline
+  // (Skyline.radius), so old and new surfaces sit together.
+  static const double radius = 12;
 
   /// Every transition in the set runs at this duration…
   static const Duration motion = Duration(milliseconds: 320);
@@ -137,9 +140,9 @@ class DeepSignalTokens extends ThemeExtension<DeepSignalTokens> {
   // Font families never depend on mode — only colour does — so every builder
   // takes an explicit [color] that defaults to the mode's [fg].
 
-  /// A display / numeral style — Instrument Sans, tight tracking. Used for
+  /// A display / numeral style — the app typeface, tight tracking. Used for
   /// fares and ETAs (e.g. the 40px arriving figure, the 44px fare).
-  TextStyle display(double size, {Color? color}) => GoogleFonts.instrumentSans(
+  TextStyle display(double size, {Color? color}) => SarthiType.style(
     fontSize: size,
     height: 1,
     fontWeight: FontWeight.w400,
@@ -147,13 +150,13 @@ class DeepSignalTokens extends ThemeExtension<DeepSignalTokens> {
     color: color ?? fg,
   );
 
-  /// A title style — Instrument Sans for names and headlines.
+  /// A title style — the app typeface for names and headlines.
   TextStyle title(
     double size, {
     Color? color,
     FontWeight weight = FontWeight.w400,
     double height = 1.2,
-  }) => GoogleFonts.instrumentSans(
+  }) => SarthiType.style(
     fontSize: size,
     height: height,
     fontWeight: weight,
@@ -161,16 +164,16 @@ class DeepSignalTokens extends ThemeExtension<DeepSignalTokens> {
     color: color ?? fg,
   );
 
-  /// Body copy — Instrument Sans 400, 15/22 by default.
+  /// Body copy — the app typeface, 400, 15/22 by default.
   TextStyle body({double size = 15, Color? color, double height = 1.5}) =>
-      GoogleFonts.instrumentSans(
+      SarthiType.style(
         fontSize: size,
         height: height,
         fontWeight: FontWeight.w400,
         color: color ?? fgAlpha(0.72),
       );
 
-  /// A mono label / figure — JetBrains Mono, with em-based tracking. The design
+  /// A mono label / figure — the app typeface, with em-based tracking. The design
   /// uses uppercase eyebrow labels at `.2em` and figures at `.1–.16em`.
   TextStyle mono({
     double size = 10,
@@ -178,7 +181,7 @@ class DeepSignalTokens extends ThemeExtension<DeepSignalTokens> {
     double trackingEm = 0.1,
     FontWeight weight = FontWeight.w400,
     double height = 1,
-  }) => GoogleFonts.jetBrainsMono(
+  }) => SarthiType.style(
     fontSize: size,
     height: height,
     fontWeight: weight,

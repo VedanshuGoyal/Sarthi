@@ -57,8 +57,7 @@ void main() {
     });
   });
 
-  // Building the theme instantiates google_fonts text styles, whose offline
-  // font-load is tolerated under testWidgets but throws in a plain test().
+  // Built under testWidgets, like every other themed widget test.
   group('DeepSignalTheme', () {
     testWidgets('registers the matching tokens extension', (tester) async {
       expect(

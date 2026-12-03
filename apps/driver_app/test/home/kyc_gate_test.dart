@@ -163,6 +163,6 @@ void main() {
     await tester.pumpAndSettle();
 
     check(sessions.session).isNull();
-    check(find.text('Start Driving').evaluate()).length.equals(1);
+    check(find.text('Start driving').evaluate()).length.equals(1);
   });
 }

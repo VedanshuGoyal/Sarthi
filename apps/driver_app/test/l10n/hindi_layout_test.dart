@@ -340,6 +340,55 @@ void main() {
         }
       });
 
+      testWidgets('the photo step takes a typed date of birth, and turns '
+          'away a day that does not exist and an under-18', (tester) async {
+        kyc.kyc = const DriverKyc(
+          fullName: 'Ravi Kumar',
+          gender: Gender.male,
+          uploadedKinds: {DocumentKind.selfie},
+        );
+        await pumpHindi(tester, const PhotoAndNameStep(), width: width);
+        // The step alone doesn't fetch the KYC: load it, so the selfie the
+        // backend already has counts.
+        await ProviderScope.containerOf(
+          tester.element(find.byType(PhotoAndNameStep)),
+        ).read(documentRegistrationViewModelProvider).load();
+        await tester.pump();
+        await tester.enterText(find.byType(TextField).at(0), 'Ravi Kumar');
+        final dob = find.byType(TextField).at(1);
+        final next = find.byType(SarthiPrimaryButton);
+
+        await tester.enterText(dob, '31021990');
+        await tester.pump();
+        checkHindiFits(tester);
+        check(
+          find.text('सही तारीख डालें, DD/MM/YYYY में').evaluate(),
+        ).isNotEmpty();
+
+        await tester.enterText(dob, '0101${DateTime.now().year - 10}');
+        await tester.tap(next);
+        await tester.pump();
+        checkHindiFits(tester);
+        check(
+          find.text(L10n.current.photoStepDobTooYoung(18)).evaluate(),
+        ).isNotEmpty();
+
+        // A date the calendar could never reach, typed: also turned away.
+        await tester.enterText(dob, '01011900');
+        await tester.tap(next);
+        await tester.pump();
+        check(
+          find.text('सही तारीख डालें, DD/MM/YYYY में').evaluate(),
+        ).isNotEmpty();
+
+        await tester.enterText(dob, '02121988');
+        await tester.pump();
+        check(find.text('02/12/1988').evaluate()).isNotEmpty();
+        check(
+          find.text(L10n.current.photoStepDobTooYoung(18)).evaluate(),
+        ).isEmpty();
+      });
+
       testWidgets('Home on duty, with ride requests', (tester) async {
         kyc.kyc = _kyc(KycStatus.verified);
         await pumpHindi(

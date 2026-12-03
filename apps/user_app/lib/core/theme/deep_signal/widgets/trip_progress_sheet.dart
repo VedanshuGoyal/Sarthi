@@ -5,7 +5,7 @@ import 'deep_signal_card.dart';
 import 'deep_signal_hatch.dart';
 
 /// **Trip in progress — map sheet.** A live-route header over the arrival
-/// readout: a big Instrument Sans "arriving" figure, remaining distance / ETA,
+/// readout: a big "arriving" figure, remaining distance / ETA,
 /// and a 1px progress *rail* (not a bar) with an accent fill and a square dot.
 ///
 /// State-free: pass a [progress] in `0..1` and the labels; a hatched panel

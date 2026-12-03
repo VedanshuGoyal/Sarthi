@@ -49,7 +49,6 @@ dependencies:
   # Lets the flutter-mcp-toolkit server drive/inspect this app. No-op in release.
   mcp_toolkit: ^3.0.0
   flutter_secure_storage: ^10.3.1
-  google_fonts: ^8.2.0
 
   # --- Hand-offs to other apps ---
   # Calls the assigned driver from the "Your rides" card.

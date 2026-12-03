@@ -187,7 +187,7 @@ void main() {
     testWidgets('opens in Hindi on a Hindi phone', (tester) async {
       await pumpApp(tester, phone: const Locale('hi', 'IN'));
 
-      check(find.text('अपना मोबाइल नंबर डालें').evaluate()).isNotEmpty();
+      check(find.text('आपकी कार, हमारा ड्राइवर।').evaluate()).isNotEmpty();
       check(L10n.current.localeName).equals('hi');
     });
 
@@ -196,7 +196,7 @@ void main() {
     ) async {
       await pumpApp(tester, phone: const Locale('ta', 'IN'));
 
-      check(find.text('Enter your mobile number').evaluate()).isNotEmpty();
+      check(find.text('Your car, our driver.').evaluate()).isNotEmpty();
       check(L10n.current.localeName).equals('en');
     });
 
@@ -204,14 +204,28 @@ void main() {
       languages.saved = AppLanguage.english;
       await pumpApp(tester, phone: const Locale('hi', 'IN'));
 
-      check(find.text('Enter your mobile number').evaluate()).isNotEmpty();
+      check(find.text('Your car, our driver.').evaluate()).isNotEmpty();
     });
 
-    testWidgets('the sign-in screen switches to Hindi and remembers it', (
+    testWidgets('Get started opens sign-in, and back returns to the intro', (
       tester,
     ) async {
       await pumpApp(tester, phone: const Locale('en', 'IN'));
+      check(find.text('Your car, our driver.').evaluate()).isNotEmpty();
+
+      await tester.tap(find.text('Get started'));
+      await tester.pumpAndSettle();
       check(find.text('Enter your mobile number').evaluate()).isNotEmpty();
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      check(find.text('Your car, our driver.').evaluate()).isNotEmpty();
+      check(find.text('Enter your mobile number').evaluate()).isEmpty();
+    });
+
+    testWidgets('the intro switches to Hindi and remembers it', (tester) async {
+      await pumpApp(tester, phone: const Locale('en', 'IN'));
+      check(find.text('Your car, our driver.').evaluate()).isNotEmpty();
 
       await tester.tap(find.byIcon(Icons.translate_rounded));
       await tester.pumpAndSettle();
@@ -220,7 +234,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      check(find.text('अपना मोबाइल नंबर डालें').evaluate()).isNotEmpty();
+      check(find.text('आपकी कार, हमारा ड्राइवर।').evaluate()).isNotEmpty();
       check(L10n.current.localeName).equals('hi');
       check(languages.saved).equals(AppLanguage.hindi);
     });

@@ -608,10 +608,16 @@ abstract class AppLocalizations {
   /// **'Drive customers in their own car, on your schedule. Get matched with nearby trips the moment you go online.'**
   String get startTagline;
 
+  /// Start screen: the heavy one-line headline over the film. Brand name never translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive with Mātali.'**
+  String get introHeadline;
+
   /// Start screen: the button that begins sign-up / sign-in.
   ///
   /// In en, this message translates to:
-  /// **'Start Driving'**
+  /// **'Start driving'**
   String get startDriving;
 
   /// Ride screen title for an open ride the driver hasn't taken yet.
@@ -2174,11 +2180,29 @@ abstract class AppLocalizations {
   /// **'Take a selfie to continue'**
   String get photoStepSelfieRequired;
 
-  /// Error: no date of birth chosen.
+  /// Error: no date of birth entered.
   ///
   /// In en, this message translates to:
-  /// **'Select your date of birth'**
+  /// **'Enter your date of birth'**
   String get photoStepDobRequired;
+
+  /// Error: the typed date of birth is not a calendar day, or is impossibly old.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a real date, as DD/MM/YYYY'**
+  String get photoStepDobInvalid;
+
+  /// Error: the date of birth makes the driver younger than the minimum age.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be at least {age} to drive with Mātali'**
+  String photoStepDobTooYoung(int age);
+
+  /// Tooltip of the calendar button in the date-of-birth field.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from a calendar'**
+  String get photoStepDobCalendar;
 
   /// Error: no gender chosen.
   ///

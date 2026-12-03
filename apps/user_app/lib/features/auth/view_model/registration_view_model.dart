@@ -265,8 +265,9 @@ class RegistrationViewModel extends ChangeNotifier {
 
   // --- Step 3: profile -------------------------------------------------------
 
-  /// Records the date picked in the calendar, clearing any prior error.
-  void onDateOfBirthChanged(DateTime value) {
+  /// Records the date typed or picked — null while the field is unfinished —
+  /// clearing any prior error.
+  void onDateOfBirthChanged(DateTime? value) {
     _dateOfBirth = value;
     if (_errorText != null) {
       _errorText = null;

@@ -54,14 +54,10 @@ class TripKindBadge extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
+        SizedBox(
           width: 32,
           height: 32,
-          decoration: BoxDecoration(
-            color: t.primarySoft,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(tripKindIcon(kind), size: 18, color: t.primaryText),
+          child: Icon(tripKindIcon(kind), size: 22, color: t.ink),
         ),
         const SizedBox(width: Skyline.s8),
         Flexible(
@@ -505,14 +501,10 @@ class PanelMessage extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
+          SizedBox(
             width: 64,
             height: 64,
-            decoration: BoxDecoration(
-              color: t.primarySoft,
-              borderRadius: BorderRadius.circular(Skyline.radius),
-            ),
-            child: Icon(icon, size: 30, color: t.primaryText),
+            child: Icon(icon, size: 34, color: t.ink),
           ),
           const SizedBox(height: Skyline.s16),
           Text(title, style: t.title(17), textAlign: TextAlign.center),

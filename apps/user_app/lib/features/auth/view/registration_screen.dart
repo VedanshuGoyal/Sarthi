@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../auth_controller.dart';
 import '../auth_providers.dart';
 import '../view_model/registration_view_model.dart';
 import 'otp_step.dart';
@@ -12,6 +13,9 @@ import 'profile_step.dart';
 ///
 /// It watches only the `step` so it rebuilds when the flow advances — each step
 /// view manages its own field state and loading indicator.
+///
+/// The signed-out intro pushes this screen, so once a session exists it pops
+/// itself and the app root shows Home.
 class RegistrationScreen extends ConsumerWidget {
   const RegistrationScreen({super.key});
 
@@ -20,6 +24,12 @@ class RegistrationScreen extends ConsumerWidget {
     final step = ref.watch(
       registrationViewModelProvider.select((vm) => vm.step),
     );
+
+    ref.listen(authControllerProvider, (_, next) {
+      if (next.valueOrNull != null && Navigator.of(context).canPop()) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    });
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 250),
