@@ -30,7 +30,8 @@ CODE="123456"
 API="https://api.matali.in"
 REVIEW_FILE="$HOME/Documents/MOJUD_Keys/sarthi-review-login.env"
 # Server files this rollout may ship; anything else on main needs its own.
-ALLOWED="server/internal/config/config.go server/internal/config/config_test.go server/internal/service/auth_service_test.go"
+# Commas, not spaces: ssh joins and re-splits its arguments on spaces.
+ALLOWED="server/internal/config/config.go,server/internal/config/config_test.go,server/internal/service/auth_service_test.go"
 
 REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -89,12 +90,12 @@ log "Shipping $SLUG at $WANT"
 # --- 2. server ----------------------------------------------------------------
 ssh vultr bash -s -- "$WANT" "$ALLOWED" <<'REMOTE'
 set -euo pipefail
-WANT=$1; ALLOWED=" $2 "
+WANT=$1; ALLOWED=",$2,"
 cd /root/mojud/Sarthi
 git fetch -q origin
 other=""
 for f in $(git diff --name-only HEAD "$WANT" -- server); do
-  case "$ALLOWED" in *" $f "*) ;; *) other="$other $f" ;; esac
+  case "$ALLOWED" in *",$f,"*) ;; *) other="$other $f" ;; esac
 done
 [ -z "$other" ] || { echo "main has other server changes; ship them with their own rollout first:$other" >&2; exit 1; }
 if [ -z "$(git diff --name-only HEAD "$WANT" -- server)" ]; then
