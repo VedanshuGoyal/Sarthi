@@ -90,6 +90,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripKindMultiStop => 'Multi-stop';
 
   @override
+  String get tripKindPayAsYouGo => 'Pay as you go';
+
+  @override
   String get tripKindOther => 'Trip';
 
   @override
@@ -322,6 +325,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideDetailFareEstimated => 'estimated fare';
 
   @override
+  String get rideDetailFareMinimum => 'minimum fare';
+
+  @override
   String get rideDetailFareTrip => 'trip fare';
 
   @override
@@ -366,6 +372,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideDetailEndedEarlyTitle => 'Customer ended the trip early';
+
+  @override
+  String rideDetailMeterTitle(String duration) {
+    return 'Fare for $duration';
+  }
 
   @override
   String get rideDetailPastBookedTime =>
@@ -748,6 +759,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String fmtMeterFare(String minFare, String perMinute, int minutes) {
+    return 'From $minFare · $perMinute/min after $minutes min';
+  }
+
+  @override
+  String fmtMeterIncluded(int minutes) {
+    return 'First $minutes min';
+  }
+
+  @override
+  String fmtMeterExtra(int minutes, String perMinute) {
+    return 'Extra time ($minutes min × $perMinute)';
+  }
+
+  @override
+  String get fmtMeterNight => 'Night charge';
+
+  @override
   String fmtPaidYourShare(String share) {
     return 'Paid · your share $share after commission';
   }
@@ -830,6 +859,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ridesFareEstimate => 'estimate';
+
+  @override
+  String get ridesFareMinimum => 'minimum';
 
   @override
   String ridesDistanceAway(String distance) {

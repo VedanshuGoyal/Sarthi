@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/car.dart';
+import '../domain/hire_booking.dart';
+import '../domain/pay_as_you_go_booking.dart';
+import '../domain/pay_as_you_go_fare.dart';
 import '../domain/pickup_location.dart';
 import '../domain/round_trip_booking.dart';
 import '../domain/round_trip_fare.dart';
@@ -8,10 +11,15 @@ import '../domain/scheduling.dart' as scheduling;
 
 /// Drives Round Trip's "booking details" step (hours, schedule, which car).
 ///
+/// The driver is hired by the hour, or — with the page's switch on "Pay as
+/// you go" ([mode]) — with no hours booked, at a per-minute rate
+/// ([payAsYouGoTariff]). The hours chosen are kept while the switch is away
+/// from them, so switching back loses nothing.
+///
 /// A [ChangeNotifier] per the MVVM guideline: it owns the transient form state
 /// and exposes command methods the view calls. The pickup is not part of it —
 /// the screen's pickup row owns that (see `TripStartViewModel`) and hands it
-/// to [bookingFrom]. It holds
+/// to [hireFrom]. It holds
 /// no business logic and never touches widgets, the network, or storage — the
 /// saved-car *list* lives in the saved-cars view model; this one only holds
 /// which car was picked.
@@ -20,11 +28,13 @@ class BookingDetailsViewModel extends ChangeNotifier {
   /// without tapping through the UI; production starts with the defaults.
   /// [clock] is the "now" the too-soon checks use (a seam for tests).
   BookingDetailsViewModel({
+    HireMode initialMode = HireMode.byTheHour,
     int initialHours = 2,
     DateTime? initialScheduledAt,
     Car? initialCar,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now,
+       _mode = initialMode,
        _hours = initialHours.clamp(minHours, maxHours),
        _scheduledAt = initialScheduledAt ?? defaultScheduledAt(clock?.call()),
        _car = initialCar;
@@ -49,6 +59,21 @@ class BookingDetailsViewModel extends ChangeNotifier {
   /// rounded" policy from `domain/scheduling.dart`.
   static DateTime defaultScheduledAt([DateTime? now]) =>
       scheduling.defaultScheduledAt(now);
+
+  HireMode _mode;
+
+  /// How the driver is hired: by the hour (the default), or pay as you go.
+  HireMode get mode => _mode;
+
+  /// Whether the switch is on "Pay as you go": no hours to choose.
+  bool get isPayAsYouGo => _mode == HireMode.payAsYouGo;
+
+  /// Flips the switch. A no-op when unchanged so we don't churn listeners.
+  void setMode(HireMode mode) {
+    if (_mode == mode) return;
+    _mode = mode;
+    notifyListeners();
+  }
 
   int _hours;
   int get hours => _hours;
@@ -83,6 +108,12 @@ class BookingDetailsViewModel extends ChangeNotifier {
   /// Updates as the customer changes the hours, start time, or car.
   int get fare => baseFare + nightSurcharge;
 
+  /// The pay-as-you-go rate for the current selection. Until a car is
+  /// picked we show the standard rate; a luxury car costs more per minute.
+  PayAsYouGoTariff get payAsYouGoTariff => _car == null
+      ? PayAsYouGoTariff.standard
+      : PayAsYouGoTariff.forCarType(_car!.type);
+
   /// Sets the hire duration, clamped to [[minHours], [maxHours]]. A no-op when
   /// unchanged so we don't churn listeners.
   void setHours(int value) {
@@ -114,7 +145,8 @@ class BookingDetailsViewModel extends ChangeNotifier {
   /// too soon.
   bool get canConfirm => _car != null && !isTooSoon;
 
-  /// The assembled request from [pickup], or null until [canConfirm].
+  /// The assembled by-the-hour request from [pickup], or null until
+  /// [canConfirm].
   RoundTripBooking? bookingFrom(PickupLocation pickup) => canConfirm
       ? RoundTripBooking(
           pickup: pickup,
@@ -124,4 +156,28 @@ class BookingDetailsViewModel extends ChangeNotifier {
           fare: fare,
         )
       : null;
+
+  /// The assembled pay-as-you-go request from [pickup] — no hours, the rate
+  /// shown for the picked car — or null until [canConfirm].
+  PayAsYouGoBooking? payAsYouGoFrom(PickupLocation pickup) => canConfirm
+      ? PayAsYouGoBooking(
+          pickup: pickup,
+          scheduledAt: _scheduledAt,
+          car: _car!,
+          tariff: payAsYouGoTariff,
+        )
+      : null;
+
+  /// What the Confirm button books from [pickup]: the request for the
+  /// selected [mode], or null until [canConfirm].
+  HireBooking? hireFrom(PickupLocation pickup) => switch (_mode) {
+    HireMode.byTheHour => switch (bookingFrom(pickup)) {
+      final booking? => HourlyHire(booking),
+      null => null,
+    },
+    HireMode.payAsYouGo => switch (payAsYouGoFrom(pickup)) {
+      final booking? => PayAsYouGoHire(booking),
+      null => null,
+    },
+  };
 }

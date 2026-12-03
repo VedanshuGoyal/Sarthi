@@ -104,6 +104,10 @@
   "@tripKindMultiStop": {
     "description": "Trip type: a trip with several errands/stops."
   },
+  "tripKindPayAsYouGo": "Pay as you go",
+  "@tripKindPayAsYouGo": {
+    "description": "Trip type: no hours booked; the customer pays for the minutes the trip takes. Same words as the customer app."
+  },
   "tripKindOther": "Trip",
   "@tripKindOther": {
     "description": "Trip type this app version doesn't know."
@@ -436,6 +440,10 @@
   "@rideDetailFareEstimated": {
     "description": "Small text next to the fare when it was estimated from the trip's length. Lower case in English."
   },
+  "rideDetailFareMinimum": "minimum fare",
+  "@rideDetailFareMinimum": {
+    "description": "Small text next to the fare of a pay-as-you-go trip that hasn't ended: the amount is the least it will cost. Lower case in English."
+  },
   "rideDetailFareTrip": "trip fare",
   "@rideDetailFareTrip": {
     "description": "Small text next to the fare. Lower case in English."
@@ -505,6 +513,16 @@
   "rideDetailEndedEarlyTitle": "Customer ended the trip early",
   "@rideDetailEndedEarlyTitle": {
     "description": "Notice title on a completed trip the customer ended before the booked time."
+  },
+  "rideDetailMeterTitle": "Fare for {duration}",
+  "@rideDetailMeterTitle": {
+    "description": "Title of the fare breakdown on a completed pay-as-you-go trip: how long the trip took.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "47 min"
+      }
+    }
   },
   "rideDetailPastBookedTime": "Past the booked time — extra time is charged to the customer by the hour.",
   "@rideDetailPastBookedTime": {
@@ -1024,6 +1042,52 @@
       }
     }
   },
+  "fmtMeterFare": "From {minFare} · {perMinute}/min after {minutes} min",
+  "@fmtMeterFare": {
+    "description": "The fare of a pay-as-you-go trip that hasn't ended: the minimum fare, then the price of each minute after the minutes the minimum covers. Same words as the customer app.",
+    "placeholders": {
+      "minFare": {
+        "type": "String",
+        "example": "₹60"
+      },
+      "perMinute": {
+        "type": "String",
+        "example": "₹2"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "fmtMeterIncluded": "First {minutes} min",
+  "@fmtMeterIncluded": {
+    "description": "Fare breakdown row on a completed pay-as-you-go trip: the minutes the minimum fare covers.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "fmtMeterExtra": "Extra time ({minutes} min × {perMinute})",
+  "@fmtMeterExtra": {
+    "description": "Fare breakdown row on a completed pay-as-you-go trip: the minutes after the first ones, and the price of each.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "32"
+      },
+      "perMinute": {
+        "type": "String",
+        "example": "₹2"
+      }
+    }
+  },
+  "fmtMeterNight": "Night charge",
+  "@fmtMeterNight": {
+    "description": "Fare breakdown row on a completed pay-as-you-go trip: the extra charged for driving at night."
+  },
   "fmtPaidYourShare": "Paid · your share {share} after commission",
   "@fmtPaidYourShare": {
     "description": "The customer paid; the driver's share after Mātali's commission.",
@@ -1175,6 +1239,10 @@
   "ridesFareEstimate": "estimate",
   "@ridesFareEstimate": {
     "description": "Under a fare the server estimated from the trip's length."
+  },
+  "ridesFareMinimum": "minimum",
+  "@ridesFareMinimum": {
+    "description": "Under the fare of a pay-as-you-go trip that hasn't ended: the amount is the least it will cost."
   },
   "ridesDistanceAway": "{distance} away",
   "@ridesDistanceAway": {

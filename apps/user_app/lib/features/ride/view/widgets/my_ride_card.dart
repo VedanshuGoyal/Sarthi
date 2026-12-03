@@ -19,8 +19,9 @@ import 'start_code_panel.dart';
 /// why, and any cancellation fee with its own "Pay by UPI" button while it's
 /// due. A Pay button is for the total, with what's [carried] from other
 /// bookings named under it; an active ride says what will be added to its
-/// payment. Renders data only; [onTap] opens the ride and [onRate] its
-/// rating.
+/// payment. A pay-as-you-go trip that isn't over says its rate under the
+/// address — or, once it's on, the minutes and the amount so far. Renders
+/// data only; [onTap] opens the ride and [onRate] its rating.
 class MyRideCard extends StatelessWidget {
   const MyRideCard({
     super.key,
@@ -30,9 +31,14 @@ class MyRideCard extends StatelessWidget {
     this.onPay,
     this.driverPhoto,
     this.carried,
+    this.now,
   });
 
   final MyBooking booking;
+
+  /// When a pay-as-you-go trip's running meter is read; the wall clock when
+  /// null. A seam for previews and tests.
+  final DateTime? now;
 
   /// What paying for [booking] also collects for the customer's other
   /// bookings; when null, its `carriedPaise`, worded as from other rides.
@@ -124,6 +130,8 @@ class MyRideCard extends StatelessWidget {
           ),
           if (b.stopCount > 0)
             Text(l10n.rideCardStopCount(b.stopCount), style: t.body(size: 13)),
+          if (RideFormat.meterLine(b, now: now) case final meter?)
+            Text(meter, style: t.body(size: 13)),
           const SizedBox(height: Skyline.s12),
           if (b.status == BookingStatus.completed) ...[
             _ChargeRow(

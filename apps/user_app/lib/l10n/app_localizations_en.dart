@@ -157,6 +157,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'re past your booked time. Extra time is charged by the hour.';
 
   @override
+  String fmtMeterRate(String minFare, String perMinute, int minutes) {
+    return 'From $minFare · $perMinute/min after $minutes min';
+  }
+
+  @override
   String fmtCarriedNote(String amount, String rides) {
     String _temp0 = intl.Intl.selectLogic(rides, {
       'one': 'an earlier ride',
@@ -250,6 +255,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripTypeMultiStop => 'Multi-Stop';
+
+  @override
+  String get tripTypePayAsYouGo => 'Pay as you go';
 
   @override
   String get bookingStatusRequested => 'Finding a driver';
@@ -690,6 +698,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeNotBookedPayAsYouGo(String reason) {
+    return 'Your pay-as-you-go trip wasn\'t booked. $reason';
+  }
+
+  @override
   String homeBookedRoundTrip(int hours, String car) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,
@@ -714,6 +727,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String homeBookedOneWay(int minutes, String car, String destination) {
     return 'One-Way Trip booked: ~$minutes min, in your $car to $destination.';
+  }
+
+  @override
+  String homeBookedPayAsYouGo(String car) {
+    return 'Pay as you go booked, in your $car.';
   }
 
   @override
@@ -833,6 +851,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String payAsYouGoFrom(String amount) {
+    return 'From $amount';
+  }
+
+  @override
+  String payAsYouGoPerMinuteAfter(String perMinute, int minutes) {
+    return '$perMinute/min after $minutes min';
+  }
+
+  @override
   String get roundTripTitle => 'Trip details';
 
   @override
@@ -840,6 +868,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roundTripHowLongSubtitle => 'Hire a driver by the hour.';
+
+  @override
+  String get hireModeByTheHour => 'By the hour';
+
+  @override
+  String get hireModePayAsYouGo => 'Pay as you go';
+
+  @override
+  String get payAsYouGoSubtitle =>
+      'No hours to book. Pay for the time you use.';
+
+  @override
+  String payAsYouGoRate(String minFare, int minutes, String perMinute) {
+    return '$minFare for the first $minutes minutes, then $perMinute a minute';
+  }
+
+  @override
+  String payAsYouGoNightNote(String flat, String hourly) {
+    return 'After 10 PM a night charge is added: $flat, plus $hourly for each hour or part of one.';
+  }
 
   @override
   String get roundTripWhen => 'When?';
@@ -1223,6 +1271,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String rideDetailsMeterSoFar(int minutes, String amount) {
+    return '$minutes min so far, about $amount. Any night charge is added when the trip ends.';
+  }
+
+  @override
   String get rideDetailsTripEndedEarly => 'Trip ended early';
 
   @override
@@ -1470,6 +1523,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptNightSurcharge => 'Night surcharge';
 
   @override
+  String receiptMeterIncluded(int minutes) {
+    return 'First $minutes min';
+  }
+
+  @override
+  String receiptMeterExtraTime(int minutes, String perMinute) {
+    return 'Extra time ($minutes min × $perMinute)';
+  }
+
+  @override
+  String get receiptNightCharge => 'Night charge';
+
+  @override
   String get receiptTotalPaid => 'Total paid';
 
   @override
@@ -1494,6 +1560,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String endTripOvertime(int minutes) {
     return 'If you\'re past your booked time, the extra hours are charged too, after a $minutes-minute grace.';
+  }
+
+  @override
+  String endTripPayAsYouGo(String minFare, int minutes, String perMinute) {
+    return 'You pay $minFare for the first $minutes minutes, then $perMinute for each minute after.';
   }
 
   @override
@@ -1610,6 +1681,11 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 stop',
     );
     return '$_temp0';
+  }
+
+  @override
+  String rideCardMeterSoFar(int minutes, String amount) {
+    return '$minutes min so far · about $amount';
   }
 
   @override

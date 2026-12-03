@@ -6,10 +6,10 @@ import '../../../l10n/l10n.dart';
 import '../../auth/domain/auth_user.dart';
 import '../../profile/view/widgets/user_avatar.dart';
 import '../../ride/data/booking_repository.dart';
+import '../../ride/domain/hire_booking.dart';
 import '../../ride/domain/multi_stop_trip.dart';
 import '../../ride/domain/one_way_trip.dart';
 import '../../ride/domain/pickup_location.dart';
-import '../../ride/domain/round_trip_booking.dart';
 import '../../ride/domain/trip_type.dart';
 import '../../ride/ride_providers.dart';
 import '../../ride/view/activity_panel.dart';
@@ -113,7 +113,8 @@ class HomeScreen extends ConsumerWidget {
   }
 
   /// Routes the tapped trip choice to its next step. Round Trip opens the
-  /// booking page (pickup pre-filled from GPS); Multi-Stop to the
+  /// booking page (pickup pre-filled from GPS), which books by the hour or —
+  /// with its switch on "Pay as you go" — by the minute; Multi-Stop to the
   /// starting-point step, then the trip planner; One-Way to the route step
   /// (start pre-filled from GPS, destination to type), then the details step.
   Future<void> _onTripSelected(
@@ -123,23 +124,37 @@ class HomeScreen extends ConsumerWidget {
   ) async {
     final l10n = context.l10n;
     switch (type) {
-      case TripType.roundTrip:
+      // Pay as you go has no card of its own: it's the other side of the
+      // switch on the Round Trip page.
+      case TripType.roundTrip || TripType.payAsYouGo:
         // Straight to the booking page: the pickup is pre-filled from GPS
         // and tapped to change.
-        final booking = await Navigator.of(context).push<RoundTripBooking>(
+        final hire = await Navigator.of(context).push<HireBooking>(
           MaterialPageRoute(builder: (_) => const BookingDetailsScreen()),
         );
-        if (booking != null && context.mounted) {
-          final hours = booking.hours;
-          // One key per confirmed booking, kept across its retries.
-          final key = newIdempotencyKey();
-          await _book(
-            context,
-            ref,
-            notBooked: l10n.homeNotBookedRoundTrip,
-            booked: l10n.homeBookedRoundTrip(hours, booking.car.registration),
-            send: (repo) => repo.submitRoundTrip(booking, idempotencyKey: key),
-          );
+        if (hire == null || !context.mounted) return;
+        // One key per confirmed booking, kept across its retries.
+        final key = newIdempotencyKey();
+        switch (hire) {
+          case HourlyHire(:final booking):
+            final hours = booking.hours;
+            await _book(
+              context,
+              ref,
+              notBooked: l10n.homeNotBookedRoundTrip,
+              booked: l10n.homeBookedRoundTrip(hours, booking.car.registration),
+              send: (repo) =>
+                  repo.submitRoundTrip(booking, idempotencyKey: key),
+            );
+          case PayAsYouGoHire(:final booking):
+            await _book(
+              context,
+              ref,
+              notBooked: l10n.homeNotBookedPayAsYouGo,
+              booked: l10n.homeBookedPayAsYouGo(booking.car.registration),
+              send: (repo) =>
+                  repo.submitPayAsYouGo(booking, idempotencyKey: key),
+            );
         }
       case TripType.multiStop:
         final start = await Navigator.of(context).push<PickupLocation>(

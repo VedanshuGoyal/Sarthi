@@ -14,6 +14,7 @@ import 'domain/car.dart';
 import 'domain/car_type.dart';
 import 'domain/driver_location.dart';
 import 'domain/geo_point.dart';
+import 'domain/hire_booking.dart';
 import 'domain/my_booking.dart';
 import 'domain/pickup_location.dart';
 import 'domain/place_suggestion.dart';
@@ -34,6 +35,7 @@ import 'view/widgets/end_trip_dialog.dart';
 import 'view/widgets/car_selector_field.dart';
 import 'view/widgets/fare_summary.dart';
 import 'view/widgets/map_pin_card.dart';
+import 'view/widgets/pay_as_you_go_summary.dart';
 import 'view/widgets/receipt_card.dart';
 import 'view/widgets/time_slot_picker.dart';
 import 'view_model/booking_details_view_model.dart';
@@ -348,6 +350,13 @@ const _carSuv = Car(
   transmission: Transmission.automatic,
 );
 
+const _carLuxury = Car(
+  id: 'c3',
+  registration: 'DL53LX9000',
+  type: CarType.luxury,
+  transmission: Transmission.automatic,
+);
+
 const _sampleCars = [_carSedan, _carSuv];
 
 /// Seeds the shared saved-cars view model with a canned list so booking-step
@@ -381,6 +390,7 @@ const _bookingPickup = PickupLocation(
 );
 
 Widget _booking({
+  HireMode mode = HireMode.byTheHour,
   int hours = 2,
   DateTime? scheduledAt,
   Car? car,
@@ -399,6 +409,7 @@ Widget _booking({
       ),
       bookingDetailsViewModelProvider.overrideWith(
         (ref) => BookingDetailsViewModel(
+          initialMode: mode,
           initialHours: hours,
           initialScheduledAt: scheduledAt,
           initialCar: car,
@@ -461,6 +472,30 @@ Widget bookingWithDuesPreview() => _booking(
       paymentStatus: RidePaymentStatus.due,
     ),
   ],
+);
+
+/// The switch on "Pay as you go", no car yet: no hours picker, the standard
+/// rate, "From ₹60" above the button.
+@Preview(
+  localizations: previewLocalizations,
+  name: 'Pay as you go',
+  group: 'Booking details',
+  theme: ridePreviewTheme,
+)
+Widget bookingPayAsYouGoPreview() => _booking(mode: HireMode.payAsYouGo);
+
+/// A luxury car picked: ₹3 a minute, ready to book.
+@Preview(
+  localizations: previewLocalizations,
+  name: 'Pay as you go — luxury car',
+  group: 'Booking details',
+  theme: ridePreviewTheme,
+)
+Widget bookingPayAsYouGoLuxuryPreview() => _booking(
+  mode: HireMode.payAsYouGo,
+  scheduledAt: DateTime(2026, 7, 18, 9, 30),
+  car: _carLuxury,
+  cars: const [_carSedan, _carLuxury],
 );
 
 // --- Multi-Stop planner ----------------------------------------------------
@@ -758,6 +793,25 @@ Widget fareStandardPreview() => _fare(const FareSummary(fare: 340, hours: 3));
 )
 Widget fareLuxuryPreview() => _fare(const FareSummary(fare: 440, hours: 3));
 
+/// The readout that takes the fare summary's place for "Pay as you go".
+@Preview(
+  localizations: previewLocalizations,
+  name: 'Pay as you go',
+  group: 'Fare summary',
+  theme: ridePreviewTheme,
+)
+Widget farePayAsYouGoPreview() => Padding(
+  padding: const EdgeInsets.all(24),
+  child: Align(
+    alignment: Alignment.topCenter,
+    child: const PayAsYouGoSummary(
+      minFare: 60,
+      includedMinutes: 15,
+      perMinute: 2,
+    ),
+  ),
+);
+
 // --- Car selector ----------------------------------------------------------
 // The saved-car dropdown the booking steps share, across its states.
 
@@ -932,6 +986,75 @@ MyBooking _ride({
   );
 }
 
+/// A pay-as-you-go ride at [status]: booked at ₹60 for 15 minutes, then
+/// [perMinutePaise] a minute. In progress it started [ran] ago; completed it
+/// took [ran], with [nightPaise] for the night.
+MyBooking _meteredRide({
+  required BookingStatus status,
+  Duration ran = const Duration(minutes: 47),
+  int perMinutePaise = 200,
+  int nightPaise = 0,
+  RidePaymentStatus paymentStatus = RidePaymentStatus.none,
+  RidePayment? payment,
+}) {
+  final now = DateTime.now();
+  final done = status == BookingStatus.completed;
+  final started = status == BookingStatus.inProgress || done;
+  // A finished trip was yesterday's; one on the road started [ran] ago.
+  final startedAt = done
+      ? now.subtract(const Duration(days: 1))
+      : now.subtract(ran);
+  final at = started
+      ? startedAt.subtract(const Duration(minutes: 2))
+      : now.add(const Duration(days: 1));
+  final rate = RideMeter(
+    minFarePaise: 6000,
+    includedMinutes: 15,
+    perMinutePaise: perMinutePaise,
+  );
+  final timePaise = rate.farePaiseFor(ran.inMinutes) - rate.minFarePaise;
+  return MyBooking(
+    id: 'preview-metered',
+    tripType: TripType.payAsYouGo,
+    status: status,
+    scheduledAt: at,
+    pickupAddress: _bookingPickup.address,
+    pickupPoint: _bookingPickup.point,
+    // The two hours the server holds for it; never shown.
+    endsAt: at.add(const Duration(hours: 2)),
+    farePaise: done
+        ? rate.minFarePaise + timePaise + nightPaise
+        : rate.minFarePaise,
+    fareEstimated: !done,
+    carRegistration: 'DL01AB1234',
+    carType: CarType.sedan,
+    transmission: Transmission.manual,
+    driverName: 'Ravi Kumar',
+    driverPhone: '+919800000001',
+    driverRating: 4.7,
+    driverRatingCount: 12,
+    startOtp: status == BookingStatus.accepted ? '4821' : null,
+    createdAt: at.subtract(const Duration(days: 1)),
+    acceptedAt: at.subtract(const Duration(hours: 20)),
+    arrivedAt: started ? at.subtract(const Duration(minutes: 5)) : null,
+    startedAt: started ? startedAt : null,
+    completedAt: done ? startedAt.add(ran) : null,
+    paymentStatus: paymentStatus,
+    paidAt: payment?.paidAt,
+    payment: payment,
+    meter: done
+        ? RideMeter(
+            minFarePaise: rate.minFarePaise,
+            includedMinutes: rate.includedMinutes,
+            perMinutePaise: rate.perMinutePaise,
+            minutes: ran.inMinutes,
+            timePaise: timePaise,
+            nightPaise: nightPaise,
+          )
+        : rate,
+  );
+}
+
 /// [others] are the customer's other rides in the list, for what [ride]
 /// carries from them.
 Widget _rideDetails(MyBooking ride, {List<MyBooking> others = const []}) {
@@ -1068,6 +1191,41 @@ Widget rideDetailsRanOverPreview() => _rideDetails(
   ),
 );
 
+/// Pay as you go, booked: the rate where a fare would be, no hours.
+@Preview(
+  localizations: previewLocalizations,
+  name: 'Pay as you go — driver assigned',
+  group: 'Ride details',
+  theme: ridePreviewTheme,
+)
+Widget rideDetailsPayAsYouGoAcceptedPreview() =>
+    _rideDetails(_meteredRide(status: BookingStatus.accepted));
+
+/// Pay as you go, 47 minutes in: the minutes and the amount so far.
+@Preview(
+  localizations: previewLocalizations,
+  name: 'Pay as you go — on trip',
+  group: 'Ride details',
+  theme: ridePreviewTheme,
+)
+Widget rideDetailsPayAsYouGoOnTripPreview() =>
+    _rideDetails(_meteredRide(status: BookingStatus.inProgress));
+
+/// Pay as you go, done after 47 minutes: ₹60 + 32 × ₹2, listed under the
+/// fare until it's paid.
+@Preview(
+  localizations: previewLocalizations,
+  name: 'Pay as you go — pay',
+  group: 'Ride details',
+  theme: ridePreviewTheme,
+)
+Widget rideDetailsPayAsYouGoDuePreview() => _rideDetails(
+  _meteredRide(
+    status: BookingStatus.completed,
+    paymentStatus: RidePaymentStatus.due,
+  ),
+);
+
 /// A trip due for payment that also collects an unpaid cancellation fee.
 @Preview(
   localizations: previewLocalizations,
@@ -1163,6 +1321,17 @@ Widget endTripDialogPreview() => Center(
   child: EndTripDialog(booking: _ride(status: BookingStatus.inProgress)),
 );
 
+/// A pay-as-you-go trip's dialog: its rate, no overtime line.
+@Preview(
+  localizations: previewLocalizations,
+  name: 'End trip dialog — pay as you go',
+  group: 'Ride details',
+  theme: ridePreviewTheme,
+)
+Widget endTripDialogPayAsYouGoPreview() => Center(
+  child: EndTripDialog(booking: _meteredRide(status: BookingStatus.inProgress)),
+);
+
 @Preview(
   localizations: previewLocalizations,
   name: 'Cancel sheet',
@@ -1206,6 +1375,33 @@ Widget receiptCardPreview() => Padding(
         paidAt: DateTime.now().subtract(const Duration(hours: 20)),
       ),
       fareBreakdown: const FareBreakdown(basePaise: 34000, nightPaise: 12200),
+    ),
+  ),
+);
+
+/// A paid pay-as-you-go trip in a luxury car, an hour into the night: the
+/// first 15 minutes, the extra time and the night charge add up to the fare.
+@Preview(
+  localizations: previewLocalizations,
+  name: 'Receipt — pay as you go',
+  group: 'Ride details',
+  theme: ridePreviewTheme,
+)
+Widget receiptPayAsYouGoPreview() => Padding(
+  padding: const EdgeInsets.all(Skyline.s16),
+  child: ReceiptCard(
+    booking: _meteredRide(
+      status: BookingStatus.completed,
+      ran: const Duration(minutes: 60),
+      perMinutePaise: 300,
+      nightPaise: 7400,
+      paymentStatus: RidePaymentStatus.paid,
+      payment: RidePayment(
+        mode: 'UPI_INTENT',
+        utr: '412345678901',
+        merchantOrderId: 'MOJUD_3f1c9a2b7d8e4f60a1b2c3d4e5f60718_m3k9x2',
+        paidAt: DateTime.now().subtract(const Duration(hours: 20)),
+      ),
     ),
   ),
 );

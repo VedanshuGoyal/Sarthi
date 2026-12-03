@@ -399,6 +399,95 @@ def main():
     check(S, "customer sees the overtime fare due", mine(o1).get("farePaise") == want
           and mine(o1).get("paymentStatus") == "due", mine(o1))
 
+    # ---- 11. pay as you go (docs/features/pay-as-you-go.md): no hours booked;
+    # ₹60 covers the first 15 minutes, then ₹2 a minute, plus the night charge.
+    S = "11"
+    RATE = {"minFarePaise": 6000, "includedMinutes": 15, "perMinutePaise": 200}
+
+    def pay_as_you_go(start_ist, rate=RATE, car=car_payload):
+        d = {"scheduledAt": start_ist.strftime("%Y-%m-%dT%H:%M:%S.000"), "pickup": PICKUP, **rate}
+        if car:
+            d["car"] = car
+        return {"tripType": "payAsYouGo", "details": d}
+
+    def metered(started_ist, minutes, booked_ist):
+        """(fare, timePaise, nightPaise) of a trip of whole minutes from started_ist."""
+        end = started_ist + dt.timedelta(minutes=minutes)
+        ns = booked_ist.replace(hour=22, minute=0, second=0, microsecond=0)
+        if started_ist > ns:
+            ns = started_ist
+        night_minutes = int((end - ns).total_seconds() // 60) if end > ns else 0
+        night_hours = (night_minutes + 59) // 60
+        night_paise = (50 + 24 * night_hours) * 100 if night_hours else 0
+        time_paise = max(minutes - RATE["includedMinutes"], 0) * RATE["perMinutePaise"]
+        return RATE["minFarePaise"] + time_paise + night_paise, time_paise, night_paise
+
+    def app13():
+        return {"Idempotency-Key": str(uuid.uuid4()), "X-App": "user_app", "X-Build": "13"}
+
+    def to_trip_start(bid):
+        a = req("POST", f"/driver/rides/{bid}/accept", token=td)
+        r = req("POST", f"/driver/rides/{bid}/arrive", token=td)
+        st = req("POST", f"/driver/rides/{bid}/start", {"otp": mine(bid).get("startOtp")}, token=td)
+        check(S, "accepted, at pickup, started", a[0] == 200 and r[0] == 200 and st[0] == 200, (a[:2], r[:2], st[:2]))
+
+    pstart = (dt.datetime.now(IST) + dt.timedelta(minutes=70)).replace(second=0, microsecond=0)
+    s, j, _ = req("POST", "/me/bookings", pay_as_you_go(pstart, dict(RATE, perMinutePaise=100)), token=ta, headers=app13())
+    check(S, "cheaper per-minute rate -> 400 fare_mismatch", s == 400 and j.get("code") == "fare_mismatch", (s, j))
+    s, j, _ = req("POST", "/me/bookings", pay_as_you_go(pstart, car=None), token=ta,
+                  headers={"Idempotency-Key": str(uuid.uuid4())})
+    check(S, "no car (old build) -> 400 car_required", s == 400 and j.get("code") == "car_required", (s, j))
+    s, j, _ = req("POST", "/me/bookings", pay_as_you_go(pstart), token=ta, headers=app13())
+    check(S, "book pay as you go -> 202", s == 202 and j.get("id"), (s, j))
+    p1 = j.get("id")
+    if not p1:
+        return
+    stored = psql(f"SELECT fare_paise::text || '/' || fare_estimated::int FROM bookings WHERE id='{p1}'")
+    check(S, "stored fare = the minimum, estimated", stored == "6000/1", stored)
+    mb = mine(p1)
+    check(S, "customer booking: payAsYouGo, from ₹60, with its meter", mb.get("tripType") == "payAsYouGo"
+          and mb.get("farePaise") == 6000 and mb.get("fareEstimated") is True and mb.get("meter") == RATE
+          and "hours" not in mb and "fareBreakdown" not in mb, mb)
+    s, j, _ = req("GET", f"/driver/rides/requests?lat={near['lat']}&lng={near['lng']}", token=td)
+    feed = next((r for r in (j.get("rides", []) if isinstance(j, dict) else []) if r.get("id") == p1), {})
+    check(S, "driver feed: the open request names the rate", feed.get("tripType") == "payAsYouGo"
+          and feed.get("meter") == RATE and feed.get("farePaise") == 6000, feed)
+    to_trip_start(p1)
+    psql(f"UPDATE bookings SET started_at = now() - interval '47 minutes 30 seconds' WHERE id = '{p1}'")
+    started = dt.datetime.now(IST) - dt.timedelta(minutes=47, seconds=30)
+    s, j, _ = req("POST", f"/driver/rides/{p1}/complete", token=td)
+    ride = j.get("ride", {}) if isinstance(j, dict) else {}
+    want, time_paise, night_paise = metered(started, 47, pstart)
+    check(S, "driver completes after 47 min -> metered fare", s == 200 and ride.get("farePaise") == want
+          and ride.get("fareEstimated") is False and "bookedFarePaise" not in ride
+          and ride.get("meter") == dict(RATE, minutes=47, timePaise=time_paise, nightPaise=night_paise), (s, j, want))
+    mb = mine(p1)
+    m = mb.get("meter") or {}
+    check(S, "customer sees the metered fare due, and its parts add up", mb.get("farePaise") == want
+          and mb.get("paymentStatus") == "due" and "bookedFarePaise" not in mb and m.get("minutes") == 47
+          and m.get("minFarePaise", 0) + m.get("timePaise", 0) + m.get("nightPaise", 0) == want, mb)
+    s, j, _ = req("POST", f"/me/bookings/{p1}/payment", token=ta)
+    check(S, "checkout = the metered fare + what was carried",
+          s == 200 and j.get("checkout", {}).get("amountPaise") == want + (mb.get("carriedPaise") or 0), (s, j, want, mb.get("carriedPaise")))
+    s, j, _ = req("POST", f"/me/bookings/{p1}/payment/sync", token=ta)
+    paid = j.get("booking", {}) if isinstance(j, dict) else {}
+    labels = [l.get("label", "") for l in (paid.get("payment") or {}).get("lines", []) if l.get("bookingId") == p1]
+    check(S, "paid; receipt line reads Pay as you go", s == 200 and paid.get("paymentStatus") == "paid"
+          and len(labels) == 1 and labels[0].startswith("Pay as you go · "), (s, j))
+
+    # Ended by the customer inside the first 15 minutes: the minimum fare.
+    s, j, _ = req("POST", "/me/bookings", pay_as_you_go(pstart + dt.timedelta(minutes=5)), token=ta, headers=app13())
+    check(S, "book a second pay as you go -> 202", s == 202 and j.get("id"), (s, j))
+    p2 = j.get("id")
+    if not p2:
+        return
+    to_trip_start(p2)
+    s, j, _ = req("POST", f"/me/bookings/{p2}/end", token=ta)
+    eb = j.get("booking", {}) if isinstance(j, dict) else {}
+    check(S, "customer ends at once -> ₹60, nothing 'booked' to compare", s == 200 and eb.get("status") == "completed"
+          and eb.get("farePaise") == 6000 and "bookedFarePaise" not in eb and eb.get("paymentStatus") == "due"
+          and eb.get("meter") == dict(RATE, minutes=0, timePaise=0, nightPaise=0), (s, j))
+
 
 if __name__ == "__main__":
     random.seed()

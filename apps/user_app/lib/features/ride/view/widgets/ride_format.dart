@@ -18,9 +18,10 @@ abstract final class RideFormat {
     TripType.oneWay => Icons.arrow_forward_rounded,
     TripType.roundTrip => Icons.schedule_rounded,
     TripType.multiStop => Icons.alt_route_rounded,
+    TripType.payAsYouGo => Icons.timer_outlined,
   };
 
-  /// "One-Way", "Round Trip", "Multi-Stop".
+  /// "One-Way", "Round Trip", "Multi-Stop", "Pay as you go".
   static String tripLabel(TripType type) => type.labelIn(_l10n);
 
   /// "Today, 9:30 AM", "Tomorrow, …", or "Mon, Oct 26, …" further out.
@@ -62,9 +63,73 @@ abstract final class RideFormat {
     return '$hour:$minute ${at.hour < 12 ? 'AM' : 'PM'}';
   }
 
-  /// "₹196", or "≈ ₹196" while the fare is an estimate.
-  static String fare(MyBooking b) =>
-      b.fareEstimated ? '≈ ₹${b.fareRupees}' : '₹${b.fareRupees}';
+  /// "₹196", or "≈ ₹196" while the fare is an estimate. A pay-as-you-go
+  /// trip that hasn't ended has no fare to estimate: it reads as its rate,
+  /// "From ₹60 · ₹2/min after 15 min" ([meterRate]).
+  static String fare(MyBooking b) {
+    final meter = b.meter;
+    if (meter != null && b.status != BookingStatus.completed) {
+      return meterRate(meter);
+    }
+    return b.fareEstimated ? '≈ ₹${b.fareRupees}' : '₹${b.fareRupees}';
+  }
+
+  /// "From ₹60 · ₹2/min after 15 min": the rate a pay-as-you-go trip was
+  /// booked at.
+  static String meterRate(RideMeter meter) => _l10n.fmtMeterRate(
+    rupees(meter.minFarePaise),
+    rupees(meter.perMinutePaise),
+    meter.includedMinutes,
+  );
+
+  /// What a pay-as-you-go trip's card says under its address while the trip
+  /// isn't over: "47 min so far · about ₹124" once it's on — read at [now],
+  /// the wall clock when null — and its rate ([meterRate]) before that.
+  /// Null for a finished or cancelled trip, and for every other trip type.
+  static String? meterLine(MyBooking b, {DateTime? now}) {
+    final meter = b.meter;
+    if (meter == null || !b.status.isActive) return null;
+    final at = now ?? DateTime.now();
+    final minutes = b.meterMinutesSoFar(at);
+    final paise = b.meterSoFarPaise(at);
+    return minutes == null || paise == null
+        ? meterRate(meter)
+        : _l10n.rideCardMeterSoFar(minutes, rupees(paise));
+  }
+
+  /// "47 min so far, about ₹124. Any night charge is added when the trip
+  /// ends.": the ride screen's note while a pay-as-you-go trip is on.
+  static String meterSoFar({required int minutes, required int paise}) =>
+      _l10n.rideDetailsMeterSoFar(minutes, rupees(paise));
+
+  /// What a finished pay-as-you-go trip's fare is made of, as (label,
+  /// amount) lines: "First 15 min" ₹60, "Extra time (32 min × ₹2)" ₹64 when
+  /// it ran past them, "Night charge" when there was one. Empty unless the
+  /// server sent the parts and they add up to the fare.
+  static List<(String, String)> meterLines(MyBooking b) {
+    final meter = b.meter;
+    if (meter == null ||
+        b.status != BookingStatus.completed ||
+        !meter.explains(b.farePaise)) {
+      return const [];
+    }
+    final l10n = _l10n;
+    final extra = meter.extraMinutes ?? 0;
+    final time = meter.timePaise ?? 0;
+    return [
+      (
+        l10n.receiptMeterIncluded(meter.includedMinutes),
+        rupees(meter.minFarePaise),
+      ),
+      if (extra > 0 || time > 0)
+        (
+          l10n.receiptMeterExtraTime(extra, rupees(meter.perMinutePaise)),
+          rupees(time),
+        ),
+      if (meter.nightPaise > 0)
+        (l10n.receiptNightCharge, rupees(meter.nightPaise)),
+    ];
+  }
 
   /// An amount in paise in whole rupees, the way fares read: "₹50".
   static String rupees(int paise) => '₹${(paise / 100).round()}';

@@ -1,6 +1,7 @@
 // The booking side in Hindi on narrow phones: Home and its trip chooser,
-// the Round Trip form and the Multi-Stop planner in each state, with the
-// sheets, dialogs and snackbars they open. Fails on any layout exception.
+// the Round Trip form (by the hour, and pay as you go) and the Multi-Stop
+// planner in each state, with the sheets, dialogs and snackbars they open.
+// Fails on any layout exception.
 
 import 'dart:async';
 import 'dart:convert';
@@ -19,6 +20,7 @@ import 'package:user_app/features/ride/data/cars_repository.dart';
 import 'package:user_app/features/ride/domain/car.dart';
 import 'package:user_app/features/ride/domain/car_type.dart';
 import 'package:user_app/features/ride/domain/geo_point.dart';
+import 'package:user_app/features/ride/domain/hire_booking.dart';
 import 'package:user_app/features/ride/domain/my_booking.dart';
 import 'package:user_app/features/ride/domain/pickup_location.dart';
 import 'package:user_app/features/ride/domain/transmission.dart';
@@ -27,6 +29,9 @@ import 'package:user_app/features/ride/ride_providers.dart';
 import 'package:user_app/features/ride/view/booking_details_screen.dart';
 import 'package:user_app/features/ride/view/multi_stop_planner_screen.dart';
 import 'package:user_app/features/ride/view/widgets/fare_summary.dart';
+import 'package:user_app/features/ride/view/widgets/hire_mode_switch.dart';
+import 'package:user_app/features/ride/view/widgets/hours_selector.dart';
+import 'package:user_app/features/ride/view/widgets/pay_as_you_go_summary.dart';
 import 'package:user_app/features/ride/view/widgets/trip_option_card.dart';
 import 'package:user_app/features/ride/view_model/booking_details_view_model.dart';
 import 'package:user_app/features/ride/view_model/multi_stop_planner_view_model.dart';
@@ -123,15 +128,21 @@ TripStartViewModel _gps() => TripStartViewModel(
   initialStart: _pickup,
 );
 
-Override _roundTrip({Car? car, int hours = 2, DateTime? at, DateTime? now}) =>
-    bookingDetailsViewModelProvider.overrideWith(
-      (ref) => BookingDetailsViewModel(
-        initialHours: hours,
-        initialScheduledAt: at,
-        initialCar: car,
-        clock: () => now ?? _now,
-      ),
-    );
+Override _roundTrip({
+  Car? car,
+  int hours = 2,
+  DateTime? at,
+  DateTime? now,
+  HireMode mode = HireMode.byTheHour,
+}) => bookingDetailsViewModelProvider.overrideWith(
+  (ref) => BookingDetailsViewModel(
+    initialMode: mode,
+    initialHours: hours,
+    initialScheduledAt: at,
+    initialCar: car,
+    clock: () => now ?? _now,
+  ),
+);
 
 Override _plan({
   List<StopDraft>? stops,
@@ -340,6 +351,174 @@ void main() {
             );
             checkHindiFits(tester);
           }
+        }
+      });
+
+      testWidgets('Round Trip form, pay as you go: no pickup, no car, a '
+          'luxury car with dues, too soon', (tester) async {
+        final hi = lookupAppLocalizations(const Locale('hi'));
+        final states = <(List<Override>, String)>[
+          // GPS gave nothing: choose a pickup. The standard rate shows.
+          (
+            [
+              _start(
+                () => TripStartViewModel(repository: FakeLocationRepository()),
+              ),
+              _roundTrip(mode: HireMode.payAsYouGo),
+            ],
+            hi.payAsYouGoRate('₹60', 15, '₹2'),
+          ),
+          // Pickup found, no car yet.
+          (
+            [_start(_gps), _roundTrip(mode: HireMode.payAsYouGo)],
+            hi.payAsYouGoRate('₹60', 15, '₹2'),
+          ),
+          // The luxury car, with an earlier ride's dues to add.
+          (
+            [
+              _start(_gps),
+              _roundTrip(
+                mode: HireMode.payAsYouGo,
+                car: _cars.first,
+                at: DateTime(2030, 10, 26, 21),
+              ),
+            ],
+            hi.payAsYouGoRate('₹60', 15, '₹3'),
+          ),
+          // A start too soon for a driver to accept.
+          (
+            [
+              _start(_gps),
+              _roundTrip(
+                mode: HireMode.payAsYouGo,
+                car: _cars.last,
+                at: DateTime(2030, 10, 26, 7),
+                now: DateTime(2030, 10, 26, 6, 45),
+              ),
+            ],
+            hi.payAsYouGoRate('₹60', 15, '₹2'),
+          ),
+        ];
+        for (final (overrides, rate) in states) {
+          for (final height in const [640.0, 2400.0]) {
+            await _pumpFresh(
+              tester,
+              const BookingDetailsScreen(),
+              width: width,
+              height: height,
+              overrides: [
+                _rides(owed: _owed),
+                _savedCars(),
+                ...overrides,
+              ],
+            );
+            checkHindiFits(tester);
+            check(find.byType(PayAsYouGoSummary).evaluate()).isNotEmpty();
+            check(find.byType(FareSummary).evaluate()).isEmpty();
+            check(find.text(hi.payAsYouGoFrom('₹60')).evaluate()).isNotEmpty();
+            // On the tall phone the whole form is laid out.
+            if (height > 2000) {
+              check(find.text(rate).evaluate()).isNotEmpty();
+              check(find.text(hi.payAsYouGoSubtitle).evaluate()).isNotEmpty();
+              check(find.byType(HoursSelector).evaluate()).isEmpty();
+            }
+          }
+        }
+      });
+
+      testWidgets('Round Trip form: the switch, tapped there and back', (
+        tester,
+      ) async {
+        final hi = lookupAppLocalizations(const Locale('hi'));
+        await _pumpFresh(
+          tester,
+          const BookingDetailsScreen(),
+          width: width,
+          overrides: [
+            _rides(),
+            _savedCars(),
+            _start(_gps),
+            _roundTrip(car: _cars.first, hours: 12),
+          ],
+        );
+        final chips = find.descendant(
+          of: find.byType(HireModeSwitch),
+          matching: find.byType(ChoiceChip),
+        );
+        check(chips.evaluate().length).equals(2);
+        check(find.byType(HoursSelector).evaluate()).isNotEmpty();
+
+        await tester.tap(
+          find.widgetWithText(ChoiceChip, hi.hireModePayAsYouGo),
+        );
+        await tester.pumpAndSettle();
+        checkHindiFits(tester);
+        check(find.byType(HoursSelector).evaluate()).isEmpty();
+        check(
+          find.text(hi.payAsYouGoRate('₹60', 15, '₹3')).evaluate(),
+        ).isNotEmpty();
+        check(
+          find.text(hi.payAsYouGoPerMinuteAfter('₹3', 15)).evaluate(),
+        ).isNotEmpty();
+
+        await tester.tap(find.widgetWithText(ChoiceChip, hi.hireModeByTheHour));
+        await tester.pumpAndSettle();
+        checkHindiFits(tester);
+        check(find.byType(HoursSelector).evaluate()).isNotEmpty();
+        check(find.byType(FareSummary).evaluate()).isNotEmpty();
+      });
+
+      testWidgets('Pay as you go: booked, and refused with a retry', (
+        tester,
+      ) async {
+        for (final refused in [false, true]) {
+          final repository = BookingRepository(
+            baseUrl: 'http://api',
+            tokenGetter: () => 'tok',
+            client: MockClient((request) async {
+              if (request.method != 'POST') {
+                return http.Response(jsonEncode({'bookings': []}), 200);
+              }
+              return refused
+                  ? http.Response(
+                      jsonEncode({
+                        'error':
+                            'the fare has changed, please review it and book '
+                            'again',
+                        'code': 'fare_mismatch',
+                      }),
+                      400,
+                    )
+                  : http.Response(jsonEncode({'id': 'b9'}), 202);
+            }),
+          );
+          await _pumpFresh(
+            tester,
+            HomeScreen(user: _user),
+            width: width,
+            overrides: [
+              bookingRepositoryProvider.overrideWithValue(repository),
+              myBookingsViewModelProvider.overrideWith(
+                (ref) => MyBookingsViewModel(repository: repository),
+              ),
+              _savedCars(),
+              _start(_gps),
+              _roundTrip(car: _cars.first, mode: HireMode.payAsYouGo),
+            ],
+          );
+          // The featured card is Round Trip; its page opens on the switch's
+          // other side.
+          await tester.tap(find.byType(TripOptionCard).first);
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(SarthiPrimaryButton));
+          await tester.pumpAndSettle();
+
+          checkHindiFits(tester);
+          check(
+            find
+                .textContaining(refused ? 'बुक नहीं हुई' : 'बुक हो गई')
+                .evaluate(),
+          ).isNotEmpty();
         }
       });
 

@@ -151,13 +151,14 @@ func NewBookingService(store BookingStore, alerts BookingAlerter, live DriverLoc
 func (s *BookingService) SetPaymentsEnabled(on bool) { s.paymentsOff = !on }
 
 // Record validates and persists userID's confirmed booking of the given
-// tripType ("roundTrip", "oneWay", "multiStop"), returning the stored booking
-// with the id the database assigned.
+// tripType ("roundTrip", "oneWay", "multiStop", "payAsYouGo"), returning the
+// stored booking with the id the database assigned.
 //
 // requireCar is set for apps that ask for the customer's car on every trip
 // type (the user app from build 10): such a booking must name a complete
 // car, or it is refused with [ErrCarRequired]. Older builds book
-// multi-stop trips without a car, and any driver may take those.
+// multi-stop trips without a car, and any driver may take those. A
+// pay-as-you-go trip always needs its car: the rate depends on it.
 //
 // A customer with a ride or fee still to pay for may book: what they owe
 // is collected with their next payment (see [PaymentService.Checkout]). A
@@ -182,7 +183,7 @@ func (s *BookingService) Record(
 	if err != nil {
 		return domain.Booking{}, false, fmt.Errorf("%w: %v", ErrInvalidBooking, err)
 	}
-	if requireCar && !completeCar(plan.Car) {
+	if (requireCar || tripType == TripPayAsYouGo) && !completeCar(plan.Car) {
 		slog.WarnContext(ctx, "booking refused: no car", "userId", userID, "tripType", tripType)
 		return domain.Booking{}, false, ErrCarRequired
 	}
@@ -509,6 +510,31 @@ func roundTripBreakdown(plan tripPlan, farePaise int64) *domain.FareBreakdown {
 	return &domain.FareBreakdown{BasePaise: base, NightPaise: night}
 }
 
+// fareMeter is the meter of pay-as-you-go booking b, whose fare is
+// farePaise, as the apps show it: its rate and — once the trip is completed
+// — the minutes it ran and the fare's parts. The parts are left out when
+// they don't add up to the fare (one set by hand), rather than show a
+// receipt whose lines don't sum. Nil for every other trip type.
+func fareMeter(plan tripPlan, b domain.Booking, farePaise int64) *domain.FareMeter {
+	if plan.Meter == nil {
+		return nil
+	}
+	m := &domain.FareMeter{
+		MinFarePaise:    plan.Meter.MinFarePaise,
+		IncludedMinutes: plan.Meter.IncludedMinutes,
+		PerMinutePaise:  plan.Meter.PerMinutePaise,
+	}
+	if b.Status != domain.RideStatusCompleted || b.StartedAt == nil || b.CompletedAt == nil {
+		return m
+	}
+	c := meteredFare(plan, *b.StartedAt, *b.CompletedAt)
+	if c.total() != farePaise {
+		return m
+	}
+	m.Minutes, m.TimePaise, m.NightPaise = &c.Minutes, &c.TimePaise, &c.NightPaise
+	return m
+}
+
 // toCustomerBooking renders a stored booking for the customer app, with
 // pickupFee what cancelling costs once the driver is at the pickup. ok is
 // false for one whose details can't be read.
@@ -567,6 +593,13 @@ func toCustomerBooking(ctx context.Context, ub domain.UserBooking, now time.Time
 	}
 	if b.TripType == TripRoundTrip {
 		cb.FareBreakdown = roundTripBreakdown(plan, fare)
+	}
+	if cb.Meter = fareMeter(plan, b, fare); cb.Meter != nil {
+		// No hours were booked, so there's no booked fare to compare the
+		// final one with; and the fare is an estimate only until the meter
+		// is read.
+		cb.BookedFarePaise = 0
+		cb.FareEstimated = b.Status != domain.RideStatusCompleted
 	}
 	if b.Status == domain.RideStatusAccepted || b.Status == domain.RideStatusArrived {
 		cb.StartOTP = b.StartOTP

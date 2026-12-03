@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sarthi_shared/sarthi_shared.dart';
 
 import '../../../l10n/l10n.dart';
+import '../domain/hire_booking.dart';
 import '../domain/pickup_location.dart';
-import '../domain/round_trip_booking.dart';
+import '../domain/round_trip_fare.dart' show nightFlatCharge, nightHourlyCharge;
 import '../ride_providers.dart';
 import '../view_model/booking_details_view_model.dart';
 import '../view_model/trip_start_view_model.dart';
@@ -12,6 +13,8 @@ import 'pickup_location_screen.dart';
 import 'widgets/add_car_sheet.dart';
 import 'widgets/car_selector_field.dart';
 import 'widgets/fare_summary.dart';
+import 'widgets/hire_mode_switch.dart';
+import 'widgets/pay_as_you_go_summary.dart';
 import 'widgets/ride_format.dart';
 import 'widgets/ride_note.dart';
 import 'widgets/ride_theme.dart';
@@ -28,17 +31,22 @@ import 'widgets/trip_start_row.dart';
 /// duration, a start date/time, and one of their saved cars from the same
 /// dropdown One-Way uses (adding a car inline when needed). Money still owed
 /// on earlier rides doesn't stop the booking: a note above the CTA says it
-/// will be added to this trip's payment. On confirm the assembled
-/// [RoundTripBooking] is handed back via [onConfirmed]. Form state
-/// lives in [bookingDetailsViewModelProvider]; this view only renders it and
-/// drives the pickers.
+/// will be added to this trip's payment.
+///
+/// "How long?" has a two-way switch: "By the hour" (the default) shows the
+/// hours picker and the hourly estimate; "Pay as you go" books no hours, so
+/// it shows the per-minute rate instead, and "From ₹60" above the CTA.
+///
+/// On confirm the assembled booking is handed back via [onConfirmed] as a
+/// [HireBooking]: an [HourlyHire] or a [PayAsYouGoHire], whichever the
+/// switch was on. Form state lives in [bookingDetailsViewModelProvider];
+/// this view only renders it and drives the pickers.
 class BookingDetailsScreen extends ConsumerWidget {
   const BookingDetailsScreen({super.key, this.onConfirmed});
 
   /// Invoked with the assembled booking when the CTA is tapped. Defaults to
   /// popping the screen and returning the booking to the previous route.
-  final void Function(BuildContext context, RoundTripBooking booking)?
-  onConfirmed;
+  final void Function(BuildContext context, HireBooking booking)? onConfirmed;
 
   Future<void> _pickDate(
     BuildContext context,
@@ -80,7 +88,7 @@ class BookingDetailsScreen extends ConsumerWidget {
     if (pickup != null) vm.setStart(pickup);
   }
 
-  void _confirm(BuildContext context, RoundTripBooking booking) {
+  void _confirm(BuildContext context, HireBooking booking) {
     if (onConfirmed != null) return onConfirmed!(context, booking);
     Navigator.of(context).pop(booking);
   }
@@ -118,7 +126,8 @@ class BookingDetailsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final pickup = start.start;
-    final booking = pickup == null ? null : vm.bookingFrom(pickup);
+    final booking = pickup == null ? null : vm.hireFrom(pickup);
+    final rate = vm.payAsYouGoTariff;
     final String? hint = switch ((pickup, vm.car)) {
       (null, _) when start.isLocating => l10n.tripStartFindingLocation,
       (null, _) => l10n.roundTripChoosePickupToContinue,
@@ -151,15 +160,50 @@ class BookingDetailsScreen extends ConsumerWidget {
                         const SizedBox(height: 24),
                         _Section(
                           title: l10n.roundTripHowLong,
-                          subtitle: l10n.roundTripHowLongSubtitle,
-                          child: HoursSelector(
-                            hours: vm.hours,
-                            quickHours: BookingDetailsViewModel.quickHours,
-                            canDecrement: vm.canDecrementHours,
-                            canIncrement: vm.canIncrementHours,
-                            onDecrement: vm.decrementHours,
-                            onIncrement: vm.incrementHours,
-                            onQuickPick: vm.setHours,
+                          subtitle: vm.isPayAsYouGo
+                              ? l10n.payAsYouGoSubtitle
+                              : l10n.roundTripHowLongSubtitle,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              HireModeSwitch(
+                                mode: vm.mode,
+                                onChanged: vm.setMode,
+                              ),
+                              const SizedBox(height: 12),
+                              if (vm.isPayAsYouGo) ...[
+                                RideNote(
+                                  icon: Icons.timer_outlined,
+                                  text: l10n.payAsYouGoRate(
+                                    '₹${rate.minFare}',
+                                    rate.includedMinutes,
+                                    '₹${rate.perMinute}',
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                // The rate above leaves the night charge
+                                // out; say so before the customer books.
+                                Text(
+                                  l10n.payAsYouGoNightNote(
+                                    '₹$nightFlatCharge',
+                                    '₹$nightHourlyCharge',
+                                  ),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ] else
+                                HoursSelector(
+                                  hours: vm.hours,
+                                  quickHours:
+                                      BookingDetailsViewModel.quickHours,
+                                  canDecrement: vm.canDecrementHours,
+                                  canIncrement: vm.canIncrementHours,
+                                  onDecrement: vm.decrementHours,
+                                  onIncrement: vm.incrementHours,
+                                  onQuickPick: vm.setHours,
+                                ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -196,12 +240,18 @@ class BookingDetailsScreen extends ConsumerWidget {
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: FareSummary(
-                            fare: vm.fare,
-                            hours: vm.hours,
-                            approximate: !vm.canConfirm,
-                            onDisclaimerTap: () => _showFareNote(context),
-                          ),
+                          child: vm.isPayAsYouGo
+                              ? PayAsYouGoSummary(
+                                  minFare: rate.minFare,
+                                  includedMinutes: rate.includedMinutes,
+                                  perMinute: rate.perMinute,
+                                )
+                              : FareSummary(
+                                  fare: vm.fare,
+                                  hours: vm.hours,
+                                  approximate: !vm.canConfirm,
+                                  onDisclaimerTap: () => _showFareNote(context),
+                                ),
                         ),
                         if (hint != null)
                           Padding(

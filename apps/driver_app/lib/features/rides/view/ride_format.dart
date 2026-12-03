@@ -35,6 +35,60 @@ abstract final class RideFormat {
   /// [rupees] of an amount in paise, to the nearest rupee: 5000 → ₹50.
   static String paise(int amount) => rupees((amount / 100).round());
 
+  /// [rupees] of an amount in paise, keeping any paise: 200 → ₹2,
+  /// 250 → ₹2.50. For a rate, which [paise] would round to another price.
+  static String paiseExact(int amount) {
+    final rest = amount.abs() % 100;
+    if (rest == 0) return rupees(amount ~/ 100);
+    final whole = rupees(amount.abs() ~/ 100);
+    return '${amount < 0 ? '-' : ''}$whole.${rest.toString().padLeft(2, '0')}';
+  }
+
+  /// "From ₹60 · ₹2/min after 15 min" — what a pay-as-you-go trip costs,
+  /// from its [meter]: the minimum fare, then each minute after the minutes
+  /// it covers.
+  static String meterRate(RideMeter meter) => _l10n.fmtMeterFare(
+    paiseExact(meter.minFarePaise),
+    paiseExact(meter.perMinutePaise),
+    meter.includedMinutes,
+  );
+
+  /// The ride's fare: "₹340" — or, on a pay-as-you-go trip that isn't
+  /// completed ([Ride.openMeter]), its rate ([meterRate]) in place of an
+  /// amount; once completed, the final fare like any other.
+  static String fare(Ride ride) => switch (ride.openMeter) {
+    final meter? => meterRate(meter),
+    null => rupees(ride.fareRupees),
+  };
+
+  /// "47 min" — the time a completed pay-as-you-go trip took, from its
+  /// [meter].
+  static String meterTime(RideMeter meter) =>
+      duration(Duration(minutes: meter.minutes ?? 0));
+
+  /// A completed pay-as-you-go trip's fare, line by line, as (what, how
+  /// much): "First 15 min" ₹60, "Extra time (32 min × ₹2)" ₹64 and — on a
+  /// night trip — "Night charge" ₹50. The amounts add up to the fare. Empty
+  /// until the trip is completed.
+  static List<(String, String)> meterLines(RideMeter meter) {
+    final extraMinutes = meter.extraMinutes;
+    if (extraMinutes == null) return const [];
+    final timePaise = meter.timePaise ?? 0;
+    final nightPaise = meter.nightPaise ?? 0;
+    return [
+      (
+        _l10n.fmtMeterIncluded(meter.includedMinutes),
+        paiseExact(meter.minFarePaise),
+      ),
+      if (extraMinutes > 0 || timePaise > 0)
+        (
+          _l10n.fmtMeterExtra(extraMinutes, paiseExact(meter.perMinutePaise)),
+          paiseExact(timePaise),
+        ),
+      if (nightPaise > 0) (_l10n.fmtMeterNight, paiseExact(nightPaise)),
+    ];
+  }
+
   /// Where a ride's money stands: "Awaiting payment", "Paid · your share
   /// ₹44 after commission", "Paid out". Empty when there's nothing to pay.
   static String payment(Ride ride) =>
@@ -122,8 +176,8 @@ abstract final class RideFormat {
   }
 
   /// What the ride books the driver for: "3 h hire", "~45 min drive",
-  /// "2 stops · 1 h 45 min" — or, for a trip type this build doesn't know,
-  /// just the booked span ("2 h").
+  /// "2 stops · 1 h 45 min", "Pay as you go" (which books no time) — or,
+  /// for a trip type this build doesn't know, just the booked span ("2 h").
   static String span(Ride ride) => switch (ride.kind) {
     TripKind.roundTrip => _l10n.fmtSpanHire(
       ride.hours ?? ride.duration.inHours,
@@ -137,8 +191,20 @@ abstract final class RideFormat {
       ride.stops.length,
       duration(ride.duration),
     ),
+    TripKind.payAsYouGo => _l10n.tripKindPayAsYouGo,
     TripKind.other => duration(ride.duration),
   };
+
+  /// The line under a ride's start time: its [span] — or, on a
+  /// pay-as-you-go ride, whose kind is named above it, the rate ([fare])
+  /// until the trip is completed and then the time it took ("47 min").
+  static String booked(Ride ride) {
+    if (ride.fareIsMinimum) return fare(ride);
+    return switch (ride.finalMeter) {
+      final meter? => meterTime(meter),
+      null => span(ride),
+    };
+  }
 
   /// +91 98765 43210
   static String phone(String e164) {
@@ -173,5 +239,6 @@ IconData tripKindIcon(TripKind kind) => switch (kind) {
   TripKind.oneWay => Icons.arrow_forward_rounded,
   TripKind.roundTrip => Icons.schedule_rounded,
   TripKind.multiStop => Icons.alt_route_rounded,
+  TripKind.payAsYouGo => Icons.timer_rounded,
   TripKind.other => Icons.directions_car_rounded,
 };

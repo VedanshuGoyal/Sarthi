@@ -77,6 +77,10 @@ const int pickupCancellationFeePaise = 5000;
 /// decision, 17 Nov 2026).
 const Duration overtimeGrace = Duration(minutes: 15);
 
+/// How long a pay-as-you-go trip's meter runs at most: time past this isn't
+/// charged. Mirrors the server's longest hire.
+const Duration meterLimit = Duration(hours: 24);
+
 /// What the customer owes on bookings other than the one at hand — unpaid
 /// finished rides and cancellation fees — collected together with that
 /// one's payment: [paise], and whether it's all one ride's ([oneRide]),
@@ -264,6 +268,86 @@ class FareBreakdown {
   }
 }
 
+/// The meter of a pay-as-you-go trip: the rate it was booked at — a
+/// minimum fare covering the first [includedMinutes], then [perMinutePaise]
+/// for each whole minute after — and, once the trip has ended, the minutes
+/// it took and what they and the night came to. Amounts are in paise.
+class RideMeter {
+  const RideMeter({
+    required this.minFarePaise,
+    required this.includedMinutes,
+    required this.perMinutePaise,
+    this.minutes,
+    this.timePaise,
+    this.nightPaise = 0,
+  });
+
+  /// The least the trip costs; pays for the first [includedMinutes].
+  final int minFarePaise;
+  final int includedMinutes;
+
+  /// Charged for each whole minute past [includedMinutes].
+  final int perMinutePaise;
+
+  /// All the minutes the trip took; null until it has ended.
+  final int? minutes;
+
+  /// The charge for the minutes past [includedMinutes]; null until the trip
+  /// has ended.
+  final int? timePaise;
+
+  /// The late-night charge, worked out by the server when the trip ends; 0
+  /// when there's none, and until then.
+  final int nightPaise;
+
+  /// Whether the trip has ended and been metered.
+  bool get isFinal => minutes != null && timePaise != null;
+
+  /// The minutes charged at [perMinutePaise] — those past
+  /// [includedMinutes]; null until the trip has ended.
+  int? get extraMinutes => switch (minutes) {
+    final minutes? when isFinal => max(minutes - includedMinutes, 0),
+    _ => null,
+  };
+
+  /// What a trip of [minutes] whole minutes comes to, before any night
+  /// charge: never under [minFarePaise].
+  int farePaiseFor(int minutes) =>
+      minFarePaise + perMinutePaise * max(minutes - includedMinutes, 0);
+
+  /// Whether the ended trip's parts — the minimum, the extra time and the
+  /// night charge — add up to [farePaise], so they can be shown as what the
+  /// fare is made of.
+  bool explains(int farePaise) =>
+      isFinal && minFarePaise + timePaise! + nightPaise == farePaise;
+
+  /// Reads a booking's `meter` block, or null when it's missing or
+  /// malformed.
+  static RideMeter? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final minFare = _count(json['minFarePaise']);
+    final included = _count(json['includedMinutes']);
+    final perMinute = _count(json['perMinutePaise']);
+    if (minFare == null || included == null || perMinute == null) return null;
+    final minutes = _count(json['minutes']);
+    final time = _count(json['timePaise']);
+    // The trip's totals come together or not at all.
+    final ended = minutes != null && time != null;
+    return RideMeter(
+      minFarePaise: minFare,
+      includedMinutes: included,
+      perMinutePaise: perMinute,
+      minutes: ended ? minutes : null,
+      timePaise: ended ? time : null,
+      nightPaise: ended ? _count(json['nightPaise']) ?? 0 : 0,
+    );
+  }
+
+  /// A whole number that isn't negative, or null.
+  static int? _count(Object? value) =>
+      value is num && value >= 0 ? value.toInt() : null;
+}
+
 /// The stars (1–5) and optional note one side of a ride gave the other.
 class RideRating {
   const RideRating({required this.stars, this.note});
@@ -318,6 +402,7 @@ class MyBooking {
     this.paidAt,
     this.payment,
     this.fareBreakdown,
+    this.meter,
     this.cancellationFeePaise = 0,
     this.bookedFarePaise,
     this.carriedPaise = 0,
@@ -342,6 +427,10 @@ class MyBooking {
 
   /// The expected drive time of a One-Way or Multi-Stop trip.
   final int? estimatedMinutes;
+
+  /// When the trip is booked to end. On a pay-as-you-go trip it is only the
+  /// time the server holds the driver for — not shown, and no measure of how
+  /// long the trip is (see [duration], [bookedHours]).
   final DateTime? endsAt;
   final int farePaise;
   final bool fareEstimated;
@@ -391,6 +480,10 @@ class MyBooking {
   /// A Round Trip's base fare and night surcharge; null when not sent.
   final FareBreakdown? fareBreakdown;
 
+  /// A pay-as-you-go trip's rate and, once it has ended, the minutes it
+  /// took and what they came to. Null on every other trip type.
+  final RideMeter? meter;
+
   /// While the driver waits at the pickup: what cancelling now costs. On a
   /// cancelled ride: the fee charged, paid like a fare (see
   /// [paymentStatus]). 0 when there's none.
@@ -416,11 +509,18 @@ class MyBooking {
   /// pickup, 0 before then (and from servers without the fee).
   int get cancelFeeNowPaise => canCancel ? cancellationFeePaise : 0;
 
+  /// Whether this is a pay-as-you-go trip: no hours booked, charged by the
+  /// minute (see [meter]).
+  bool get isPayAsYouGo => tripType == TripType.payAsYouGo;
+
   /// Whether the finished trip was charged for the time actually used
   /// instead of as booked: the customer ended it early, or it ran past its
-  /// booked time. [bookedFarePaise] is then the fare as booked.
+  /// booked time. [bookedFarePaise] is then the fare as booked. Never a
+  /// pay-as-you-go trip: it has no booked fare to be charged instead of.
   bool get chargedByTime =>
-      status == BookingStatus.completed && bookedFarePaise != null;
+      !isPayAsYouGo &&
+      status == BookingStatus.completed &&
+      bookedFarePaise != null;
 
   /// Whether the customer ended the trip before its booked end: charged for
   /// the time used, at most the booked fare.
@@ -446,9 +546,11 @@ class MyBooking {
 
   /// The hours the trip is booked for: a Round Trip's [hours]; for the
   /// others, the booked window ([endsAt] − [scheduledAt]) rounded up to
-  /// whole hours, at least 1. Null when neither is known. Mirrors the
-  /// server's over-time rule.
+  /// whole hours, at least 1. Null when neither is known — and always on a
+  /// pay-as-you-go trip, which books no hours. Mirrors the server's
+  /// over-time rule.
   int? get bookedHours {
+    if (isPayAsYouGo) return null;
     if (tripType == TripType.roundTrip && (hours ?? 0) > 0) return hours;
     final end = endsAt;
     if (end == null) return null;
@@ -457,7 +559,8 @@ class MyBooking {
 
   /// From when a trip in progress is past its booked time and the extra
   /// time is charged: [startedAt] plus [bookedHours] plus [overtimeGrace].
-  /// Null when either is unknown.
+  /// Null when either is unknown — so always on a pay-as-you-go trip, which
+  /// has no booked time to run past.
   DateTime? get overtimeFrom {
     final started = startedAt;
     final booked = bookedHours;
@@ -486,6 +589,30 @@ class MyBooking {
     // Whole minutes first, as the server prices it: 2 h 0 min 30 s is 2 h.
     return max((ended.difference(started).inMinutes + 59) ~/ 60, 1);
   }
+
+  /// The whole minutes a pay-as-you-go trip in progress has run at [now],
+  /// seconds dropped, never negative and at most [meterLimit]. Null unless
+  /// the trip is in progress with a start time and a [meter].
+  int? meterMinutesSoFar(DateTime now) {
+    final started = startedAt;
+    if (!isPayAsYouGo ||
+        meter == null ||
+        status != BookingStatus.inProgress ||
+        started == null) {
+      return null;
+    }
+    return now.difference(started).inMinutes.clamp(0, meterLimit.inMinutes);
+  }
+
+  /// What a pay-as-you-go trip in progress has come to at [now], in paise:
+  /// the minimum fare plus the per-minute rate for each whole minute past
+  /// the included ones ([meterMinutesSoFar]). Without the night charge,
+  /// which only the server works out, when the trip ends. Null unless the
+  /// trip is in progress with a start time and a [meter].
+  int? meterSoFarPaise(DateTime now) => switch (meterMinutesSoFar(now)) {
+    final minutes? => meter!.farePaiseFor(minutes),
+    null => null,
+  };
 
   /// Each started hour of [d] counted as a whole one.
   static int _startedHours(Duration d) =>
@@ -530,8 +657,10 @@ class MyBooking {
   };
 
   /// How long the trip is booked for: the hours of a Round Trip, the expected
-  /// drive of the others, else the booked window.
+  /// drive of the others, else the booked window. Null on a pay-as-you-go
+  /// trip: it's booked for no set time, and its [endsAt] is planning only.
   Duration? get duration {
+    if (isPayAsYouGo) return null;
     if (hours case final hours?) return Duration(hours: hours);
     if (estimatedMinutes case final minutes?) return Duration(minutes: minutes);
     return endsAt?.difference(scheduledAt);
@@ -543,6 +672,7 @@ class MyBooking {
   static TripType _tripType(Object? value) => switch (value) {
     'oneWay' => TripType.oneWay,
     'multiStop' => TripType.multiStop,
+    'payAsYouGo' => TripType.payAsYouGo,
     _ => TripType.roundTrip,
   };
 
@@ -620,9 +750,10 @@ class MyBooking {
         )) {
       status = BookingStatus.expired;
     }
+    final tripType = _tripType(json['tripType']);
     return MyBooking(
       id: id,
-      tripType: _tripType(json['tripType']),
+      tripType: tripType,
       status: status,
       scheduledAt: scheduledAt,
       pickupAddress: pickup['address'] as String? ?? '',
@@ -670,6 +801,10 @@ class MyBooking {
       paidAt: _time(json['paidAt']),
       payment: RidePayment.tryParse(json['payment']),
       fareBreakdown: FareBreakdown.tryParse(json['fareBreakdown']),
+      // Only a pay-as-you-go trip is metered.
+      meter: tripType == TripType.payAsYouGo
+          ? RideMeter.tryParse(json['meter'])
+          : null,
       cancellationFeePaise: _paise(json['cancellationFeePaise']) ?? 0,
       bookedFarePaise: _paise(json['bookedFarePaise']),
       carriedPaise: _paise(json['carriedPaise']) ?? 0,

@@ -36,11 +36,15 @@ enum RideStatus {
       this == accepted || this == arrived || this == inProgress;
 }
 
-/// The three ways a customer books a driver.
+/// The ways a customer books a driver.
 enum TripKind {
   roundTrip('roundTrip'),
   oneWay('oneWay'),
   multiStop('multiStop'),
+
+  /// No hours booked: the customer pays for the minutes the trip takes, at
+  /// the ride's [Ride.meter] rate.
+  payAsYouGo('payAsYouGo'),
 
   /// A trip type this app version doesn't know — a newer server's. Shown as
   /// a plain booking for its time span rather than as a round trip, whose
@@ -168,6 +172,67 @@ class RideRating {
   }
 }
 
+/// A pay-as-you-go trip's rate and, once the trip is completed, the time it
+/// took and what that came to. Amounts are in paise.
+class RideMeter {
+  const RideMeter({
+    required this.minFarePaise,
+    required this.includedMinutes,
+    required this.perMinutePaise,
+    this.minutes,
+    this.timePaise,
+    this.nightPaise,
+  });
+
+  /// The least the trip costs. It covers the first [includedMinutes].
+  final int minFarePaise;
+  final int includedMinutes;
+
+  /// What each minute after the first [includedMinutes] costs.
+  final int perMinutePaise;
+
+  /// Every minute the trip took, from its start to its end. Null until the
+  /// trip is completed.
+  final int? minutes;
+
+  /// The charge for the minutes past [includedMinutes]. Null until the trip
+  /// is completed.
+  final int? timePaise;
+
+  /// The night charge — 0 for a daytime trip. Null until the trip is
+  /// completed.
+  final int? nightPaise;
+
+  /// The minutes charged at [perMinutePaise]: those past [includedMinutes].
+  /// Null until the trip is completed.
+  int? get extraMinutes => switch (minutes) {
+    final used? => used > includedMinutes ? used - includedMinutes : 0,
+    null => null,
+  };
+
+  /// Parses `meter`, or null when absent or unreadable — the ride then
+  /// shows its plain fare.
+  static RideMeter? tryParse(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    int? whole(String key) => switch (json[key]) {
+      final num n => n.toInt(),
+      _ => null,
+    };
+    final minFare = whole('minFarePaise');
+    final included = whole('includedMinutes');
+    final perMinute = whole('perMinutePaise');
+    if (minFare == null || included == null || perMinute == null) return null;
+    return RideMeter(
+      minFarePaise: minFare,
+      includedMinutes: included,
+      perMinutePaise: perMinute,
+      minutes: whole('minutes'),
+      timePaise: whole('timePaise'),
+      nightPaise: whole('nightPaise'),
+    );
+  }
+}
+
 /// Where the money for a completed ride — or a cancelled one with a
 /// [Ride.cancellationFeePaise] — stands.
 enum RidePaymentStatus {
@@ -228,6 +293,7 @@ class Ride {
     this.sharePaise,
     this.cancellationFeePaise,
     this.bookedFarePaise,
+    this.meter,
   });
 
   final String id;
@@ -248,11 +314,15 @@ class Ride {
   /// When the driver should be at the pickup.
   final DateTime scheduledAt;
 
-  /// When the driver should be free again.
+  /// When the driver should be free again. On a pay-as-you-go trip it's
+  /// planning only — it keeps the driver's next ride clear — and is never
+  /// shown: see [bookedEnd].
   final DateTime endsAt;
 
   /// The fare in paise. [fareEstimated] when the server derived it from the
-  /// trip's length rather than the customer being quoted it.
+  /// trip's length rather than the customer being quoted it. On a
+  /// pay-as-you-go trip it's only the minimum until the trip is completed
+  /// ([fareIsMinimum]).
   final int farePaise;
   final bool fareEstimated;
 
@@ -325,22 +395,58 @@ class Ride {
   /// it ran past the booked time ([ranOverTime]).
   final int? bookedFarePaise;
 
+  /// On a pay-as-you-go trip ([TripKind.payAsYouGo]): its rate and, once
+  /// completed, the minutes it took and their charge. The backend sends it
+  /// on no other kind.
+  final RideMeter? meter;
+
+  /// The customer booked no hours and pays for the minutes the trip takes.
+  /// Such a trip has no booked time to end early or run past.
+  bool get isPayAsYouGo => kind == TripKind.payAsYouGo;
+
+  /// The rate of a pay-as-you-go trip whose fare is still open: until it's
+  /// completed, [farePaise] is only the least it will cost. Null once
+  /// completed, and on every other kind.
+  RideMeter? get openMeter =>
+      isPayAsYouGo && status != RideStatus.completed ? meter : null;
+
+  /// [farePaise] is the least the trip will cost, not what it costs: see
+  /// [openMeter].
+  bool get fareIsMinimum => openMeter != null;
+
+  /// The [meter] of a completed pay-as-you-go trip, with the minutes it took
+  /// and what they came to. Null until then, and on every other kind.
+  RideMeter? get finalMeter => switch (meter) {
+    final m?
+        when isPayAsYouGo &&
+            status == RideStatus.completed &&
+            m.minutes != null =>
+      m,
+    _ => null,
+  };
+
+  /// When the booked time is up: [endsAt] — or null on a pay-as-you-go
+  /// trip, which runs until the driver or the customer ends it.
+  DateTime? get bookedEnd => isPayAsYouGo ? null : endsAt;
+
   /// The customer cancelled at the pickup and owes the driver a fee.
   bool get hasCancellationFee =>
       status == RideStatus.cancelled && (cancellationFeePaise ?? 0) > 0;
 
   /// The customer ended the trip before its booked time was up: charged for
-  /// the time used, never more than booked.
+  /// the time used, never more than booked. Never a pay-as-you-go trip.
   bool get endedEarly => switch (bookedFarePaise) {
-    final booked? => status == RideStatus.completed && farePaise <= booked,
+    final booked? =>
+      !isPayAsYouGo && status == RideStatus.completed && farePaise <= booked,
     null => false,
   };
 
   /// The trip ran past its booked time and the grace ([overtimeGrace]): the
   /// customer is charged the hourly tariff for the hours used, more than
-  /// booked.
+  /// booked. Never a pay-as-you-go trip.
   bool get ranOverTime => switch (bookedFarePaise) {
-    final booked? => status == RideStatus.completed && farePaise > booked,
+    final booked? =>
+      !isPayAsYouGo && status == RideStatus.completed && farePaise > booked,
     null => false,
   };
 
@@ -349,8 +455,10 @@ class Ride {
   static const overtimeGrace = Duration(minutes: 15);
 
   /// The whole hours the customer booked: [hours] on a round trip, otherwise
-  /// the booked span ([duration]) rounded up — at least 1.
-  int get bookedHours {
+  /// the booked span ([duration]) rounded up — at least 1. Null on a
+  /// pay-as-you-go trip, which books none.
+  int? get bookedHours {
+    if (isPayAsYouGo) return null;
     final hired = hours;
     if (kind == TripKind.roundTrip && hired != null && hired > 0) return hired;
     const perHour = Duration.microsecondsPerHour;
@@ -359,9 +467,13 @@ class Ride {
   }
 
   /// When a trip underway starts being charged for extra time: its start
-  /// plus [bookedHours] plus [overtimeGrace]. Null until it has started.
-  DateTime? get overtimeFrom =>
-      startedAt?.add(Duration(hours: bookedHours) + overtimeGrace);
+  /// plus [bookedHours] plus [overtimeGrace]. Null until it has started —
+  /// and always on a pay-as-you-go trip, which has no extra time: every
+  /// minute is charged alike.
+  DateTime? get overtimeFrom => switch (bookedHours) {
+    final booked? => startedAt?.add(Duration(hours: booked) + overtimeGrace),
+    null => null,
+  };
 
   /// Whether, at [now], the trip is underway and past its booked time and
   /// the grace — the extra time is charged to the customer by the hour.
@@ -373,7 +485,8 @@ class Ride {
   /// The fare in whole rupees, for display.
   int get fareRupees => (farePaise / 100).round();
 
-  /// How long the driver is booked for.
+  /// How long the driver is booked for — on a pay-as-you-go trip, only how
+  /// long their diary is kept clear ([endsAt]).
   Duration get duration => endsAt.difference(scheduledAt);
 
   /// Whether, at [now], this ride is inside the live-tracking window: the
@@ -426,6 +539,7 @@ class Ride {
     sharePaise: sharePaise,
     cancellationFeePaise: cancellationFeePaise,
     bookedFarePaise: bookedFarePaise,
+    meter: meter,
   );
 
   /// Parses the backend's ride, or returns null for one this app version
@@ -484,6 +598,7 @@ class Ride {
       sharePaise: (json['sharePaise'] as num?)?.toInt(),
       cancellationFeePaise: (json['cancellationFeePaise'] as num?)?.toInt(),
       bookedFarePaise: (json['bookedFarePaise'] as num?)?.toInt(),
+      meter: RideMeter.tryParse(json['meter']),
     );
   }
 }

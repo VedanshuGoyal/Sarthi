@@ -580,4 +580,256 @@ void main() {
       MilestoneState.upcoming,
     ]);
   });
+
+  group('pay as you go', () {
+    test('parses payAsYouGo and its meter, before and after the trip', () {
+      final upcoming = MyBooking.tryParse(payAsYouGoJson())!;
+      check(upcoming.tripType).equals(TripType.payAsYouGo);
+      check(upcoming.farePaise).equals(6000);
+      check(upcoming.fareEstimated).isTrue();
+      check(upcoming.hours).isNull();
+      check(upcoming.fareBreakdown).isNull();
+      check(upcoming.bookedFarePaise).isNull();
+      final rate = upcoming.meter!;
+      check(rate.minFarePaise).equals(6000);
+      check(rate.includedMinutes).equals(15);
+      check(rate.perMinutePaise).equals(200);
+      // Nothing metered until the trip has ended.
+      check(rate.isFinal).isFalse();
+      check(rate.minutes).isNull();
+      check(rate.timePaise).isNull();
+      check(rate.extraMinutes).isNull();
+      check(rate.nightPaise).equals(0);
+      check(rate.explains(upcoming.farePaise)).isFalse();
+      // The two hours the server holds for it are planning only: not how
+      // long the trip is.
+      check(upcoming.endsAt).equals(DateTime.utc(2030, 10, 26, 7).toLocal());
+      check(upcoming.duration).isNull();
+
+      // 47 minutes, daytime: ₹60 + 32 × ₹2.
+      final done = MyBooking.tryParse(
+        payAsYouGoJson(
+          status: 'completed',
+          startedAt: '2030-10-26T05:02:00Z',
+          completedAt: '2030-10-26T05:49:50Z',
+          minutes: 47,
+          paymentStatus: 'due',
+        ),
+      )!;
+      check(done.tripType).equals(TripType.payAsYouGo);
+      check(done.farePaise).equals(12400);
+      check(done.fareEstimated).isFalse();
+      final metered = done.meter!;
+      check(metered.isFinal).isTrue();
+      check(metered.minutes).equals(47);
+      check(metered.extraMinutes).equals(32);
+      check(metered.timePaise).equals(6400);
+      check(metered.nightPaise).equals(0);
+      check(
+        metered.minFarePaise + metered.timePaise! + metered.nightPaise,
+      ).equals(done.farePaise);
+      check(metered.explains(done.farePaise)).isTrue();
+      check(metered.explains(done.farePaise + 100)).isFalse();
+      check(done.duration).isNull();
+      check(done.canPay).isTrue();
+
+      // A luxury car at night: ₹60 + 45 × ₹3 + ₹74.
+      final night = MyBooking.tryParse(
+        payAsYouGoJson(
+          status: 'completed',
+          perMinutePaise: 300,
+          minutes: 60,
+          nightPaise: 7400,
+        ),
+      )!;
+      check(night.meter!.perMinutePaise).equals(300);
+      check(night.meter!.timePaise).equals(13500);
+      check(night.meter!.nightPaise).equals(7400);
+      check(night.farePaise).equals(26900);
+      check(night.meter!.explains(night.farePaise)).isTrue();
+    });
+
+    test('other trip types have no meter, and a garbled one reads as '
+        'absent', () {
+      check(MyBooking.tryParse(bookingJson())!.meter).isNull();
+      check(
+        MyBooking.tryParse(bookingJson(tripType: 'roundTrip', hours: 4))!.meter,
+      ).isNull();
+      // A meter only means something on a pay-as-you-go trip.
+      check(
+        MyBooking.tryParse({
+          ...bookingJson(tripType: 'roundTrip', hours: 4),
+          'meter': {
+            'minFarePaise': 6000,
+            'includedMinutes': 15,
+            'perMinutePaise': 200,
+          },
+        })!.meter,
+      ).isNull();
+
+      for (final Object? bad in [
+        null,
+        'meter',
+        <String, dynamic>{},
+        {'minFarePaise': 6000, 'includedMinutes': 15},
+        {'minFarePaise': '6000', 'includedMinutes': 15, 'perMinutePaise': 200},
+        {'minFarePaise': 6000, 'includedMinutes': -1, 'perMinutePaise': 200},
+        {'minFarePaise': -6000, 'includedMinutes': 15, 'perMinutePaise': 200},
+        {'minFarePaise': 6000, 'includedMinutes': 15, 'perMinutePaise': -200},
+      ]) {
+        final b = MyBooking.tryParse({...payAsYouGoJson(), 'meter': bad})!;
+        check(because: '$bad', b.tripType).equals(TripType.payAsYouGo);
+        check(because: '$bad', b.meter).isNull();
+        check(because: '$bad', b.duration).isNull();
+      }
+
+      // Half a final meter isn't a final one: the rate still reads.
+      final half = MyBooking.tryParse({
+        ...payAsYouGoJson(status: 'completed'),
+        'meter': {
+          'minFarePaise': 6000,
+          'includedMinutes': 15,
+          'perMinutePaise': 200,
+          'minutes': 47,
+        },
+      })!;
+      check(half.meter!.perMinutePaise).equals(200);
+      check(half.meter!.isFinal).isFalse();
+      check(half.meter!.explains(half.farePaise)).isFalse();
+    });
+
+    test('has no booked hours, so overtimeFrom is null and it is never past '
+        'a booked time', () {
+      final onTrip = MyBooking.tryParse(
+        payAsYouGoJson(
+          status: 'in_progress',
+          startedAt: '2030-10-26T05:02:00Z',
+        ),
+      )!;
+      // endsAt is there (start + 2 h), but it books no hours.
+      check(onTrip.endsAt).isNotNull();
+      check(onTrip.bookedHours).isNull();
+      check(onTrip.overtimeFrom).isNull();
+      check(onTrip.isPastBookedTime(DateTime.utc(2030, 10, 26, 20))).isFalse();
+      check(onTrip.canEndTrip).isTrue();
+
+      // Even a stray booked fare or hours never reads as "ended early" or
+      // "ran over": the trip is charged by the minute.
+      final done = MyBooking.tryParse({
+        ...payAsYouGoJson(status: 'completed', minutes: 47),
+        'bookedFarePaise': 6000,
+        'hours': 2,
+      })!;
+      check(done.bookedHours).isNull();
+      check(done.overtimeFrom).isNull();
+      check(done.duration).isNull();
+      check(done.chargedByTime).isFalse();
+      check(done.endedEarly).isFalse();
+      check(done.ranOver).isFalse();
+      check(rideTimeline(done).last.label).equals('Completed');
+
+      // The other trip types keep their booked time.
+      check(MyBooking.tryParse(bookingJson())!.bookedHours).equals(3);
+      check(
+        MyBooking.tryParse(
+          bookingJson(status: 'in_progress', startedAt: '2030-10-26T05:00:00Z'),
+        )!.overtimeFrom,
+      ).isNotNull();
+    });
+
+    test('meterSoFarPaise(now): the minimum, then the per-minute rate for '
+        'each whole minute past the included ones', () {
+      final started = DateTime.utc(2030, 10, 26, 5, 2);
+      MyBooking onTrip({int perMinutePaise = 200}) => MyBooking.tryParse(
+        payAsYouGoJson(
+          status: 'in_progress',
+          startedAt: started.toIso8601String(),
+          perMinutePaise: perMinutePaise,
+        ),
+      )!;
+      final b = onTrip();
+      int? after(Duration d) => b.meterSoFarPaise(started.add(d));
+
+      check(after(Duration.zero)).equals(6000);
+      check(after(const Duration(minutes: 15))).equals(6000);
+      // Seconds are dropped: the 16th minute isn't charged until it's whole.
+      check(after(const Duration(minutes: 15, seconds: 59))).equals(6000);
+      check(after(const Duration(minutes: 16))).equals(6200);
+      check(after(const Duration(minutes: 47, seconds: 50))).equals(12400);
+      check(after(const Duration(minutes: 60))).equals(15000);
+      check(
+        onTrip(
+          perMinutePaise: 300,
+        ).meterSoFarPaise(started.add(const Duration(minutes: 60))),
+      ).equals(19500);
+
+      check(
+        b.meterMinutesSoFar(
+          started.add(const Duration(minutes: 47, seconds: 50)),
+        ),
+      ).equals(47);
+      check(b.meterMinutesSoFar(started)).equals(0);
+
+      // A phone clock behind the server's start: nothing run yet, not a
+      // negative time or a fare under the minimum.
+      check(after(const Duration(minutes: -3))).equals(6000);
+      check(
+        b.meterMinutesSoFar(started.subtract(const Duration(minutes: 3))),
+      ).equals(0);
+
+      // The meter stops at 24 hours: ₹60 + 1425 × ₹2 = ₹2,910.
+      check(after(const Duration(hours: 24))).equals(291000);
+      check(after(const Duration(hours: 30))).equals(291000);
+      check(
+        b.meterMinutesSoFar(started.add(const Duration(hours: 30))),
+      ).equals(24 * 60);
+    });
+
+    test('meterSoFarPaise is null unless the trip is in progress with a '
+        'start time and a meter', () {
+      final now = DateTime.utc(2030, 10, 26, 6);
+      for (final status in const [
+        'requested',
+        'accepted',
+        'arrived',
+        'cancelled',
+      ]) {
+        final b = MyBooking.tryParse(payAsYouGoJson(status: status))!;
+        check(because: status, b.meterSoFarPaise(now)).isNull();
+        check(because: status, b.meterMinutesSoFar(now)).isNull();
+      }
+      // Finished: the server's figure is the fare, not the phone's.
+      final done = MyBooking.tryParse(
+        payAsYouGoJson(
+          status: 'completed',
+          startedAt: '2030-10-26T05:02:00Z',
+          completedAt: '2030-10-26T05:49:50Z',
+          minutes: 47,
+        ),
+      )!;
+      check(done.meterSoFarPaise(now)).isNull();
+      // On the road, but the server didn't say since when.
+      check(
+        MyBooking.tryParse(
+          payAsYouGoJson(status: 'in_progress'),
+        )!.meterSoFarPaise(now),
+      ).isNull();
+      // On the road, without a meter.
+      check(
+        MyBooking.tryParse({
+          ...payAsYouGoJson(
+            status: 'in_progress',
+            startedAt: '2030-10-26T05:02:00Z',
+          ),
+          'meter': null,
+        })!.meterSoFarPaise(now),
+      ).isNull();
+      // Any other trip type.
+      check(
+        MyBooking.tryParse(
+          bookingJson(status: 'in_progress', startedAt: '2030-10-26T05:02:00Z'),
+        )!.meterSoFarPaise(now),
+      ).isNull();
+    });
+  });
 }

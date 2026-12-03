@@ -11,6 +11,8 @@ import 'package:user_app/features/ride/domain/geo_point.dart';
 import 'package:user_app/features/ride/domain/multi_stop_trip.dart';
 import 'package:user_app/features/ride/domain/my_booking.dart';
 import 'package:user_app/features/ride/domain/one_way_trip.dart';
+import 'package:user_app/features/ride/domain/pay_as_you_go_booking.dart';
+import 'package:user_app/features/ride/domain/pay_as_you_go_fare.dart';
 import 'package:user_app/features/ride/domain/pickup_location.dart';
 import 'package:user_app/features/ride/domain/round_trip_booking.dart';
 import 'package:user_app/features/ride/domain/transmission.dart';
@@ -435,6 +437,92 @@ void main() {
       final error = await _failure(repo.cancel('b1'));
       check(error.statusCode).isNull();
       check(error.code).equals(BookingErrorCode.other);
+    });
+  });
+
+  group('submitPayAsYouGo', () {
+    final booking = PayAsYouGoBooking(
+      pickup: _pickup,
+      scheduledAt: DateTime(2026, 12, 3, 10, 30),
+      car: _sedan,
+      tariff: PayAsYouGoTariff.standard,
+    );
+
+    test('posts tripType payAsYouGo with the rate and the idempotency '
+        'key', () async {
+      final captured = <http.Request>[];
+      final repo = _repo(
+        (_) => http.Response('{"id":"b1","status":"received"}', 202),
+        captured: captured,
+      );
+
+      await repo.submitPayAsYouGo(booking, idempotencyKey: 'attempt-7');
+
+      final request = captured.single;
+      check(request.method).equals('POST');
+      check(request.url.toString()).equals('https://api.test/me/bookings');
+      check(request.headers['Authorization']).equals('Bearer tok-1');
+      check(request.headers['Idempotency-Key']).equals('attempt-7');
+
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      check(body.keys).unorderedEquals(['tripType', 'details']);
+      check(body['tripType']).equals('payAsYouGo');
+      final details = body['details'] as Map<String, dynamic>;
+      check(details).deepEquals(
+        jsonDecode(jsonEncode(booking.toJson())) as Map<String, dynamic>,
+      );
+      check(details['minFarePaise']).equals(6000);
+      check(details['includedMinutes']).equals(15);
+      check(details['perMinutePaise']).equals(200);
+      check(
+        details['scheduledAt'],
+      ).equals(DateTime(2026, 12, 3, 10, 30).toUtc().toIso8601String());
+      check(
+        (details['car'] as Map<String, dynamic>)['registration'],
+      ).equals('DL01AB1234');
+      check(details.keys).not((keys) => keys.contains('hours'));
+      check(details.keys).not((keys) => keys.contains('fare'));
+    });
+
+    test('a retry sends the same key, and without one each submit gets its '
+        'own', () async {
+      final captured = <http.Request>[];
+      final repo = _repo(
+        (_) => http.Response('{"id":"b1","status":"received"}', 202),
+        captured: captured,
+      );
+      await repo.submitPayAsYouGo(booking, idempotencyKey: 'attempt-7');
+      await repo.submitPayAsYouGo(booking, idempotencyKey: 'attempt-7');
+      await repo.submitPayAsYouGo(booking);
+      await repo.submitPayAsYouGo(booking);
+      final keys = [for (final r in captured) r.headers['Idempotency-Key']!];
+      check(keys.take(2)).deepEquals(['attempt-7', 'attempt-7']);
+      check(keys[2]).isNotEmpty();
+      check(keys[2]).not((k) => k.equals(keys[3]));
+    });
+
+    test("a rate the server doesn't agree with is refused with its reason "
+        'and code', () async {
+      final repo = _repo(
+        (_) => http.Response(
+          jsonEncode({
+            'error': 'the fare has changed, please review it and book again',
+            'code': 'fare_mismatch',
+          }),
+          400,
+        ),
+      );
+      await check(
+        repo.submitPayAsYouGo(booking),
+      ).throws<BookingSubmitException>(
+        (e) => e
+          ..has((e) => e.code, 'code').equals('fare_mismatch')
+          ..has((e) => e.isPaymentDue, 'isPaymentDue').isFalse()
+          ..has(
+            (e) => e.message,
+            'message',
+          ).equals('The fare has changed, please review it and book again.'),
+      );
     });
   });
 }

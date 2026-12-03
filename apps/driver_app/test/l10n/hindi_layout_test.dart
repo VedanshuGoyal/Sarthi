@@ -151,6 +151,7 @@ void main() {
       ..openRides = [
         _multiStop(status: 'requested', withCustomer: false),
         ride(id: 'o2', approximate: true),
+        payAsYouGo(id: 'g1', approximate: true),
       ]
       ..mine = [
         _multiStop(),
@@ -173,6 +174,16 @@ void main() {
           cancelledBy: 'customer',
           cancelReason: 'Plans changed, will book again next week',
           cancellationFeePaise: 5000,
+          paymentStatus: 'due',
+        ),
+        // Pay as you go: its rate before the trip, its fare line by line
+        // (night charge included) after.
+        payAsYouGo(id: 'g2', status: 'accepted', withCustomer: true),
+        payAsYouGo(
+          id: 'g3',
+          status: 'completed',
+          minutes: 135,
+          nightPaise: 12200,
           paymentStatus: 'due',
         ),
       ]
@@ -366,6 +377,13 @@ void main() {
           ride(
             id: 'p1',
             status: 'in_progress',
+            startedAt: '2026-10-26T02:00:00+05:30',
+          ),
+          payAsYouGo(id: 'g1', approximate: true),
+          payAsYouGo(
+            id: 'g4',
+            status: 'in_progress',
+            withCustomer: true,
             startedAt: '2026-10-26T02:00:00+05:30',
           ),
           ...rides.mine.skip(2),

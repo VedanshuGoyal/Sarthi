@@ -13,4 +13,9 @@ enum TripType {
 
   /// A simple A-to-B drive: one starting point, one destination.
   oneWay,
+
+  /// A driver with no hours booked: a minimum fare, then by the minute for
+  /// the time the trip takes. Booked from the Round Trip page's "By the hour
+  /// / Pay as you go" switch — it has no card of its own on the landing.
+  payAsYouGo,
 }

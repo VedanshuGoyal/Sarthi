@@ -23,6 +23,7 @@ extension TripKindText on TripKind {
     TripKind.roundTrip => l10n.tripKindRoundTrip,
     TripKind.oneWay => l10n.tripKindOneWay,
     TripKind.multiStop => l10n.tripKindMultiStop,
+    TripKind.payAsYouGo => l10n.tripKindPayAsYouGo,
     TripKind.other => l10n.tripKindOther,
   };
 }

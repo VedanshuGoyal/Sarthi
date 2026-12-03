@@ -376,6 +376,15 @@ func toAdminBooking(row domain.AdminBookingRow, now time.Time) domain.AdminBooki
 		CancellationFeePaise: b.CancellationFeePaise,
 		BookedFarePaise:      b.BookedFarePaise,
 	}
+	if b.TripType == TripPayAsYouGo {
+		// Pay as you go books no hours, so there's no booked fare to set the
+		// final one against; and its fare is an estimate (the minimum) only
+		// until the trip ends and the meter is read.
+		ab.BookedFarePaise = 0
+		if b.Status == domain.RideStatusCompleted {
+			ab.FareEstimated = false
+		}
+	}
 	if b.ScheduledAt != nil {
 		ab.ScheduledAt = *b.ScheduledAt
 	}
