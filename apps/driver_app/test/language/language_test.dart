@@ -203,7 +203,7 @@ void main() {
     ) async {
       await pumpApp(tester, phone: const Locale('ta', 'IN'));
 
-      check(find.text('Start Driving').evaluate()).isNotEmpty();
+      check(find.text('Start driving').evaluate()).isNotEmpty();
       check(L10n.current.localeName).equals('en');
     });
 
@@ -211,14 +211,14 @@ void main() {
       languages.saved = AppLanguage.english;
       await pumpApp(tester, phone: const Locale('hi', 'IN'));
 
-      check(find.text('Start Driving').evaluate()).isNotEmpty();
+      check(find.text('Start driving').evaluate()).isNotEmpty();
     });
 
     testWidgets('the start screen switches to Hindi and remembers it', (
       tester,
     ) async {
       await pumpApp(tester, phone: const Locale('en', 'IN'));
-      check(find.text('Start Driving').evaluate()).isNotEmpty();
+      check(find.text('Start driving').evaluate()).isNotEmpty();
 
       await tester.tap(find.byIcon(Icons.translate_rounded));
       await tester.pumpAndSettle();

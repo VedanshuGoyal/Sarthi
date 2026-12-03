@@ -29,6 +29,7 @@ import 'l10n/l10n.dart';
 Future<void> main() async {
   // A release build without a server address stops here, not at loopback.
   ApiConfig.ensureConfigured();
+  SarthiType.registerLicence();
   final crashReporting = CrashReporting();
   await MCPToolkitBinding.instance.bootstrapFlutter(
     runApp: () async {
@@ -50,6 +51,16 @@ class SarthiDriverApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The opening screen stays up until the saved session is read — and, for
+    // a signed-in driver, until the backend's KYC status is back — so the
+    // first thing shown after it is the right screen, not a spinner.
+    final session = ref.watch(driverAuthControllerProvider);
+    final restoring =
+        session.valueOrNull != null &&
+        ref.watch(
+          documentRegistrationViewModelProvider.select((vm) => vm.isRestoring),
+        );
+    final ready = !session.isLoading && !restoring;
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       theme: SkylineTheme.light(),
@@ -59,8 +70,11 @@ class SarthiDriverApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       // Above the navigator, so a build the backend no longer serves is
       // stopped whichever screen is open.
-      builder: (context, child) =>
-          L10nBinding(child: UpdateGate(child: child!)),
+      builder: (context, child) => L10nBinding(
+        child: UpdateGate(
+          child: MataliLaunch(ready: ready, saathi: true, child: child!),
+        ),
+      ),
       home: const _AppRoot(),
     );
   }
@@ -83,8 +97,8 @@ class _AppRoot extends ConsumerWidget {
 
     final session = ref.watch(driverAuthControllerProvider);
     return session.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      // Under the launch screen, which is the same navy.
+      loading: () => const ColoredBox(color: MataliBrand.navy),
       // A storage read failure just means "not logged in" — start onboarding.
       error: (_, _) => const StartDrivingScreen(),
       data: (session) => session == null

@@ -358,7 +358,11 @@
   "@startTagline": {
     "description": "Start screen: one-line pitch under the app name."
   },
-  "startDriving": "Start Driving",
+  "introHeadline": "Drive with Mātali.",
+  "@introHeadline": {
+    "description": "Start screen: the heavy one-line headline over the film. Brand name never translated."
+  },
+  "startDriving": "Start driving",
   "@startDriving": {
     "description": "Start screen: the button that begins sign-up / sign-in."
   },
@@ -1818,9 +1822,26 @@
   "@photoStepSelfieRequired": {
     "description": "Error: the driver tapped Continue without a selfie."
   },
-  "photoStepDobRequired": "Select your date of birth",
+  "photoStepDobRequired": "Enter your date of birth",
   "@photoStepDobRequired": {
-    "description": "Error: no date of birth chosen."
+    "description": "Error: no date of birth entered."
+  },
+  "photoStepDobInvalid": "Enter a real date, as DD/MM/YYYY",
+  "@photoStepDobInvalid": {
+    "description": "Error: the typed date of birth is not a calendar day, or is impossibly old."
+  },
+  "photoStepDobTooYoung": "You must be at least {age} to drive with Mātali",
+  "@photoStepDobTooYoung": {
+    "description": "Error: the date of birth makes the driver younger than the minimum age.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "photoStepDobCalendar": "Pick from a calendar",
+  "@photoStepDobCalendar": {
+    "description": "Tooltip of the calendar button in the date-of-birth field."
   },
   "photoStepGenderRequired": "Select your gender",
   "@photoStepGenderRequired": {

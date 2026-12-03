@@ -12,7 +12,8 @@ import '../domain/gender.dart';
 import '../widgets/local_photo.dart';
 import 'document_labels.dart';
 
-/// Document step 2 — selfie, full name, date of birth, and gender.
+/// Document step 2 — selfie, full name, date of birth (typed as `DD/MM/YYYY`,
+/// or picked), and gender.
 ///
 /// Once the Aadhaar is verified the name, date of birth and gender are the
 /// Aadhaar's: shown read-only, and never re-sent.
@@ -69,17 +70,14 @@ class _PhotoAndNameStepState extends ConsumerState<PhotoAndNameStep> {
         .retryUpload(DocumentKind.selfie);
   }
 
-  Future<void> _pickDateOfBirth() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _dateOfBirth ?? DateTime(now.year - 25),
-      firstDate: DateTime(now.year - 80),
-      // At least 18 years old to drive commercially.
-      lastDate: DateTime(now.year - 18, now.month, now.day),
-    );
-    if (picked != null) setState(() => _dateOfBirth = picked);
-  }
+  /// A driver must be at least [_minAge]; nobody alive was born more than
+  /// [_maxAge] years ago in any way this form should accept.
+  static const int _minAge = 18;
+  static const int _maxAge = 80;
+
+  static DateTime _youngest(DateTime today) =>
+      DateTime(today.year - _minAge, today.month, today.day);
+  static DateTime _oldest(DateTime today) => DateTime(today.year - _maxAge);
 
   Future<void> _submit() async {
     final vm = ref.read(documentRegistrationViewModelProvider);
@@ -98,8 +96,19 @@ class _PhotoAndNameStepState extends ConsumerState<PhotoAndNameStep> {
       setState(() => _error = nameError);
       return;
     }
-    if (_dateOfBirth == null) {
+    final dateOfBirth = _dateOfBirth;
+    if (dateOfBirth == null) {
       setState(() => _error = l10n.photoStepDobRequired);
+      return;
+    }
+    // The calendar can't go outside these; a typed date can.
+    final today = DateTime.now();
+    if (dateOfBirth.isAfter(_youngest(today))) {
+      setState(() => _error = l10n.photoStepDobTooYoung(_minAge));
+      return;
+    }
+    if (dateOfBirth.isBefore(_oldest(today))) {
+      setState(() => _error = l10n.photoStepDobInvalid);
       return;
     }
     if (_gender == null) {
@@ -109,7 +118,7 @@ class _PhotoAndNameStepState extends ConsumerState<PhotoAndNameStep> {
 
     await vm.setPhotoAndName(
       fullName: _name.text,
-      dateOfBirth: _dateOfBirth!,
+      dateOfBirth: dateOfBirth,
       gender: _gender!,
     );
     if (!mounted) return;
@@ -125,6 +134,7 @@ class _PhotoAndNameStepState extends ConsumerState<PhotoAndNameStep> {
     final vm = ref.watch(documentRegistrationViewModelProvider);
     final t = DeepSignalTokens.of(context);
     final dob = _dateOfBirth;
+    final today = DateTime.now();
     final selfiePath = vm.data.capturePathFor(DocumentKind.selfie);
     final selfieState = vm.data.uploadStateFor(DocumentKind.selfie);
     final locked = vm.kyc.isAadhaarVerified;
@@ -221,34 +231,23 @@ class _PhotoAndNameStepState extends ConsumerState<PhotoAndNameStep> {
           prefixIcon: const Icon(Icons.person_outline),
         ),
         const SizedBox(height: DeepSignalTokens.s14),
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: locked ? null : _pickDateOfBirth,
-            borderRadius: BorderRadius.circular(DeepSignalTokens.radius),
-            child: Container(
-              padding: const EdgeInsets.all(DeepSignalTokens.s14),
-              decoration: BoxDecoration(
-                color: t.surface,
-                border: Border.all(color: t.hairline),
-                borderRadius: BorderRadius.circular(DeepSignalTokens.radius),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.cake_outlined, color: t.muted, size: 20),
-                  const SizedBox(width: DeepSignalTokens.s14),
-                  Expanded(
-                    child: Text(
-                      dob == null
-                          ? l10n.photoStepDateOfBirth
-                          : '${dob.day}/${dob.month}/${dob.year}',
-                      style: t.body(color: dob == null ? t.muted : t.fg),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        // Typed as DD/MM/YYYY on the number pad; the calendar is the
+        // second way in.
+        SarthiDateField(
+          label: l10n.photoStepDateOfBirth,
+          value: dob,
+          onChanged: (date) => setState(() {
+            _dateOfBirth = date;
+            _error = null;
+          }),
+          firstDate: _oldest(today),
+          lastDate: _youngest(today),
+          initialPickerDate: DateTime(today.year - 25),
+          invalidText: l10n.photoStepDobInvalid,
+          pickerHelpText: l10n.photoStepDateOfBirth,
+          calendarTooltip: l10n.photoStepDobCalendar,
+          prefixIcon: const Icon(Icons.cake_outlined),
+          readOnly: locked,
         ),
         const SizedBox(height: DeepSignalTokens.s14),
         Wrap(

@@ -277,6 +277,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'कस्टमर की अपनी कार चलाएँ, अपने टाइम पर। ऑनलाइन होते ही पास की ट्रिप मिलने लगेंगी।';
 
   @override
+  String get introHeadline => 'Mātali के साथ ड्राइव करें।';
+
+  @override
   String get startDriving => 'ड्राइविंग शुरू करें';
 
   @override
@@ -1277,7 +1280,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get photoStepSelfieRequired => 'आगे बढ़ने के लिए सेल्फ़ी लें';
 
   @override
-  String get photoStepDobRequired => 'अपनी जन्म की तारीख चुनें';
+  String get photoStepDobRequired => 'अपनी जन्म की तारीख डालें';
+
+  @override
+  String get photoStepDobInvalid => 'सही तारीख डालें, DD/MM/YYYY में';
+
+  @override
+  String photoStepDobTooYoung(int age) {
+    return 'Mātali के साथ ड्राइव करने के लिए उम्र कम से कम $age साल होनी चाहिए';
+  }
+
+  @override
+  String get photoStepDobCalendar => 'कैलेंडर से चुनें';
 
   @override
   String get photoStepGenderRequired => 'अपना लिंग चुनें';

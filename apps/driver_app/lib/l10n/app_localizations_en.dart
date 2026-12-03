@@ -277,7 +277,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drive customers in their own car, on your schedule. Get matched with nearby trips the moment you go online.';
 
   @override
-  String get startDriving => 'Start Driving';
+  String get introHeadline => 'Drive with Mātali.';
+
+  @override
+  String get startDriving => 'Start driving';
 
   @override
   String get rideDetailTitleRequest => 'Ride request';
@@ -1303,7 +1306,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoStepSelfieRequired => 'Take a selfie to continue';
 
   @override
-  String get photoStepDobRequired => 'Select your date of birth';
+  String get photoStepDobRequired => 'Enter your date of birth';
+
+  @override
+  String get photoStepDobInvalid => 'Enter a real date, as DD/MM/YYYY';
+
+  @override
+  String photoStepDobTooYoung(int age) {
+    return 'You must be at least $age to drive with Mātali';
+  }
+
+  @override
+  String get photoStepDobCalendar => 'Pick from a calendar';
 
   @override
   String get photoStepGenderRequired => 'Select your gender';
