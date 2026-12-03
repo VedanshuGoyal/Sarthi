@@ -157,23 +157,25 @@ class RouteTimeline extends StatelessWidget {
           );
         }
       }
-    } else if (ride.destination != null) {
+    } else if (ride.bookedEnd case final bookedEnd?) {
+      final destination = ride.destination;
       rows.add(
-        _RouteRow(
-          place: ride.destination!,
-          caption: l10n.ridesDropAt(RideFormat.time(ride.endsAt)),
-          marker: _Marker.end,
-        ),
-      );
-    } else {
-      rows.add(
-        _RouteRow(
-          place: ride.pickup,
-          caption: l10n.ridesBackAtPickup(RideFormat.time(ride.endsAt)),
-          marker: _Marker.end,
-        ),
+        destination != null
+            ? _RouteRow(
+                place: destination,
+                caption: l10n.ridesDropAt(RideFormat.time(bookedEnd)),
+                marker: _Marker.end,
+              )
+            : _RouteRow(
+                place: ride.pickup,
+                caption: l10n.ridesBackAtPickup(RideFormat.time(bookedEnd)),
+                marker: _Marker.end,
+              ),
       );
     }
+    // Otherwise it's a pay-as-you-go trip, which has no booked end
+    // ([Ride.bookedEnd]): it runs until it's ended, so its route is just
+    // the pickup, with no time to be back by.
 
     return Column(
       children: [
@@ -347,15 +349,20 @@ class RideCard extends StatelessWidget {
                       style: t.title(17, weight: FontWeight.w800),
                     ),
                     const SizedBox(height: 2),
-                    Text(RideFormat.span(ride), style: t.body(size: 13)),
+                    Text(RideFormat.booked(ride), style: t.body(size: 13)),
                   ],
                 ),
               ),
+              const SizedBox(width: Skyline.s8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(RideFormat.rupees(ride.fareRupees), style: t.figure(22)),
-                  if (ride.fareEstimated)
+                  // A pay-as-you-go trip's amount is the least it will
+                  // cost until it's over, not an estimate of it.
+                  if (ride.fareIsMinimum)
+                    Text(l10n.ridesFareMinimum, style: t.body(size: 11.5))
+                  else if (ride.fareEstimated)
                     Text(l10n.ridesFareEstimate, style: t.body(size: 11.5)),
                 ],
               ),

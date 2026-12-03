@@ -79,6 +79,9 @@ class RideDetailScreen extends ConsumerWidget {
                 if (current.endedEarly || current.ranOverTime) ...[
                   const SizedBox(height: Skyline.s12),
                   _FareChangedNotice(ride: current),
+                ] else if (current.finalMeter case final meter?) ...[
+                  const SizedBox(height: Skyline.s12),
+                  _MeterFareCard(meter: meter),
                 ],
                 if (current.status == RideStatus.inProgress)
                   _PastBookedTimeNote(ride: current),
@@ -151,7 +154,9 @@ class _Summary extends StatelessWidget {
           RideFormat.time(ride.startedAt ?? ride.scheduledAt),
         ),
         RideStatus.completed => l10n.rideDetailDoneAt(
-          RideFormat.when(ride.completedAt ?? ride.endsAt),
+          RideFormat.when(
+            ride.completedAt ?? ride.bookedEnd ?? ride.scheduledAt,
+          ),
         ),
         RideStatus.cancelled => l10n.rideDetailCancelledAt(
           RideFormat.when(ride.cancelledAt ?? ride.scheduledAt),
@@ -173,26 +178,36 @@ class _Summary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(tripKindIcon(ride.kind), color: t.onPrimary, size: 20),
-              const SizedBox(width: Skyline.s8),
-              Text(
-                ride.kind.labelIn(l10n),
-                style: t.label(size: 14, color: t.onPrimary),
-              ),
-              const SizedBox(width: Skyline.s8),
-              Expanded(
-                child: Text(
-                  _timing(l10n, ride),
-                  textAlign: TextAlign.end,
-                  style: t.label(
-                    size: 13,
-                    color: t.onPrimary.withValues(alpha: 0.75),
+          // The kind's name takes the width it needs, up to most of the row:
+          // a long one (pay as you go, in Hindi) wraps instead of pushing
+          // the time note off the card.
+          LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                Icon(tripKindIcon(ride.kind), color: t.onPrimary, size: 20),
+                const SizedBox(width: Skyline.s8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * 0.7,
+                  ),
+                  child: Text(
+                    ride.kind.labelIn(l10n),
+                    style: t.label(size: 14, color: t.onPrimary),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: Skyline.s8),
+                Expanded(
+                  child: Text(
+                    _timing(l10n, ride),
+                    textAlign: TextAlign.end,
+                    style: t.label(
+                      size: 13,
+                      color: t.onPrimary.withValues(alpha: 0.75),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: Skyline.s16),
           Text(
@@ -201,10 +216,15 @@ class _Summary extends StatelessWidget {
           ),
           const SizedBox(height: Skyline.s4),
           Text(
-            l10n.rideDetailSpanUntil(
-              RideFormat.span(ride),
-              RideFormat.time(ride.endsAt),
-            ),
+            switch (ride.bookedEnd) {
+              final bookedEnd? => l10n.rideDetailSpanUntil(
+                RideFormat.span(ride),
+                RideFormat.time(bookedEnd),
+              ),
+              // Pay as you go: no end time to give — its rate, or the time
+              // it took.
+              null => RideFormat.booked(ride),
+            },
             style: t.body(size: 14, color: t.onPrimary.withValues(alpha: 0.8)),
           ),
           const SizedBox(height: Skyline.s20),
@@ -221,9 +241,14 @@ class _Summary extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
                     [
-                      ride.fareEstimated
-                          ? l10n.rideDetailFareEstimated
-                          : l10n.rideDetailFareTrip,
+                      // A pay-as-you-go trip's amount is the least it will
+                      // cost until it's over, not an estimate of it.
+                      if (ride.fareIsMinimum)
+                        l10n.rideDetailFareMinimum
+                      else if (ride.fareEstimated)
+                        l10n.rideDetailFareEstimated
+                      else
+                        l10n.rideDetailFareTrip,
                       // On a cancelled ride the payment is the fee's, shown
                       // with the cancellation.
                       if (ride.status == RideStatus.completed &&
@@ -512,9 +537,57 @@ class _FareChangedNotice extends StatelessWidget {
   }
 }
 
+/// How a completed pay-as-you-go trip's fare adds up ([Ride.finalMeter]):
+/// the time it took, then the first minutes, the extra time and any night
+/// charge, each with its amount.
+class _MeterFareCard extends StatelessWidget {
+  const _MeterFareCard({required this.meter});
+
+  final RideMeter meter;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SkylineTokens.of(context);
+    final l10n = context.l10n;
+    return SkylineCard(
+      padding: const EdgeInsets.all(Skyline.s16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.receipt_long_rounded, color: t.inkMuted, size: 22),
+          const SizedBox(width: Skyline.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.rideDetailMeterTitle(RideFormat.meterTime(meter)),
+                  style: t.title(15),
+                ),
+                for (final (what, amount) in RideFormat.meterLines(meter)) ...[
+                  const SizedBox(height: 2),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: Text(what, style: t.body(size: 13))),
+                      const SizedBox(width: Skyline.s8),
+                      Text(amount, style: t.body(size: 13)),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// "Past the booked time — …" — shown on a trip underway once it has run
 /// past its booked hours and the grace ([Ride.isPastBookedTimeAt]); nothing
-/// before then. Rebuilds itself when that moment comes.
+/// before then, and never on a pay-as-you-go trip, which books no hours.
+/// Rebuilds itself when that moment comes.
 class _PastBookedTimeNote extends StatefulWidget {
   const _PastBookedTimeNote({required this.ride});
 

@@ -275,6 +275,166 @@ void main() {
     });
   });
 
+  // docs/features/pay-as-you-go.md: `TripKind.payAsYouGo` from the wire;
+  // `meter` parsed; `overtimeFrom` null.
+  group('Ride — pay as you go', () {
+    test('reads the trip kind from the wire', () {
+      check(TripKind.fromWire('payAsYouGo')).equals(TripKind.payAsYouGo);
+
+      final parsed = Ride.tryParse(payAsYouGoJson())!;
+      check(parsed.kind).equals(TripKind.payAsYouGo);
+      check(parsed.kind.labelIn(L10n.current)).equals('Pay as you go');
+      check(parsed.isPayAsYouGo).isTrue();
+      // It books no hours.
+      check(parsed.hours).isNull();
+      check(parsed.bookedFarePaise).isNull();
+
+      check(Ride.tryParse(rideJson())!.isPayAsYouGo).isFalse();
+    });
+
+    test('reads the meter: just the rate until the trip is completed', () {
+      for (final status in const ['requested', 'accepted', 'in_progress']) {
+        final parsed = Ride.tryParse(payAsYouGoJson(status: status))!;
+        final meter = parsed.meter!;
+        check(meter.minFarePaise).equals(6000);
+        check(meter.includedMinutes).equals(15);
+        check(meter.perMinutePaise).equals(200);
+        check(meter.minutes).isNull();
+        check(meter.timePaise).isNull();
+        check(meter.nightPaise).isNull();
+        check(meter.extraMinutes).isNull();
+
+        // The fare is only the minimum so far.
+        check(parsed.farePaise).equals(6000);
+        check(parsed.fareEstimated).isTrue();
+        check(parsed.openMeter).isNotNull();
+        check(parsed.fareIsMinimum).isTrue();
+        check(parsed.finalMeter).isNull();
+      }
+      // A luxury car's rate.
+      check(
+        Ride.tryParse(
+          payAsYouGoJson(perMinutePaise: 300),
+        )!.meter!.perMinutePaise,
+      ).equals(300);
+    });
+
+    test('reads the meter: the minutes used and their charge once completed, '
+        'which add up to the fare', () {
+      final parsed = Ride.tryParse(
+        payAsYouGoJson(status: 'completed', minutes: 47),
+      )!;
+      final meter = parsed.meter!;
+      check(meter.minutes).equals(47);
+      check(meter.extraMinutes).equals(32);
+      check(meter.timePaise).equals(6400);
+      check(meter.nightPaise).equals(0);
+      check(parsed.farePaise).equals(12400);
+      check(
+        meter.minFarePaise + meter.timePaise! + meter.nightPaise!,
+      ).equals(parsed.farePaise);
+      check(parsed.fareEstimated).isFalse();
+
+      // The fare is final: no longer "from".
+      check(parsed.finalMeter).isNotNull();
+      check(parsed.openMeter).isNull();
+      check(parsed.fareIsMinimum).isFalse();
+
+      // Within the first 15 minutes nothing is charged by the minute.
+      final short = Ride.tryParse(
+        payAsYouGoJson(status: 'completed', minutes: 9),
+      )!;
+      check(short.meter!.extraMinutes).equals(0);
+      check(short.farePaise).equals(6000);
+    });
+
+    test('a ride with no meter, or one this build cannot read, has none', () {
+      // Every other trip type.
+      final hourly = Ride.tryParse(rideJson())!;
+      check(hourly.meter).isNull();
+      check(hourly.openMeter).isNull();
+      check(hourly.finalMeter).isNull();
+      check(hourly.fareIsMinimum).isFalse();
+
+      for (final broken in <Object?>[
+        'two rupees a minute',
+        {'minFarePaise': 6000},
+        {'minFarePaise': '6000', 'includedMinutes': 15, 'perMinutePaise': 200},
+      ]) {
+        final parsed = Ride.tryParse(payAsYouGoJson()..['meter'] = broken)!;
+        check(parsed.kind).equals(TripKind.payAsYouGo);
+        check(parsed.meter).isNull();
+        check(parsed.fareIsMinimum).isFalse();
+      }
+
+      // A meter on a trip that isn't pay as you go is never its fare.
+      final stray = Ride.tryParse(
+        rideJson()..['meter'] = payAsYouGoJson()['meter'],
+      )!;
+      check(stray.openMeter).isNull();
+      check(stray.fareIsMinimum).isFalse();
+    });
+
+    test('books no hours: overtimeFrom is null, and the trip is never past '
+        'a booked time', () {
+      final onTrip = Ride.tryParse(
+        payAsYouGoJson(
+          status: 'in_progress',
+          startedAt: '2026-10-26T09:10:00+05:30',
+        ),
+      )!;
+      check(onTrip.startedAt).isNotNull();
+      check(onTrip.bookedHours).isNull();
+      check(onTrip.overtimeFrom).isNull();
+      check(
+        onTrip.isPastBookedTimeAt(DateTime.parse('2026-10-27T09:00:00+05:30')),
+      ).isFalse();
+
+      // Its end time (start + 2 h) is planning only: not a booked end.
+      check(
+        onTrip.endsAt,
+      ).equals(DateTime.parse('2026-10-26T11:00:00+05:30').toLocal());
+      check(onTrip.bookedEnd).isNull();
+      // Every other trip is booked until its end time.
+      final hourly = Ride.tryParse(rideJson())!;
+      check(hourly.bookedEnd).equals(hourly.endsAt);
+    });
+
+    test('never reads as ended early or as run past a booked time', () {
+      final done = Ride.tryParse(
+        payAsYouGoJson(status: 'completed', minutes: 47),
+      )!;
+      check(done.endedEarly).isFalse();
+      check(done.ranOverTime).isFalse();
+
+      // Not even if a booked fare came with it.
+      for (final booked in const [6000, 99900]) {
+        final odd = Ride.tryParse(
+          payAsYouGoJson(status: 'completed', minutes: 47)
+            ..['bookedFarePaise'] = booked,
+        )!;
+        check(odd.endedEarly).isFalse();
+        check(odd.ranOverTime).isFalse();
+      }
+    });
+
+    test('a merged update keeps the meter', () {
+      final before = Ride.tryParse(
+        payAsYouGoJson(status: 'in_progress', withCustomer: true),
+      )!;
+      final update = Ride.tryParse(
+        payAsYouGoJson(status: 'completed', minutes: 47),
+      )!;
+
+      final merged = before.mergedWith(update);
+      check(merged.customer).isNotNull();
+      check(merged.kind).equals(TripKind.payAsYouGo);
+      check(merged.meter!.minutes).equals(47);
+      check(merged.meter!.timePaise).equals(6400);
+      check(merged.farePaise).equals(12400);
+    });
+  });
+
   group('payments', () {
     test('a paid ride carries its status, time and the driver\'s share', () {
       final parsed = Ride.tryParse({

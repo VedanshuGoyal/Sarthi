@@ -103,6 +103,83 @@ Ride ride({
   ),
 )!;
 
+/// A pay-as-you-go ride as the backend sends it
+/// (`docs/features/pay-as-you-go.md`): no `hours` or `bookedFarePaise`, an
+/// `endsAt` two hours after the start — planning only, never shown — and a
+/// `meter`. Until the trip is completed the meter is just the rate and the
+/// fare its minimum; pass the [minutes] the trip took for a completed one,
+/// whose meter parts add up to the fare.
+Map<String, dynamic> payAsYouGoJson({
+  String id = 'p1',
+  String status = 'requested',
+  bool approximate = false,
+  bool withCustomer = false,
+  int perMinutePaise = 200,
+  int? minutes,
+  int nightPaise = 0,
+  String? startedAt,
+  String? paymentStatus,
+}) {
+  const minFarePaise = 6000;
+  const includedMinutes = 15;
+  final extra = minutes == null || minutes < includedMinutes
+      ? 0
+      : minutes - includedMinutes;
+  final timePaise = perMinutePaise * extra;
+  final base = rideJson(
+    id: id,
+    tripType: 'payAsYouGo',
+    status: status,
+    approximate: approximate,
+    withCustomer: withCustomer,
+    farePaise: minutes == null
+        ? minFarePaise
+        : minFarePaise + timePaise + nightPaise,
+    startedAt: startedAt,
+    paymentStatus: paymentStatus,
+  )..remove('hours');
+  return {
+    ...base,
+    'endsAt': '2026-10-26T11:00:00+05:30',
+    'fareEstimated': minutes == null,
+    'meter': {
+      'minFarePaise': minFarePaise,
+      'includedMinutes': includedMinutes,
+      'perMinutePaise': perMinutePaise,
+      if (minutes != null) ...{
+        'minutes': minutes,
+        'timePaise': timePaise,
+        'nightPaise': nightPaise,
+      },
+    },
+  };
+}
+
+/// [payAsYouGoJson], parsed.
+Ride payAsYouGo({
+  String id = 'p1',
+  String status = 'requested',
+  bool approximate = false,
+  bool withCustomer = false,
+  int perMinutePaise = 200,
+  int? minutes,
+  int nightPaise = 0,
+  String? startedAt,
+  String? paymentStatus,
+}) => Ride.tryParse(
+  payAsYouGoJson(
+    id: id,
+    status: status,
+    approximate: approximate,
+    withCustomer: withCustomer,
+    perMinutePaise: perMinutePaise,
+    minutes: minutes,
+    nightPaise: nightPaise,
+    startedAt: startedAt,
+    paymentStatus: paymentStatus,
+  ),
+)!;
+
 /// An in-memory [RidesRepository] that records calls and plays back canned
 /// answers.
 class FakeRidesRepository implements RidesRepository {

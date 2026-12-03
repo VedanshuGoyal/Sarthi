@@ -90,6 +90,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tripKindMultiStop => 'मल्टी-स्टॉप';
 
   @override
+  String get tripKindPayAsYouGo => 'जितना समय, उतना किराया';
+
+  @override
   String get tripKindOther => 'ट्रिप';
 
   @override
@@ -322,6 +325,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rideDetailFareEstimated => 'अंदाज़न किराया';
 
   @override
+  String get rideDetailFareMinimum => 'कम से कम किराया';
+
+  @override
   String get rideDetailFareTrip => 'ट्रिप का किराया';
 
   @override
@@ -365,6 +371,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get rideDetailEndedEarlyTitle => 'कस्टमर ने ट्रिप जल्दी ख़त्म की';
+
+  @override
+  String rideDetailMeterTitle(String duration) {
+    return '$duration का किराया';
+  }
 
   @override
   String get rideDetailPastBookedTime =>
@@ -754,6 +765,24 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String fmtMeterFare(String minFare, String perMinute, int minutes) {
+    return '$minFare से शुरू · $minutes मिनट के बाद $perMinute/मिनट';
+  }
+
+  @override
+  String fmtMeterIncluded(int minutes) {
+    return 'पहले $minutes मिनट';
+  }
+
+  @override
+  String fmtMeterExtra(int minutes, String perMinute) {
+    return 'बाद का समय ($minutes मिनट × $perMinute)';
+  }
+
+  @override
+  String get fmtMeterNight => 'रात का चार्ज';
+
+  @override
   String fmtPaidYourShare(String share) {
     return 'पेमेंट हो गया · कमीशन के बाद आपका हिस्सा $share';
   }
@@ -824,6 +853,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ridesFareEstimate => 'अंदाज़न';
+
+  @override
+  String get ridesFareMinimum => 'कम से कम';
 
   @override
   String ridesDistanceAway(String distance) {

@@ -254,6 +254,12 @@ abstract class AppLocalizations {
   /// **'Multi-stop'**
   String get tripKindMultiStop;
 
+  /// Trip type: no hours booked; the customer pays for the minutes the trip takes. Same words as the customer app.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay as you go'**
+  String get tripKindPayAsYouGo;
+
   /// Trip type this app version doesn't know.
   ///
   /// In en, this message translates to:
@@ -668,6 +674,12 @@ abstract class AppLocalizations {
   /// **'estimated fare'**
   String get rideDetailFareEstimated;
 
+  /// Small text next to the fare of a pay-as-you-go trip that hasn't ended: the amount is the least it will cost. Lower case in English.
+  ///
+  /// In en, this message translates to:
+  /// **'minimum fare'**
+  String get rideDetailFareMinimum;
+
   /// Small text next to the fare. Lower case in English.
   ///
   /// In en, this message translates to:
@@ -745,6 +757,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customer ended the trip early'**
   String get rideDetailEndedEarlyTitle;
+
+  /// Title of the fare breakdown on a completed pay-as-you-go trip: how long the trip took.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare for {duration}'**
+  String rideDetailMeterTitle(String duration);
 
   /// Note on a trip underway that has run past its booked hours.
   ///
@@ -1274,6 +1292,30 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 stop} other{{count} stops}} · {duration}'**
   String fmtSpanStops(int count, String duration);
 
+  /// The fare of a pay-as-you-go trip that hasn't ended: the minimum fare, then the price of each minute after the minutes the minimum covers. Same words as the customer app.
+  ///
+  /// In en, this message translates to:
+  /// **'From {minFare} · {perMinute}/min after {minutes} min'**
+  String fmtMeterFare(String minFare, String perMinute, int minutes);
+
+  /// Fare breakdown row on a completed pay-as-you-go trip: the minutes the minimum fare covers.
+  ///
+  /// In en, this message translates to:
+  /// **'First {minutes} min'**
+  String fmtMeterIncluded(int minutes);
+
+  /// Fare breakdown row on a completed pay-as-you-go trip: the minutes after the first ones, and the price of each.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra time ({minutes} min × {perMinute})'**
+  String fmtMeterExtra(int minutes, String perMinute);
+
+  /// Fare breakdown row on a completed pay-as-you-go trip: the extra charged for driving at night.
+  ///
+  /// In en, this message translates to:
+  /// **'Night charge'**
+  String get fmtMeterNight;
+
   /// The customer paid; the driver's share after Mātali's commission.
   ///
   /// In en, this message translates to:
@@ -1369,6 +1411,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'estimate'**
   String get ridesFareEstimate;
+
+  /// Under the fare of a pay-as-you-go trip that hasn't ended: the amount is the least it will cost.
+  ///
+  /// In en, this message translates to:
+  /// **'minimum'**
+  String get ridesFareMinimum;
 
   /// How far the pickup is from the driver.
   ///
