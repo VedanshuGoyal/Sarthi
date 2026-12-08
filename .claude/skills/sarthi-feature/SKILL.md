@@ -14,7 +14,7 @@ Human writes/approves spec + tests → agents implement → human reviews and re
 - **PAYMENTS** (PhonePe, `payment_*`, `payout_*`, commission, webhook) or **KYC** (Surepass, DigiLocker, `driver_kyc_*`, `storage/`, R2, `secret/`, bank numbers) code touched → spec flag + Gate B + "HUMAN REVIEW REQUIRED" at the top of the handoff. Read-only SQL reads of those tables are not "touched"; say so in Risk.
 - Other sessions may be editing the repo: `git status` first; never revert or stage files you didn't change.
 - Server: layering `domain ← repository/memstore ← service ← api`; money = integer paise; consumer-side interfaces + fakes; stdlib `testing`; IST = the fixed `ist` zone in `service/trip_plan.go`.
-- Flutter pinned **3.44.9** (`~/development/flutter`); never upgrade. MVVM + Repository; `checks` for asserts. Never `dart format lib test` repo-wide — format only files you touched.
+- Flutter pinned **3.50.2** (`~/development/flutter`); upgrade only as its own change. MVVM + Repository; `checks` for asserts. Never `dart format lib test` repo-wide — format only files you touched.
 
 ## 0. Preflight
 
@@ -60,7 +60,7 @@ cat CLAUDE.md
 - Local e2e on the server before any app work (contract is then frozen; changing it means updating the spec).
 - Apps: one subagent per app, launched in **one message** so they run in parallel. Brief each with:
   - spec path, contract section, test files they must make green, dirs in scope (`apps/<app>/lib/features/<f>/`, `test/…`);
-  - constraints: Flutter 3.44.9, MVVM + Repository, no version bump, no commit, no repo-wide format;
+  - constraints: Flutter 3.50.2, MVVM + Repository, no version bump, no commit, no repo-wide format;
   - commands to run (gate 4.3) and report: files changed, test/analyze counts.
 - Review subagent output yourself (read the diff) before the gates.
 
@@ -95,7 +95,7 @@ curl -s -H 'Authorization: Bearer dev-admin' localhost:8080/admin/stats | python
 
 ```bash
 cd ~/Work/Sarthi/apps/<app>
-flutter --version | head -1          # must say 3.44.9
+flutter --version | head -1          # must say 3.50.2
 flutter pub get && flutter analyze   # no new issues vs baseline
 flutter test                         # all pass; count ≥ baseline + new tests
 ```

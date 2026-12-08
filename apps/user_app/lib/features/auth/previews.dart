@@ -12,10 +12,8 @@ import 'view/profile_step.dart';
 import 'view_model/registration_view_model.dart';
 
 /// Shared Sarthi theme applied to every auth-flow preview.
-PreviewThemeData authPreviewTheme() => PreviewThemeData(
-  materialLight: SarthiTheme.light(),
-  materialDark: SarthiTheme.dark(),
-);
+PreviewThemeData authPreviewTheme() =>
+    MaterialPreviewTheme(light: SarthiTheme.light(), dark: SarthiTheme.dark());
 
 /// Wraps a step in a Riverpod scope whose view model starts at [step], so each
 /// screen can be previewed in isolation without walking the whole flow.

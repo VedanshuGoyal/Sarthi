@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:sarthi_shared/sarthi_shared.dart' show MaterialPreviewTheme;
 
 import 'deep_signal.dart';
 
 /// Registers both Deep Signal modes so previews can render either.
-PreviewThemeData deepSignalPreviewTheme() => PreviewThemeData(
-  materialLight: DeepSignalTheme.light(),
-  materialDark: DeepSignalTheme.dark(),
+PreviewThemeData deepSignalPreviewTheme() => MaterialPreviewTheme(
+  light: DeepSignalTheme.light(),
+  dark: DeepSignalTheme.dark(),
 );
 
 /// Frames a single card on the mode's canvas, as it sits in the app.

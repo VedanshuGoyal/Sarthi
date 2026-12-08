@@ -4,10 +4,8 @@ import 'package:flutter/widget_previews.dart';
 import 'sarthi_shared.dart';
 
 /// Shared Sarthi light/dark theme applied to every component preview.
-PreviewThemeData sarthiPreviewTheme() => PreviewThemeData(
-  materialLight: SarthiTheme.light(),
-  materialDark: SarthiTheme.dark(),
-);
+PreviewThemeData sarthiPreviewTheme() =>
+    MaterialPreviewTheme(light: SarthiTheme.light(), dark: SarthiTheme.dark());
 
 @Preview(
   name: 'Primary button — idle',

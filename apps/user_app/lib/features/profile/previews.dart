@@ -15,10 +15,8 @@ import 'view/profile_screen.dart';
 import 'view/widgets/user_avatar.dart';
 
 /// Shared Sarthi theme applied to every profile preview.
-PreviewThemeData profilePreviewTheme() => PreviewThemeData(
-  materialLight: SarthiTheme.light(),
-  materialDark: SarthiTheme.dark(),
-);
+PreviewThemeData profilePreviewTheme() =>
+    MaterialPreviewTheme(light: SarthiTheme.light(), dark: SarthiTheme.dark());
 
 final _sampleUser = AuthUser(
   id: 'u1',

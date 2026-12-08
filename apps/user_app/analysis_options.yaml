@@ -28,6 +28,17 @@ linter:
 # https://dart.dev/guides/language/analysis-options
 
 analyzer:
+  errors:
+    # Flutter 3.47+ deprecates package:flutter/material.dart for package:material_ui.
+    # Plugins still use the old Material types, so the apps stay on it for now.
+    deprecated_member_use: ignore
   exclude:
     # Vendored third-party plugin; not ours to lint.
     - third_party/**
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**

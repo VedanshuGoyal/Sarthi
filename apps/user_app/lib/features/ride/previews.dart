@@ -49,10 +49,8 @@ import 'view_model/trip_selection_view_model.dart';
 import 'view_model/trip_start_view_model.dart';
 
 /// Shared Sarthi theme applied to every ride-flow preview.
-PreviewThemeData ridePreviewTheme() => PreviewThemeData(
-  materialLight: SarthiTheme.light(),
-  materialDark: SarthiTheme.dark(),
-);
+PreviewThemeData ridePreviewTheme() =>
+    MaterialPreviewTheme(light: SarthiTheme.light(), dark: SarthiTheme.dark());
 
 /// Wraps the selector in a Riverpod scope whose view model starts with
 /// [initialType] selected, so each selection state can be previewed in

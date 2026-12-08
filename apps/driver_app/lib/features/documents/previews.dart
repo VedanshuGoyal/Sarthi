@@ -7,7 +7,7 @@ import 'widgets/kyc_status_banner.dart';
 
 /// The driver app's light-only Skyline theme, as in main.dart.
 PreviewThemeData documentsPreviewTheme() =>
-    PreviewThemeData(materialLight: SkylineTheme.light());
+    MaterialPreviewTheme(light: SkylineTheme.light());
 
 Widget _padded(Widget child) =>
     Padding(padding: const EdgeInsets.all(16), child: child);

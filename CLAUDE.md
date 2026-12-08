@@ -42,7 +42,7 @@ docs/features/      feature specs + rollout scripts (sarthi-feature skill)
   skill (spec → tests → implement → gates → rollout script).
 - Run `git status` first: other sessions may be editing. Never stage or revert
   files you didn't change.
-- Flutter is pinned to **3.44.9** — never upgrade. Never run
+- Flutter is pinned to **3.50.2** — upgrade only as its own change. Never run
   `dart format lib test` repo-wide; format only files you touched.
 - Version bump in `apps/<app>/pubspec.yaml`: feature → minor, fix → patch,
   `+N` always +1.

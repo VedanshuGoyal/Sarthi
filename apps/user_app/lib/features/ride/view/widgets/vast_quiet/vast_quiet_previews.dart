@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:sarthi_shared/sarthi_shared.dart' show MaterialPreviewTheme;
 
 import 'vast_quiet.dart';
 
 /// Applies the Vast Quiet [ThemeData] to every card preview so Material bits
 /// (buttons, dividers) render in the design language.
 PreviewThemeData vastQuietPreviewTheme() =>
-    PreviewThemeData(materialLight: vastQuietTheme());
+    MaterialPreviewTheme(light: vastQuietTheme());
 
 /// Frames a fixed-width card on the paper page, as it sits in the app.
 Widget _stage(Widget card) => ColoredBox(
